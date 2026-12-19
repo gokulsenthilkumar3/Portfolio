@@ -5,6 +5,7 @@ import { useEffect, useRef } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { useDesign } from '@/components/shared/DesignProvider'
 import { AmbientNoise } from './AmbientNoise'
 
 declare global {
@@ -185,8 +186,10 @@ function PageTransition() {
       const scale = Math.hypot(farX, farY) / 50 + 0.5
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
+      const activeDesign = document.documentElement.dataset.design
+      const orbColor = activeDesign === 'editorial' ? '#f5f2eb' : activeDesign === 'grid' ? '#0b0c10' : '#000'
       covering.current = true
-      gsap.set(orb, { display: 'block', x: event.clientX, y: event.clientY, scale: 0, opacity: 1 })
+      gsap.set(orb, { display: 'block', x: event.clientX, y: event.clientY, scale: 0, opacity: 1, backgroundColor: orbColor })
       gsap.to(orb, {
         scale,
         duration: reduced ? 0.16 : 0.62,
@@ -203,11 +206,14 @@ function PageTransition() {
 }
 
 export function ExperienceShell() {
+  const { design } = useDesign()
+  const isCinematic = design === 'cinematic'
+
   return (
     <>
-      <AmbientNoise />
+      {isCinematic && <AmbientNoise />}
       <SmoothScrollRuntime />
-      <CustomCursor />
+      {isCinematic && <CustomCursor />}
       <PageTransition />
     </>
   )
