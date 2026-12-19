@@ -10,10 +10,14 @@ import { SkillsMarquee } from '@/components/portfolio/SkillsMarquee'
 import { ProjectBrowser } from '@/components/portfolio/ProjectBrowser'
 import { Credibility } from '@/components/portfolio/Credibility'
 import { ContactInvitation } from '@/components/portfolio/ContactInvitation'
+import { SystemsGridPortfolio } from '@/components/portfolio/designs/SystemsGridPortfolio'
+import { EditorialIndexPortfolio } from '@/components/portfolio/designs/EditorialIndexPortfolio'
 import { LinkedInSection } from '@/components/shared/LinkedInSection'
+import { useDesign } from '@/components/shared/DesignProvider'
 
 export default function Home() {
   const { portfolioData, openAdminPanel } = useAdmin()
+  const { design } = useDesign()
 
   const { personal, projects, skills, experiences, education, stats } = portfolioData
   const uniqueProjectCount = new Set(projects.filter((project) => project.kind !== 'research').map((project) => project.id)).size
@@ -35,6 +39,14 @@ export default function Home() {
   }, [])
 
   const displayStats = liveStats || stats
+
+  if (design === 'grid') {
+    return <SystemsGridPortfolio displayStats={displayStats} />
+  }
+
+  if (design === 'editorial') {
+    return <EditorialIndexPortfolio displayStats={displayStats} />
+  }
 
   return (
     <>

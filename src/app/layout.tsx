@@ -3,10 +3,12 @@ import 'lenis/dist/lenis.css'
 import '../styles/globals.css'
 import '../styles/cinematic.css'
 import '../styles/editorial.css'
+import '../styles/designs.css'
 import { AdminClientWrapper } from '@/components/admin/AdminClientWrapper'
 import { Toaster } from 'sonner'
 import { getPublishedPortfolio } from '@/lib/server/portfolio'
 import { Analytics } from '@vercel/analytics/react'
+import { DesignProvider } from '@/components/shared/DesignProvider'
 import { PublicChrome } from '@/components/shared/PublicChrome'
 import { ExploreTools } from '@/components/shared/ExploreTools'
 
@@ -52,7 +54,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     jobTitle: personal.title,
   }
   return (
-    <html lang="en" className="dark" data-theme="dark">
+    <html lang="en" className="dark" data-theme="dark" data-design="cinematic">
       <head>
         <link rel="preload" href="/fonts/satoshi-400.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         {/* JSON-LD structured data for Google Search rich results */}
@@ -70,11 +72,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           Skip to main content
         </a>
           <AdminClientWrapper initialData={initialData}>
-            <PublicChrome />
-            <main id="main-content">{children}</main>
-            <ExploreTools />
-            {/* Toaster lives here so it's available to all sections */}
-            <Toaster position="bottom-right" richColors closeButton />
+            <DesignProvider>
+              <PublicChrome />
+              <main id="main-content">{children}</main>
+              <ExploreTools />
+              {/* Toaster lives here so it's available to all sections */}
+              <Toaster position="bottom-right" richColors closeButton />
+            </DesignProvider>
           </AdminClientWrapper>
         {/* Vercel Analytics — privacy-first, no cookies */}
         <Analytics />
