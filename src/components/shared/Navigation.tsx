@@ -130,6 +130,7 @@ export function Navigation() {
         {/* Center links */}
         <div className="minimal-nav__links">
           <Link href="/downloads/" data-cursor="link">Apps & downloads</Link>
+          <Link href="/blog/" data-cursor="link">Writing</Link>
           {links.map((link) => (
             <Link
               key={link.id}
@@ -206,6 +207,7 @@ export function Navigation() {
               </motion.div>
             ))}
             <Link href="/downloads/" onClick={closeMenu}>Apps & downloads</Link>
+            <Link href="/blog/" onClick={closeMenu}>Writing</Link>
             <div style={{ marginTop: '1.25rem' }}>
               <DesignSwitcher variant="cinematic" compact />
             </div>

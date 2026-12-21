@@ -75,12 +75,28 @@ test('all sub-pages resolve cleanly across all themes and logo assets load', asy
   for (const mode of ['cinematic', 'grid', 'editorial'] as const) {
     await page.goto(`/?design=${mode}`)
     await expect(page.locator('html')).toHaveAttribute('data-design', mode)
-    for (const subRoute of ['/downloads/', '/resume/', '/blog/', '/now/', '/uses/', '/guestbook/']) {
+    for (const subRoute of ['/downloads/', '/resume/', '/blog/', '/now/', '/uses/', '/guestbook/', '/projects/forgeos/']) {
       await page.goto(subRoute)
       await expect(page.locator('html')).toHaveAttribute('data-design', mode)
       await expect(page.locator('h1')).toBeVisible()
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+      expect(overflow, `${mode} ${subRoute} should not overflow`).toBeLessThanOrEqual(2)
     }
   }
+
+  // Verify switching all 3 themes directly while viewing /downloads/ and /blog/
+  await page.goto('/downloads/?design=cinematic')
+  await page.locator('.minimal-nav__actions').getByRole('button', { name: 'Grid' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-design', 'grid')
+  await expect(page.locator('.sg-grid-backdrop')).toBeAttached()
+  await page.locator('.sg-header__actions').getByRole('button', { name: 'Editorial' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-design', 'editorial')
+  await expect(page.locator('.ed-header')).toBeVisible()
+
+  await page.goto('/blog/?design=editorial')
+  await page.locator('.ed-header__right').getByRole('button', { name: 'Obsidian' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-design', 'cinematic')
+  await expect(page.locator('.minimal-nav')).toBeVisible()
 })
 
 test('supports query param design selection and stays responsive on mobile without overflow', async ({ page }) => {
