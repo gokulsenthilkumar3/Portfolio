@@ -7,7 +7,7 @@ import { portfolioConfig } from '@/config/portfolio.config'
 import { Comments } from '@/components/shared/Comments'
 import { PrintButton } from '@/components/shared/PrintButton'
 
-const titles: Record<string, string> = { now: 'Now', uses: 'Tools I use', resume: 'Resume', blog: 'Notes & articles', guestbook: 'Guestbook' }
+const titles: Record<string, string> = { now: 'Now', uses: 'Tools I use', resume: 'Resume', guestbook: 'Guestbook' }
 type Props = { params: Promise<{ section: string }> }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
  const { section } = await params
@@ -35,9 +35,5 @@ export default async function ContentPage({ params }: Props) {
  </>}
  {(section === 'now' || section === 'uses') && <><p className="editorial-lead">{section === 'now' ? 'A snapshot of what has my attention.' : 'The tools behind my work.'}</p><p>Updated {extras.updated}</p><ul className="editorial-list">{extras[section].map(item => <li key={item}>{item}</li>)}</ul><Link href="/#projects">Explore the projects</Link></>}
  {section === 'guestbook' && <><p className="editorial-lead">A place for questions, ideas, and a hello.</p><Comments scene /></>}
- {section === 'blog' && <><p className="editorial-lead">Notes from testing and building software.</p><a href="/feed.xml">Subscribe via RSS</a>
- <div className="content-grid">{data.blog.map(post => <article className="content-card" key={post.id}><small>{post.date} · {post.readTime}</small><h2><Link href={'/blog/' + (post.slug || post.id)}>{post.title}</Link></h2><p>{post.excerpt}</p></article>)}</div>
- {!data.blog.length && <p>No articles published yet. Explore the project notes in the meantime.</p>}
- {data.microblogs.length > 0 && <section><h2>Short notes</h2>{data.microblogs.map(note => <article className="content-card" key={note.id}><time>{note.date}</time><p>{note.text}</p></article>)}</section>}</>}
  </article>
 }

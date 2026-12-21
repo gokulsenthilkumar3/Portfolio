@@ -28,12 +28,19 @@ export function sectionLabel(section: string): string {
   return SECTION_LABELS[section] ?? section
 }
 
+/** JSON with object keys sorted, so key order never counts as a change. */
+export function stableStringify(value: unknown): string {
+  return JSON.stringify(value, (_key, item) => item && typeof item === 'object' && !Array.isArray(item)
+    ? Object.fromEntries(Object.keys(item).sort().map(key => [key, (item as Record<string, unknown>)[key]]))
+    : item)
+}
+
 /** Top-level sections whose content differs between two snapshots. */
 export function changedSections(before: Record<string, unknown> | null | undefined, after: Record<string, unknown> | null | undefined): string[] {
   const a = before ?? {}
   const b = after ?? {}
   const keys = new Set([...Object.keys(a), ...Object.keys(b)])
-  return [...keys].filter(key => JSON.stringify(a[key]) !== JSON.stringify(b[key])).sort()
+  return [...keys].filter(key => stableStringify(a[key]) !== stableStringify(b[key])).sort()
 }
 
 function preview(value: unknown): string {
@@ -54,7 +61,7 @@ function keyOf(item: unknown, index: number): string {
 
 function walk(before: unknown, after: unknown, path: string, out: FieldChange[], limit: number) {
   if (out.length >= limit) return
-  if (JSON.stringify(before) === JSON.stringify(after)) return
+  if (stableStringify(before) === stableStringify(after)) return
   if (before === undefined) { out.push({ path, type: 'added', after: preview(after) }); return }
   if (after === undefined) { out.push({ path, type: 'removed', before: preview(before) }); return }
 

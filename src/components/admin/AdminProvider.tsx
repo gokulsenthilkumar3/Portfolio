@@ -104,6 +104,9 @@ export function AdminProvider({ children, initialData }: { children: React.React
     let cancelled = false
 
     const load = async () => {
+      // Visitors never have the hint cookie, so they skip the admin probe
+      // (and its 401) entirely. The server still checks the real session.
+      if (!document.cookie.split(';').some(part => part.trim().startsWith('portfolio_admin_hint='))) return
       try {
         const serverResponse = await fetch(buildApiPath('/api/admin/portfolio'))
         if (serverResponse.ok) {

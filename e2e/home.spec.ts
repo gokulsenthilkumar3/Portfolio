@@ -149,8 +149,10 @@ test('all gallery projects have rendered case studies with matching repository l
   }
 })
 
-test('admin can edit the hero copy in the live preview', async ({ page }) => {
-  await page.route('**/api/admin/portfolio', (route) => route.fulfill({
+test('admin can edit the hero copy in the live preview', async ({ page, baseURL }) => {
+  // Signed-in browsers carry this non-secret hint; visitors skip the admin probe.
+  await page.context().addCookies([{ name: 'portfolio_admin_hint', value: '1', url: baseURL! }])
+  await page.route('**/api/admin/portfolio**', (route) => route.fulfill({
     status: 200,
     contentType: 'application/json',
     body: JSON.stringify({ personal: portfolioConfig.personal }),

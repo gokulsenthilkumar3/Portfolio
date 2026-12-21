@@ -78,6 +78,8 @@ export function useFocusTrap(
       }
 
       if (event.key !== 'Tab') return
+      // A nested full-screen surface (portalled outside the container) keeps its own focus.
+      if (event.target instanceof Element && event.target.closest('[data-own-focus]')) return
       const focusable = getFocusable()
       if (!focusable.length) {
         event.preventDefault()

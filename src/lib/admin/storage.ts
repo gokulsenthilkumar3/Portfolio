@@ -24,17 +24,11 @@ const KEYS = {
   messages: 'portfolio:messages',
 } as const
 
-/** Local development files, one per key. Ignored by Git (.portfolio-*). */
-const LOCAL_FILES: Record<string, string> = {
-  [KEYS.draft]: '.portfolio-admin-data.json',
-  [KEYS.published]: '.portfolio-published-data.json',
-  [KEYS.historyIndex]: '.portfolio-history.json',
-  [KEYS.messages]: '.portfolio-messages.json',
-}
+/** Local development data, one JSON file per key. Ignored by Git. */
+export const LOCAL_DATA_DIR = path.join(process.cwd(), '.portfolio-data')
 
 function localFileFor(key: string): string {
-  const name = LOCAL_FILES[key] ?? `.portfolio-${key.replace(/[^a-z0-9-]+/gi, '-')}.json`
-  return path.join(process.cwd(), name)
+  return path.join(LOCAL_DATA_DIR, `${key.replace(/[^a-z0-9-]+/gi, '-')}.json`)
 }
 
 async function kvGet<T>(key: string): Promise<T | null> {
@@ -80,6 +74,7 @@ function readLocal<T>(key: string): T | null {
 
 function writeLocal(key: string, value: unknown): void {
   const file = localFileFor(key)
+  fs.mkdirSync(LOCAL_DATA_DIR, { recursive: true })
   // Write-then-rename so a crash mid-write never leaves a truncated file.
   const temp = `${file}.${process.pid}.tmp`
   fs.writeFileSync(temp, JSON.stringify(value, null, 2), 'utf8')
