@@ -92,7 +92,17 @@ const schema = z.object({
   certifications: z.array(z.object({ id: shortText, name: shortText, issuer: shortText, issued: shortText.optional(), expires: shortText.optional(), credentialId: shortText.optional(), url: optionalWebUrl })).max(50),
   socialLinks: z.array(z.object({ id: shortText.optional(), platform: shortText, url: z.string().refine((value) => value.startsWith('mailto:') || value.startsWith('https://'), 'Use HTTPS or mailto'), icon: shortText, color: shortText.optional(), username: shortText.optional() })).max(30),
   seo: z.object({ title: shortText, description: text, keywords: z.array(shortText), ogImage: mediaPath, siteUrl: webUrl, author: shortText }),
-  blog: z.array(z.object({ id: shortText, title: shortText, date: shortText, readTime: shortText, category: shortText, excerpt: text, content: text, slug: shortText.optional(), coverImage: mediaPath.optional(), featured: z.boolean().optional(), tags: z.array(shortText).optional() })).max(50),
+  blog: z.array(z.object({
+    id: shortText, title: shortText.min(1, 'Give the post a title'), date: shortText, readTime: shortText, category: shortText, excerpt: text,
+    content: z.string().max(60000, 'Posts can be up to 60,000 characters'),
+    slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Slugs use lowercase letters, numbers and single hyphens').max(80).optional(),
+    coverImage: mediaPath.optional(), featured: z.boolean().optional(), tags: z.array(shortText).max(12).optional(),
+    status: z.enum(['draft', 'published']).optional(), updated: shortText.optional(),
+  })).max(100).superRefine((posts, context) => {
+    const slugs = posts.map(post => post.slug || post.id)
+    const duplicate = slugs.find((slug, index) => slugs.indexOf(slug) !== index)
+    if (duplicate) context.addIssue({ code: 'custom', message: `Two posts share the slug "${duplicate}"` })
+  }),
   microblogs: z.array(z.object({ id: shortText, text, date: shortText })).max(100),
 })
 

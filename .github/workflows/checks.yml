@@ -19,4 +19,4 @@ jobs:
       - run: npm run lint
       - run: npx next build
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e -- e2e/home.spec.ts e2e/admin.spec.ts e2e/features.spec.ts
+      - run: npm run test:e2e -- e2e/home.spec.ts e2e/admin.spec.ts e2e/features.spec.ts e2e/blog-history.spec.ts

@@ -4,9 +4,10 @@ import '../styles/globals.css'
 import '../styles/cinematic.css'
 import '../styles/editorial.css'
 import '../styles/designs.css'
+import '../styles/blog.css'
 import { AdminClientWrapper } from '@/components/admin/AdminClientWrapper'
 import { Toaster } from 'sonner'
-import { getPublishedPortfolio } from '@/lib/server/portfolio'
+import { getPublicPortfolio, getPublishedPortfolio } from '@/lib/server/portfolio'
 import { Analytics } from '@vercel/analytics/react'
 import { DesignProvider } from '@/components/shared/DesignProvider'
 import { PublicChrome } from '@/components/shared/PublicChrome'
@@ -45,7 +46,7 @@ export const viewport: Viewport = {
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const initialData = await getPublishedPortfolio()
+  const initialData = await getPublicPortfolio()
   const { personal, seo } = initialData
   const base = process.env.NEXT_PUBLIC_SITE_URL || seo.siteUrl
   const jsonLd = {

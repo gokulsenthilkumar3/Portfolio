@@ -8,6 +8,8 @@ const JWT_SECRET = process.env.JWT_SECRET
 const PIN_HASH = process.env.ADMIN_PIN_HASH || ''
 const TOKEN_EXPIRY = '8h'
 const COOKIE_NAME = 'portfolio_admin_token'
+/** Readable by scripts, carries no secret: only tells the page to look for an admin session. */
+export const ADMIN_HINT_COOKIE = 'portfolio_admin_hint'
 
 function requireSecret(): string {
   if (!JWT_SECRET) {

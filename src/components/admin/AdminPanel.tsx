@@ -144,8 +144,8 @@ export function AdminPanel({ isOpen, onClose, initialTab = 'dashboard' }: AdminP
                   id: tab.id,
                   label: (
                     <div className="flex flex-col items-center gap-1">
-                      <tab.icon size={14} className={activeTab === tab.id ? 'text-blue-400' : 'text-gray-500'} />
-                      <span className={`text-[10px] font-medium ${activeTab === tab.id ? 'text-blue-300' : 'text-gray-500'}`}>
+                      <tab.icon size={14} aria-hidden="true" className={activeTab === tab.id ? 'text-current' : 'text-gray-500'} />
+                      <span className={`text-[10px] ${activeTab === tab.id ? 'font-semibold text-current' : 'font-medium text-gray-500'}`}>
                         {tab.label}
                       </span>
                     </div>
@@ -153,8 +153,8 @@ export function AdminPanel({ isOpen, onClose, initialTab = 'dashboard' }: AdminP
                 }))}
                 activeTab={activeTab}
                 onChange={setActiveTab}
-                className="bg-transparent border-none space-x-1"
-                tabClassName="py-2 px-1"
+                className="grid grid-cols-6 gap-1 space-x-0 overflow-visible border-none bg-transparent p-0"
+                tabClassName="min-h-12 px-1 py-1.5"
               />
             </div>
 
