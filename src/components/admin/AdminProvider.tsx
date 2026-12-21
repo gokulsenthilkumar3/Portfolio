@@ -19,7 +19,7 @@ function legacyBrowserDraft(): PortfolioData | null {
   }
 }
 
-function buildApiPath(path: string) {
+export function buildApiPath(path: string) {
   const basePath = process.env.NEXT_PUBLIC_BASE_PATH || ''
   const normalizedBase = basePath.replace(/\/+$/, '')
   const normalizedPath = path.startsWith('/') ? path : `/${path}`
@@ -41,8 +41,13 @@ interface AdminContextType {
   publishError: string | null
   exportConfig: () => string
   verifyPin: (pin: string) => Promise<boolean>
-  persistData: () => Promise<boolean>
+  persistData: (note?: string) => Promise<boolean>
   hasUnsavedChanges: boolean
+  reloadDraft: () => Promise<void>
+  discardDraft: () => Promise<boolean>
+  restoreVersion: (id: string) => Promise<boolean>
+  saveCheckpoint: (note: string) => Promise<boolean>
+  historyRevision: number
 }
 
 export type { PortfolioData }
@@ -71,6 +76,11 @@ const AdminContext = createContext<AdminContextType>({
   verifyPin: async () => false,
   persistData: async () => false,
   hasUnsavedChanges: false,
+  reloadDraft: async () => {},
+  discardDraft: async () => false,
+  restoreVersion: async () => false,
+  saveCheckpoint: async () => false,
+  historyRevision: 0,
 })
 
 export function AdminProvider({ children, initialData }: { children: React.ReactNode; initialData: PortfolioData }) {
@@ -83,6 +93,9 @@ export function AdminProvider({ children, initialData }: { children: React.React
   const [adminPanelOpen, setAdminPanelOpen] = useState(false)
   const [adminPanelTab, setAdminPanelTab] = useState('dashboard')
   const draftWrites = useRef<Promise<unknown>>(Promise.resolve())
+  // Bumped whenever history changes so the History tab can refetch.
+  const [historyRevision, setHistoryRevision] = useState(0)
+  const bumpHistory = useCallback(() => setHistoryRevision(value => value + 1), [])
 
   // Curated content is authoritative for the public page. Only an authenticated
   // admin session may load the durable draft; this prevents stale local storage
@@ -91,6 +104,9 @@ export function AdminProvider({ children, initialData }: { children: React.React
     let cancelled = false
 
     const load = async () => {
+      // Visitors never have the hint cookie, so they skip the admin probe
+      // (and its 401) entirely. The server still checks the real session.
+      if (!document.cookie.split(';').some(part => part.trim().startsWith('portfolio_admin_hint='))) return
       try {
         const serverResponse = await fetch(buildApiPath('/api/admin/portfolio'))
         if (serverResponse.ok) {
@@ -168,53 +184,93 @@ export function AdminProvider({ children, initialData }: { children: React.React
     setAdminPanelOpen(false)
   }, [])
 
+  // Edits update the page immediately; server writes are debounced per section
+  // so typing does not send a request for every keystroke.
+  const pendingSections = useRef(new Map<keyof PortfolioData, unknown>())
+  const flushTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const flushWaiters = useRef<Array<() => void>>([])
+
+  const flushDraft = useCallback(async (): Promise<void> => {
+    if (flushTimer.current) { clearTimeout(flushTimer.current); flushTimer.current = null }
+    const batch = [...pendingSections.current.entries()]
+    pendingSections.current.clear()
+    const waiters = flushWaiters.current
+    flushWaiters.current = []
+    if (!batch.length) {
+      await draftWrites.current.catch(() => {})
+      waiters.forEach(resolve => resolve())
+      return
+    }
+    setIsSaving(true)
+    const write = draftWrites.current.catch(() => {}).then(async () => {
+      for (const [section, data] of batch) {
+        const response = await fetch(buildApiPath('/api/admin/portfolio'), {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ section, data }),
+        })
+        if (!response.ok) {
+          const result = await response.json().catch(() => null)
+          throw new Error(result?.error || 'Draft saved in this browser only; server draft could not be updated')
+        }
+      }
+    })
+    draftWrites.current = write
+    try {
+      await write
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Draft saved in this browser only; server draft could not be updated')
+    } finally {
+      if (!pendingSections.current.size) setIsSaving(false)
+      waiters.forEach(resolve => resolve())
+    }
+  }, [])
+
   const updateSection = useCallback(async (section: keyof PortfolioData, data: unknown) => {
     try {
       parsePortfolioData({ ...portfolioData, [section]: data })
     } catch (error) {
       const issues = error && typeof error === 'object' && 'issues' in error ? error.issues as { path: PropertyKey[]; message: string }[] : []
-      toast.error(issues[0] ? issues[0].path.join('.') + ': ' + issues[0].message : 'Invalid content. Please check the fields.')
+      toast.error(issues[0] ? issues[0].path.join('.') + ': ' + issues[0].message : 'Invalid content. Please check the fields.', { id: 'draft-validation' })
       return
     }
+    setPortfolioData((current) => {
+      const updated = { ...current, [section]: data }
+      saveToStorage(updated)
+      return updated
+    })
+    setHasUnsavedChanges(true)
     setIsSaving(true)
-    try {
-      setPortfolioData((current) => {
-        const updated = { ...current, [section]: data }
-        saveToStorage(updated)
-        return updated
-      })
-      setHasUnsavedChanges(true)
-      const pending = draftWrites.current.catch(() => {}).then(() => fetch(buildApiPath('/api/admin/portfolio'), {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ section, data }),
-      }))
-      draftWrites.current = pending
-      const response = await pending
-      if (!response.ok) {
-        const result = await response.json().catch(() => null)
-        toast.error(result?.error || 'Draft saved in this browser only; server draft could not be updated')
-      }
-    } catch {
-      toast.error('Draft saved in this browser only; server draft could not be updated')
-    } finally {
-      setTimeout(() => setIsSaving(false), 500)
+    pendingSections.current.set(section, data)
+    if (flushTimer.current) clearTimeout(flushTimer.current)
+    flushTimer.current = setTimeout(() => { void flushDraft() }, 700)
+    await new Promise<void>(resolve => flushWaiters.current.push(resolve))
+  }, [flushDraft, portfolioData])
+
+  // Do not lose a debounced edit when the tab closes.
+  useEffect(() => {
+    const beforeUnload = (event: BeforeUnloadEvent) => {
+      if (!pendingSections.current.size) return
+      void flushDraft()
+      event.preventDefault()
     }
-  }, [portfolioData])
+    window.addEventListener('beforeunload', beforeUnload)
+    return () => window.removeEventListener('beforeunload', beforeUnload)
+  }, [flushDraft])
 
   const exportConfig = useCallback(() => {
     return JSON.stringify(portfolioData, null, 2)
   }, [portfolioData])
 
-  const persistData = useCallback(async (): Promise<boolean> => {
+  const persistData = useCallback(async (note?: string): Promise<boolean> => {
     if (isPublishing) return false
     setIsPublishing(true)
     setPublishError(null)
     try {
-      await draftWrites.current
+      await flushDraft()
       const res = await fetch(buildApiPath('/api/admin/save'), {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...(note?.trim() ? { 'X-Publish-Note': encodeURIComponent(note.trim().slice(0, 120)) } : {}) },
         body: JSON.stringify(portfolioData),
       })
       if (!res.ok) {
@@ -226,6 +282,7 @@ export function AdminProvider({ children, initialData }: { children: React.React
       }
       toast.success('Portfolio changes published')
       setHasUnsavedChanges(false)
+      bumpHistory()
       try { localStorage.setItem(LEGACY_MIGRATED_KEY, 'true') } catch {}
       return true
     } catch (e) {
@@ -236,7 +293,62 @@ export function AdminProvider({ children, initialData }: { children: React.React
     } finally {
       setIsPublishing(false)
     }
-  }, [isPublishing, portfolioData])
+  }, [bumpHistory, flushDraft, isPublishing, portfolioData])
+
+  const reloadDraft = useCallback(async () => {
+    const res = await fetch(buildApiPath('/api/admin/portfolio'), { cache: 'no-store' })
+    if (!res.ok) throw new Error('Could not reload the draft')
+    const data = await res.json() as Partial<PortfolioData>
+    const next = parsePortfolioData({ ...initialData, ...data })
+    setPortfolioData(next)
+    setHasUnsavedChanges(res.headers.get('X-Portfolio-Has-Draft') === 'true')
+    saveToStorage(next)
+  }, [initialData])
+
+  const runDraftAction = useCallback(async (request: () => Promise<Response>, success: string): Promise<boolean> => {
+    setIsSaving(true)
+    try {
+      await flushDraft()
+      const res = await request()
+      const body = await res.json().catch(() => null) as { error?: string } | null
+      if (!res.ok) {
+        toast.error(body?.error || 'The server could not complete that action')
+        return false
+      }
+      await reloadDraft()
+      bumpHistory()
+      toast.success(success)
+      return true
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Server error')
+      return false
+    } finally {
+      setIsSaving(false)
+    }
+  }, [bumpHistory, flushDraft, reloadDraft])
+
+  const discardDraft = useCallback(() => runDraftAction(
+    () => fetch(buildApiPath('/api/admin/portfolio'), { method: 'DELETE' }),
+    'Draft discarded. It is saved in History if you need it back.',
+  ), [runDraftAction])
+
+  const restoreVersion = useCallback((id: string) => runDraftAction(
+    () => fetch(buildApiPath('/api/admin/history'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'restore', id }),
+    }),
+    'Version restored into your draft. Publish to make it live.',
+  ), [runDraftAction])
+
+  const saveCheckpoint = useCallback((note: string) => runDraftAction(
+    () => fetch(buildApiPath('/api/admin/history'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'checkpoint', note }),
+    }),
+    'Version saved',
+  ), [runDraftAction])
 
   return (
     <AdminContext.Provider
@@ -257,6 +369,11 @@ export function AdminProvider({ children, initialData }: { children: React.React
         verifyPin: verifyPinFunc,
         persistData,
         hasUnsavedChanges,
+        reloadDraft,
+        discardDraft,
+        restoreVersion,
+        saveCheckpoint,
+        historyRevision,
       }}
     >
       {children}

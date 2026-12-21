@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getTokenFromCookie, verifyToken } from '@/lib/admin/auth'
-import { getCookieName } from '@/lib/admin/auth'
+import { getCookieName, ADMIN_HINT_COOKIE } from '@/lib/admin/auth'
 
 export async function POST() {
   const response = NextResponse.json({ success: true })
@@ -11,6 +11,7 @@ export async function POST() {
     maxAge: 0,
     path: '/',
   })
+  response.cookies.set(ADMIN_HINT_COOKIE, '', { maxAge: 0, path: '/', sameSite: 'strict' })
   return response
 }
 

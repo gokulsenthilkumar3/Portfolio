@@ -42,7 +42,7 @@ pnpm-debug.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
-.portfolio-admin-data.json
-.portfolio-published-data.json
+/.portfolio-data/
+.portfolio-*.json
 /.cleanup-archive/
 /graphify-out/
