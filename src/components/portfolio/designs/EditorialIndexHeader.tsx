@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import { Menu, X } from 'lucide-react'
 import { useState } from 'react'
 import { useAdmin } from '@/components/admin/AdminProvider'
@@ -8,14 +9,15 @@ import { DesignSwitcher } from '@/components/shared/DesignSwitcher'
 import { getCareerStartYear, getShortLocation } from '@/lib/portfolio-helpers'
 
 const INDEX_LINKS = [
-  { num: '01', label: 'INDEX', href: '/#home' },
-  { num: '02', label: 'WORK', href: '/#projects' },
+  { num: '01', label: 'INDEX', href: '/#home', exactMatch: '/' },
+  { num: '02', label: 'WORK', href: '/#projects', prefixMatch: '/projects' },
   { num: '03', label: 'ABOUT', href: '/#about' },
-  { num: '04', label: 'WRITING', href: '/blog' },
-  { num: '05', label: 'APPS', href: '/downloads' },
+  { num: '04', label: 'WRITING', href: '/blog/', prefixMatch: '/blog' },
+  { num: '05', label: 'APPS', href: '/downloads/', prefixMatch: '/downloads' },
 ]
 
 export function EditorialIndexHeader() {
+  const pathname = usePathname()
   const { portfolioData } = useAdmin()
   const { personal } = portfolioData
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -31,12 +33,18 @@ export function EditorialIndexHeader() {
         </Link>
 
         <nav className="ed-nav" aria-label="Primary navigation">
-          {INDEX_LINKS.map((link) => (
-            <Link key={link.num} href={link.href}>
-              <span className="ed-nav__num">{link.num}/</span>
-              {link.label}
-            </Link>
-          ))}
+          {INDEX_LINKS.map((link) => {
+            const isCurrent = Boolean(
+              (link.exactMatch && pathname === link.exactMatch) ||
+              (link.prefixMatch && pathname?.startsWith(link.prefixMatch))
+            )
+            return (
+              <Link key={link.num} href={link.href} aria-current={isCurrent ? 'page' : undefined}>
+                <span className="ed-nav__num">{link.num}/</span>
+                {link.label}
+              </Link>
+            )
+          })}
         </nav>
 
         <div className="ed-header__right">
@@ -45,7 +53,11 @@ export function EditorialIndexHeader() {
               EST. {careerYear} · {shortLocation}
             </span>
             <div className="ed-header__meta-links">
-              {personal.resume && <Link href="/resume">[RESUME.PDF]</Link>}
+              {personal.resume && (
+                <Link href="/resume/" aria-current={pathname?.startsWith('/resume') ? 'page' : undefined}>
+                  [RESUME.PDF]
+                </Link>
+              )}
               <Link href="/#contact">CONTACT</Link>
             </div>
           </div>
@@ -76,7 +88,7 @@ export function EditorialIndexHeader() {
               </Link>
             ))}
             {personal.resume && (
-              <Link href="/resume" onClick={() => setMobileOpen(false)}>
+              <Link href="/resume/" onClick={() => setMobileOpen(false)}>
                 <span>06/</span> RESUME
               </Link>
             )}

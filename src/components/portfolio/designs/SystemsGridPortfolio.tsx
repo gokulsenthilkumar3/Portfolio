@@ -152,8 +152,6 @@ export function SystemsGridPortfolio({ displayStats }: { displayStats: StatMetri
 
   return (
     <div className="sg-shell">
-      <div className="sg-grid-backdrop" aria-hidden="true" />
-
       {/* HERO */}
       <EditableSection label="Hero" onEdit={() => openAdminPanel('personal')}>
         <section id="home" className="sg-hero" aria-labelledby="sg-hero-title">
