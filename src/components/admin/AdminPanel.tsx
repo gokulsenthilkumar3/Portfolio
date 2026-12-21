@@ -11,8 +11,10 @@ import { SkillEditor } from './editors/SkillEditor'
 import { ResumeEditor } from './editors/ResumeEditor'
 import { BlogEditor } from './editors/BlogEditor'
 import { MicroblogEditor } from './editors/MicroblogEditor'
+import { HistoryEditor } from './editors/HistoryEditor'
+import { InboxEditor } from './editors/InboxEditor'
 import { useAdmin } from './AdminProvider'
-import { X, User, FolderGit2, Wrench, Briefcase, LayoutDashboard, Save, FileText, BookOpen, MessageSquare } from 'lucide-react'
+import { X, User, FolderGit2, Wrench, Briefcase, LayoutDashboard, Save, FileText, BookOpen, MessageSquare, History, Inbox } from 'lucide-react'
 import { Tabs } from '@/components/ui/Tabs'
 import { useFocusTrap } from '@/lib/hooks/use-focus-trap'
 
@@ -32,6 +34,8 @@ const tabs = [
   { id: 'resume', label: 'Resume', icon: Briefcase, description: 'Work & Education' },
   { id: 'blog', label: 'Blog', icon: BookOpen, description: 'Insights & articles' },
   { id: 'microblog', label: 'Insights', icon: MessageSquare, description: 'Quick micro-blogs' },
+  { id: 'inbox', label: 'Inbox', icon: Inbox, description: 'Contact form messages' },
+  { id: 'history', label: 'History', icon: History, description: 'Versions, restore & discard' },
 ]
 
 export function AdminPanel({ isOpen, onClose, initialTab = 'dashboard' }: AdminPanelProps) {
@@ -41,10 +45,9 @@ export function AdminPanel({ isOpen, onClose, initialTab = 'dashboard' }: AdminP
   const closeRef = useRef<HTMLButtonElement>(null)
 
   const handleClose = () => {
-    if (hasUnsavedChanges) {
-      if (!window.confirm('You have unsaved changes. Are you sure you want to close?')) {
-        return
-      }
+    // Drafts are saved to the server as you type; only an in-flight save can be lost.
+    if (isSaving && !window.confirm('A draft save is still in progress. Close anyway?')) {
+      return
     }
     onClose()
   }
@@ -114,7 +117,8 @@ export function AdminPanel({ isOpen, onClose, initialTab = 'dashboard' }: AdminP
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => persistData()}
-                  disabled={isSaving || isPublishing}
+                  disabled={isSaving || isPublishing || !hasUnsavedChanges}
+                  title={hasUnsavedChanges ? 'Publish your draft to the live site' : 'Nothing new to publish'}
                   className="flex items-center gap-1.5 py-1.5 px-3 rounded-lg bg-blue-500 hover:bg-blue-600 disabled:opacity-50 text-white text-[11px] font-bold transition-all shadow-lg shadow-blue-500/20"
                 >
                   <Save size={12} />
@@ -177,6 +181,8 @@ export function AdminPanel({ isOpen, onClose, initialTab = 'dashboard' }: AdminP
                   {activeTab === 'resume' && <ResumeEditor />}
                   {activeTab === 'blog' && <BlogEditor />}
                   {activeTab === 'microblog' && <MicroblogEditor />}
+                  {activeTab === 'inbox' && <InboxEditor />}
+                  {activeTab === 'history' && <HistoryEditor />}
                 </motion.div>
               </AnimatePresence>
             </div>

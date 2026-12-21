@@ -63,7 +63,7 @@ export function AdminToolbar({ onOpenPanel }: AdminToolbarProps) {
                   className="flex items-center gap-1.5 text-xs text-blue-400 px-2"
                 >
                   <Loader2 size={11} className="animate-spin" />
-                  <span>{isPublishing ? 'Publishing…' : 'Draft saved locally'}</span>
+                  <span>{isPublishing ? 'Publishing…' : 'Saving draft…'}</span>
                 </motion.div>
               )}
             </AnimatePresence>
@@ -101,7 +101,7 @@ export function AdminToolbar({ onOpenPanel }: AdminToolbarProps) {
             <motion.button
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
-              onClick={persistData}
+              onClick={() => persistData()}
               disabled={isPublishing || isSaving || !hasUnsavedChanges}
               title={hasUnsavedChanges ? 'Publish draft to server' : 'No unpublished changes'}
               aria-label={hasUnsavedChanges ? 'Publish draft to server' : 'No unpublished changes'}

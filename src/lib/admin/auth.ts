@@ -63,3 +63,9 @@ export function getTokenFromCookie(cookieHeader: string | null): string | null {
   }
   return null
 }
+
+/** True when the request carries a valid admin session cookie. */
+export function isAdminRequest(request: Request): boolean {
+  const token = getTokenFromCookie(request.headers.get('cookie'))
+  return Boolean(token && verifyToken(token))
+}
