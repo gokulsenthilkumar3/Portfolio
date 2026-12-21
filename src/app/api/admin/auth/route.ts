@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { verifyPin, generateToken, getCookieName } from '@/lib/admin/auth'
+import { verifyPin, generateToken, getCookieName, ADMIN_HINT_COOKIE } from '@/lib/admin/auth'
 import { rateLimit } from '@/lib/admin/rate-limit'
 
 export async function POST(request: NextRequest) {
@@ -35,6 +35,13 @@ export async function POST(request: NextRequest) {
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'strict',
       maxAge: 8 * 60 * 60, // 8 hours
+      path: '/',
+    })
+    response.cookies.set(ADMIN_HINT_COOKIE, '1', {
+      httpOnly: false,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'strict',
+      maxAge: 8 * 60 * 60,
       path: '/',
     })
 

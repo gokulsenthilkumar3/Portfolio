@@ -10,6 +10,8 @@
  * the same value your LinkedIn profile shows for total experience.
  */
 
+import { blogDrafts } from './blog-drafts'
+
 export const portfolioConfig = {
   // ─── PERSONAL INFO ──────────────────────────────────────────────────────────
   personal: {
@@ -421,7 +423,7 @@ export const portfolioConfig = {
   ],
 
   // ─── BLOG / INSIGHTS ─────────
-  blog: [],
+  blog: blogDrafts,
 
   // ─── MICRO-BLOGS / INSIGHTS ─────────────────────────────────────────────────
   microblogs: []

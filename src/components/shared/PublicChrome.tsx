@@ -17,6 +17,7 @@ export function PublicChrome() {
   return (
     <>
       <ExperienceShell />
+      {design === 'grid' && <div className="sg-grid-backdrop" aria-hidden="true" />}
       {design === 'grid' && <SystemsGridHeader />}
       {design === 'editorial' && <EditorialIndexHeader />}
       {design === 'cinematic' && <Navigation />}

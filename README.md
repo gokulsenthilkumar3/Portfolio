@@ -53,19 +53,38 @@ If `npm` is unavailable in a managed environment, run the equivalent scripts wit
 ```env
 ADMIN_PIN_HASH=             # bcrypt hash for the private editor PIN
 JWT_SECRET=                 # long random secret for the admin session cookie
+KV_REST_API_URL=            # Upstash Redis / Vercel KV — required in production
+KV_REST_API_TOKEN=          #   (drafts, publishing, version history, inbox, rate limits)
+RESEND_API_KEY=             # contact form email delivery (resend.com)
+CONTACT_TO_EMAIL=           # optional, defaults to the site email
+CONTACT_FROM_EMAIL=         # optional, e.g. "Gokul <hello@your-domain>"; needs a verified domain
+CONTACT_AUTOREPLY=false     # "true" sends visitors a confirmation (verified domain only)
 GITHUB_TOKEN=               # optional, raises GitHub API rate limits
 GITHUB_USERNAME=gokulsenthilkumar3
-LINKEDIN_ACCESS_TOKEN=      # optional approved LinkedIn token
-EMAILJS_SERVICE_ID=         # optional contact delivery
-EMAILJS_TEMPLATE_ID=
-EMAILJS_PUBLIC_KEY=
-EMAILJS_PRIVATE_KEY=
-KV_REST_API_URL=            # required for durable production drafts
-KV_REST_API_TOKEN=
 NEXT_PUBLIC_SITE_URL=https://your-domain.example
 ```
 
-The curated profile remains usable when optional integrations are not configured. Durable publishing requires the KV credentials shown above.
+The curated profile works without optional integrations. In local development, drafts, history and messages are stored as JSON in `.portfolio-data/` (ignored by Git).
+
+### Private editor
+
+Sign in with the PIN to edit content in place. Edits are saved as a draft (debounced while typing) and only go live when you publish.
+
+| Tab | What it does |
+|---|---|
+| Blog | Draft/published articles, slug, tags, cover, featured, Markdown preview, full-screen writing |
+| Inbox | Every contact message, delivery status, reply, read/unread, delete, **Send test email** |
+| History | Last 40 versions: every publish, auto-saves every 10 min, named versions. Compare with the draft, restore into the draft, discard the draft |
+
+Unpublished articles are removed on the server from pages, `/api/portfolio`, the RSS feed and the sitemap.
+
+### Go-live checklist
+
+1. **Storage:** in Vercel → Storage, add the Upstash Redis integration (creates `KV_REST_API_URL` and `KV_REST_API_TOKEN`). Without it, production cannot save drafts, history or messages.
+2. **Email:** create a Resend API key and set `RESEND_API_KEY`. To email visitors a confirmation, verify a domain in Resend, set `CONTACT_FROM_EMAIL` to an address on it and `CONTACT_AUTOREPLY=true`.
+3. Redeploy, sign in, open **Inbox → Send test email** and confirm it arrives.
+4. Submit the public contact form once and check it appears in the Inbox and your mailbox.
+5. Review the draft articles in **Blog**, switch the ones you want to *Published*, then **Publish changes**.
 
 ## Deployment
 

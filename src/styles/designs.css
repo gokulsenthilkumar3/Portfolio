@@ -196,7 +196,21 @@ html[data-design="grid"] :focus-visible {
   transition: color 160ms ease;
 }
 
-.sg-nav a:hover {
+.sg-nav a:hover,
+.sg-nav a[aria-current="page"] {
+  color: #ffffff;
+}
+
+.sg-nav a[aria-current="page"] {
+  text-decoration: underline;
+  text-decoration-color: #635bff;
+  text-underline-offset: 0.42rem;
+  text-decoration-thickness: 2px;
+}
+
+.sg-btn[aria-current="page"] {
+  border-color: rgba(129, 140, 248, 0.55);
+  background: rgba(91, 92, 235, 0.18);
   color: #ffffff;
 }
 
@@ -1250,8 +1264,64 @@ html[data-design="grid"] :focus-visible {
 }
 
 /* Shared page overrides when Systems Grid is active */
+html[data-design="grid"] {
+  --background: 228 19% 5%;
+  --foreground: 210 40% 96%;
+  --card: 227 23% 9%;
+  --primary: 239 84% 67%;
+  --border: 225 18% 16%;
+  --muted-foreground: 215 16% 58%;
+}
+
+html[data-design="grid"] .case-study,
+html[data-design="grid"] .editorial-page {
+  background: transparent;
+  color: #cbd5e1;
+}
+
+html[data-design="grid"] .case-study {
+  padding: clamp(2.5rem, 5vw, 4rem) clamp(1rem, 4vw, 2.5rem) 4rem;
+}
+
+html[data-design="grid"] .case-study__shell,
+html[data-design="grid"] .editorial-page {
+  width: min(100%, 74rem);
+  margin: 0 auto;
+}
+
+html[data-design="grid"] .editorial-page {
+  padding: clamp(2.5rem, 5vw, 4rem) clamp(1rem, 4vw, 2.5rem) 4rem;
+}
+
+html[data-design="grid"] .case-study h1,
+html[data-design="grid"] .editorial-page h1 {
+  color: #ffffff;
+  font-size: clamp(2.35rem, 5vw, 3.75rem);
+  font-weight: 700;
+  letter-spacing: -0.038em;
+  line-height: 1.06;
+}
+
+html[data-design="grid"] .case-study h2,
+html[data-design="grid"] .editorial-page h2,
+html[data-design="grid"] .editorial-page h3,
+html[data-design="grid"] .content-card h3 {
+  color: #ffffff;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+html[data-design="grid"] .case-study__intro,
+html[data-design="grid"] .editorial-lead {
+  color: #cbd5e1;
+  font-size: clamp(1.02rem, 1.45vw, 1.2rem);
+}
+
 html[data-design="grid"] .explore-footer {
-  background: #0b0c10;
+  max-width: 74rem;
+  margin: 0 auto;
+  padding: 2rem clamp(1rem, 4vw, 2.5rem);
+  background: transparent;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   color: #94a3b8;
 }
@@ -1262,22 +1332,54 @@ html[data-design="grid"] .editorial-page a {
   color: #818cf8;
 }
 
-html[data-design="grid"] .case-study,
-html[data-design="grid"] .editorial-page {
-  background: #0b0c10;
-  color: #cbd5e1;
-}
-
 html[data-design="grid"] .case-study__aside,
 html[data-design="grid"] .product-library__card,
 html[data-design="grid"] .content-card,
-html[data-design="grid"] .command-panel {
+html[data-design="grid"] .command-panel,
+html[data-design="grid"] .resume-entry {
   background: #11131b;
-  border-color: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 0.85rem;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+html[data-design="grid"] .resume-entry {
+  padding: 1.25rem 1.4rem;
+}
+
+html[data-design="grid"] .resume-portrait {
+  border-radius: 0.75rem;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+html[data-design="grid"] .editorial-list {
+  list-style: none;
+  padding-left: 0;
+  display: grid;
+  gap: 0.65rem;
+  margin: 1.5rem 0 2rem;
+}
+
+html[data-design="grid"] .editorial-list li {
+  padding: 0.9rem 1.1rem;
+  background: #11131b;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 0.65rem;
+  color: #cbd5e1;
+}
+
+html[data-design="grid"] .case-study__media img {
+  border-radius: 0.85rem;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+html[data-design="grid"] .case-study__body section {
+  border-bottom-color: rgba(255, 255, 255, 0.08);
 }
 
 html[data-design="grid"] .case-study__tags span {
   border-color: rgba(129, 140, 248, 0.3);
+  background: rgba(91, 92, 235, 0.1);
   color: #a5b4fc;
 }
 
@@ -1290,10 +1392,23 @@ html[data-design="grid"] .case-study__eyebrow,
 html[data-design="grid"] .case-study__label,
 html[data-design="grid"] .case-study__aside nav {
   color: #818cf8;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+html[data-design="grid"] .reading-progress {
+  background: #131620;
 }
 
 html[data-design="grid"] .reading-progress span {
   background: #5b5ceb;
+}
+
+html[data-design="grid"] .product-library__install {
+  padding: 1.5rem;
+  border-radius: 0.85rem;
+  background: #11131b;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  max-width: none;
 }
 
 html[data-design="grid"] .product-library__assets > div {
@@ -1304,6 +1419,28 @@ html[data-design="grid"] .product-library__assets > div {
 html[data-design="grid"] .product-library__nature {
   background: #0e1914;
   border-color: rgba(52, 211, 153, 0.28);
+  border-radius: 0.85rem;
+}
+
+html[data-design="grid"] .browse-controls {
+  padding-inline: 0;
+}
+
+html[data-design="grid"] .browse-controls button,
+html[data-design="grid"] .editorial-page button,
+html[data-design="grid"] .explore-footer button {
+  border-radius: 0.5rem;
+  border-color: rgba(255, 255, 255, 0.12);
+  background: #11131b;
+  color: #e2e8f0;
+  cursor: pointer;
+}
+
+html[data-design="grid"] .browse-controls button:hover,
+html[data-design="grid"] .editorial-page button:hover,
+html[data-design="grid"] .explore-footer button:hover {
+  border-color: rgba(129, 140, 248, 0.45);
+  background: #181b27;
 }
 
 html[data-design="grid"] .browse-controls button[aria-pressed="true"] {
@@ -1312,9 +1449,17 @@ html[data-design="grid"] .browse-controls button[aria-pressed="true"] {
   border-color: #635bff;
 }
 
+html[data-design="grid"] .guestbook-scene {
+  border-radius: 0.85rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #11131b;
+  overflow: hidden;
+}
+
 html[data-design="grid"] .markdown-body pre {
   background: #11131b;
   border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 0.65rem;
 }
 
 /* ============================================================================
@@ -1392,7 +1537,18 @@ html[data-design="editorial"] :focus-visible {
   transition: color 150ms ease;
 }
 
-.ed-nav a:hover {
+.ed-nav a:hover,
+.ed-nav a[aria-current="page"] {
+  color: #c85232;
+}
+
+.ed-nav a[aria-current="page"] {
+  text-decoration: underline;
+  text-underline-offset: 0.35rem;
+  text-decoration-thickness: 1.5px;
+}
+
+.ed-header__meta-links a[aria-current="page"] {
   color: #c85232;
 }
 
@@ -2200,9 +2356,26 @@ html[data-design="editorial"] :focus-visible {
 }
 
 /* Shared page & ExploreTools overrides when Editorial Index is active */
+html[data-design="editorial"] {
+  --background: 42 33% 94%;
+  --foreground: 30 7% 10%;
+  --card: 42 41% 97%;
+  --card-foreground: 30 7% 10%;
+  --primary: 13 60% 49%;
+  --primary-foreground: 42 33% 94%;
+  --border: 41 18% 83%;
+  --muted: 42 22% 90%;
+  --muted-foreground: 30 6% 42%;
+}
+
 html[data-design="editorial"] .explore-footer {
+  max-width: 78rem;
+  margin: 0 auto;
+  padding: 2rem clamp(1.25rem, 3.5vw, 2.5rem);
   background: #f5f2eb;
   border-top: 1px solid #dbd6cb;
+  border-left: 1px solid #dbd6cb;
+  border-right: 1px solid #dbd6cb;
   color: #57534e;
 }
 
@@ -2215,15 +2388,41 @@ html[data-design="editorial"] .editorial-page a {
 html[data-design="editorial"] .explore-footer button,
 html[data-design="editorial"] .editorial-page button,
 html[data-design="editorial"] .browse-controls button {
+  border-radius: 0;
   border-color: #cfc9bc;
   color: #191816;
   background: #faf8f3;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+html[data-design="editorial"] .explore-footer button:hover,
+html[data-design="editorial"] .editorial-page button:hover,
+html[data-design="editorial"] .browse-controls button:hover {
+  border-color: #191816;
 }
 
 html[data-design="editorial"] .case-study,
 html[data-design="editorial"] .editorial-page {
   background: #f5f2eb;
   color: #3f3b36;
+}
+
+html[data-design="editorial"] .case-study {
+  padding: 0 clamp(0.75rem, 3vw, 2rem);
+}
+
+html[data-design="editorial"] .case-study__shell,
+html[data-design="editorial"] .editorial-page {
+  width: min(100%, 78rem);
+  margin: 0 auto;
+  border-left: 1px solid #dbd6cb;
+  border-right: 1px solid #dbd6cb;
+  background: #f5f2eb;
+  padding: clamp(2rem, 4vw, 3.5rem) clamp(1.25rem, 3.5vw, 2.5rem);
 }
 
 html[data-design="editorial"] .case-study h1,
@@ -2236,6 +2435,14 @@ html[data-design="editorial"] .content-card h3 {
   font-family: 'Georgia', 'Palatino Linotype', 'Times New Roman', serif;
 }
 
+html[data-design="editorial"] .case-study h1,
+html[data-design="editorial"] .editorial-page h1 {
+  font-size: clamp(2.45rem, 4.8vw, 4.2rem);
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+}
+
 html[data-design="editorial"] .case-study__intro,
 html[data-design="editorial"] .case-study__body p:last-child,
 html[data-design="editorial"] .product-library__card p,
@@ -2243,29 +2450,78 @@ html[data-design="editorial"] .product-library__install li {
   color: #44403c;
 }
 
+html[data-design="editorial"] .case-study__intro,
+html[data-design="editorial"] .editorial-lead {
+  font-size: clamp(1.05rem, 1.45vw, 1.25rem);
+  color: #44403c;
+}
+
+html[data-design="editorial"] .editorial-page nav[aria-label="Breadcrumb"],
+html[data-design="editorial"] .case-study__shell > nav[aria-label="Breadcrumb"] {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #6b675f;
+}
+
+html[data-design="editorial"] .product-library__grid {
+  gap: 0;
+  border-top: 1px solid #dbd6cb;
+  border-left: 1px solid #dbd6cb;
+}
+
+html[data-design="editorial"] .product-library__card {
+  border: 0;
+  border-right: 1px solid #dbd6cb;
+  border-bottom: 1px solid #dbd6cb;
+  border-radius: 0;
+  background: #f5f2eb;
+}
+
 html[data-design="editorial"] .case-study__aside,
-html[data-design="editorial"] .product-library__card,
 html[data-design="editorial"] .content-card,
 html[data-design="editorial"] .command-panel {
+  border-radius: 0;
   background: #faf8f3;
-  border-color: #dbd6cb;
+  border: 1px solid #dbd6cb;
   color: #3f3b36;
 }
 
-html[data-design="editorial"] .command-panel input {
-  background: #f5f2eb;
+html[data-design="editorial"] .content-card small {
+  color: #6b675f;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+html[data-design="editorial"] .command-panel input,
+html[data-design="editorial"] .browse-controls input,
+html[data-design="editorial"] .browse-controls select {
+  border-radius: 0;
+  background: #faf8f3;
   border-color: #cfc9bc;
   color: #191816;
 }
 
+html[data-design="editorial"] .case-study__media img {
+  border-radius: 0;
+  border-color: #cfc9bc;
+}
+
 html[data-design="editorial"] .case-study__tags span {
+  border-radius: 0;
   border-color: #cfc9bc;
   color: #c85232;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.66rem;
+  text-transform: uppercase;
 }
 
 html[data-design="editorial"] .case-study__back,
 html[data-design="editorial"] .case-study__links a {
   border-bottom-color: rgba(200, 82, 50, 0.45);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.72rem;
+  text-transform: uppercase;
 }
 
 html[data-design="editorial"] .case-study__eyebrow,
@@ -2274,10 +2530,13 @@ html[data-design="editorial"] .case-study__aside > div > span,
 html[data-design="editorial"] .case-study__aside > p,
 html[data-design="editorial"] .case-study__media figcaption {
   color: #6b675f;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 html[data-design="editorial"] .case-study__aside nav {
   color: #c85232;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.74rem;
 }
 
 html[data-design="editorial"] .case-study__body section {
@@ -2292,10 +2551,42 @@ html[data-design="editorial"] .reading-progress span {
   background: #c85232;
 }
 
+html[data-design="editorial"] .browse-controls {
+  padding-inline: 0;
+}
+
 html[data-design="editorial"] .browse-controls button[aria-pressed="true"] {
   background: #191816;
   color: #f5f2eb;
   border-color: #191816;
+}
+
+html[data-design="editorial"] .resume-page section {
+  border-top: 1px solid #dbd6cb;
+  padding-top: 2rem;
+  margin: 2.25rem 0;
+}
+
+html[data-design="editorial"] .resume-entry {
+  border-left: 2px solid #c85232;
+  padding-left: 1.15rem;
+}
+
+html[data-design="editorial"] .editorial-list {
+  list-style: none;
+  padding-left: 0;
+  border-top: 1px solid #dbd6cb;
+  margin: 1.5rem 0 2rem;
+}
+
+html[data-design="editorial"] .editorial-list li {
+  padding: 0.9rem 0;
+  border-bottom: 1px solid #dbd6cb;
+}
+
+html[data-design="editorial"] .product-library__install {
+  border-top: 1px solid #dbd6cb;
+  padding-top: 2.5rem;
 }
 
 html[data-design="editorial"] .product-library__install strong {
@@ -2303,6 +2594,7 @@ html[data-design="editorial"] .product-library__install strong {
 }
 
 html[data-design="editorial"] .product-library__assets > div {
+  border-radius: 0;
   background: #ece8de;
   border: 1px solid #dbd6cb;
 }
@@ -2312,7 +2604,8 @@ html[data-design="editorial"] .product-library__assets small {
 }
 
 html[data-design="editorial"] .product-library__nature {
-  background: #eef3ec;
+  border-radius: 0;
+  background: #edf2eb;
   border-color: #9ab39e;
 }
 
@@ -2329,15 +2622,31 @@ html[data-design="editorial"] .product-library__nature p {
 }
 
 html[data-design="editorial"] .resume-portrait {
+  border-radius: 0;
   border-color: #cfc9bc;
   background: #e6e2d8;
   filter: grayscale(100%) contrast(1.06);
+  mix-blend-mode: multiply;
+}
+
+html[data-design="editorial"] .guestbook-scene {
+  border: 1px solid #dbd6cb;
+  background: #faf8f3;
 }
 
 html[data-design="editorial"] .markdown-body pre {
   background: #ece8de;
   border: 1px solid #dbd6cb;
   color: #191816;
+}
+
+/* Keep Obsidian Gold header links single-line alongside switcher + Writing */
+.minimal-nav__links {
+  gap: clamp(0.75rem, 1.55vw, 1.9rem);
+}
+
+.minimal-nav__links a {
+  white-space: nowrap;
 }
 
 /* ExploreTools footer switcher alignment */

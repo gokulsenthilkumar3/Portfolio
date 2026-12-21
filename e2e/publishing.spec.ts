@@ -9,10 +9,12 @@ test('a saved draft remains private until Publish, then updates the public page'
   nextEnv.loadEnvConfig(process.cwd())
   test.skip(!process.env.JWT_SECRET, 'Admin signing secret is not configured for this environment')
 
-  const localFiles = ['.portfolio-admin-data.json', '.portfolio-published-data.json'].map((name) => {
-    const file = path.join(process.cwd(), name)
-    return { file, original: fs.existsSync(file) ? fs.readFileSync(file) : null }
-  })
+  // Local storage lives in one folder; snapshot it and put it back afterwards.
+  const dataDir = path.join(process.cwd(), '.portfolio-data')
+  const backupDir = path.join(process.cwd(), 'test-results', 'portfolio-data-backup')
+  const hadData = fs.existsSync(dataDir)
+  fs.rmSync(backupDir, { recursive: true, force: true })
+  if (hadData) fs.cpSync(dataDir, backupDir, { recursive: true })
 
   const { generateToken, getCookieName } = await import('../src/lib/admin/auth')
   await page.context().addCookies([{ name: getCookieName(), value: generateToken(), url: targetUrl }])
@@ -46,10 +48,9 @@ test('a saved draft remains private until Publish, then updates the public page'
       })
       await api.post('/api/admin/save', { data: publicBefore })
     } finally {
-      for (const { file, original } of localFiles) {
-        if (original === null && fs.existsSync(file)) fs.unlinkSync(file)
-        else if (original !== null) fs.writeFileSync(file, original)
-      }
+      fs.rmSync(dataDir, { recursive: true, force: true })
+      if (hadData) fs.cpSync(backupDir, dataDir, { recursive: true })
+      fs.rmSync(backupDir, { recursive: true, force: true })
     }
   }
 })

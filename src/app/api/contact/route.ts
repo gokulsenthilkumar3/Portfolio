@@ -1,26 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { rateLimit } from '@/lib/admin/rate-limit'
+import { saveMessage, type ContactMessage } from '@/lib/admin/storage'
+import { contactAutoReply, contactNotification, emailConfig, sendEmail } from '@/lib/email'
+import { getPublishedPortfolio } from '@/lib/server/portfolio'
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Contact Form API route using EmailJS REST API
-// ─────────────────────────────────────────────────────────────────────────────
-// Setup:
-//   1. Create account at https://www.emailjs.com
-//   2. Add Gmail service (connect gokulsenthilkumar3@gmail.com)
-//   3. Create an Email Template with variables:
-//        {{from_name}}, {{from_email}}, {{subject}}, {{message}}
-//   4. Copy Service ID, Template ID, Public Key, Private Key
-//   5. Add to .env.local:
-//        EMAILJS_SERVICE_ID=your_service_id
-//        EMAILJS_TEMPLATE_ID=your_template_id
-//        EMAILJS_PUBLIC_KEY=your_public_key
-//        EMAILJS_PRIVATE_KEY=your_private_key
-// ─────────────────────────────────────────────────────────────────────────────
-
-const EMAILJS_SERVICE_ID  = process.env.EMAILJS_SERVICE_ID
-const EMAILJS_TEMPLATE_ID = process.env.EMAILJS_TEMPLATE_ID
-const EMAILJS_PUBLIC_KEY  = process.env.EMAILJS_PUBLIC_KEY
-const EMAILJS_PRIVATE_KEY = process.env.EMAILJS_PRIVATE_KEY
+// Contact form. Each message is (1) emailed to the owner through Resend and
+// (2) saved to the admin Inbox, so it is not lost if email delivery fails.
+// The visitor is told the message arrived when at least one of those works.
+// See src/lib/email.ts for the environment variables.
 
 interface ContactPayload {
   name: string
@@ -60,61 +47,82 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, message: 'Missing or invalid fields.' }, { status: 422 })
   }
 
-  // Honeypot: quietly accept bot submissions without sending mail or exposing
-  // whether the endpoint is configured.
+  // Honeypot: quietly accept bot submissions without sending mail.
   if (typeof body.website === 'string' && body.website.trim()) {
     return NextResponse.json({ ok: true, message: 'Message received.' })
   }
 
   const ip = (req.headers.get('x-forwarded-for') || req.headers.get('x-real-ip') || 'unknown').split(',')[0].trim().slice(0, 128)
-  const { success } = await rateLimit(`contact:${ip}`, 3, 3600000) // 3 emails per hour
+  const { success } = await rateLimit(`contact:${ip}`, 3, 3600000) // 3 messages per hour
   if (!success) {
     return NextResponse.json({ ok: false, message: 'Too many messages sent. Please try again later.' }, { status: 429 })
   }
 
-  // Check env vars are configured
-  if (!EMAILJS_SERVICE_ID || !EMAILJS_TEMPLATE_ID || !EMAILJS_PUBLIC_KEY || !EMAILJS_PRIVATE_KEY) {
-    console.warn('[contact] EmailJS env vars not configured — falling back to mailto')
-    return NextResponse.json(
-      { ok: false, fallback: true, message: 'Email service not configured. Please use the mailto link below.' },
-      { status: 503 }
-    )
+  const { personal, seo } = await getPublishedPortfolio()
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || seo.siteUrl).replace(/\/$/, '')
+  const details = {
+    name: body.name.trim(),
+    email: body.email.trim().toLowerCase(),
+    subject: body.subject.trim().replace(/[\r\n]+/g, ' '),
+    message: body.message.trim(),
+    siteName: personal.name,
+    siteUrl,
   }
 
-  const { name, email, subject, message } = body
-  const normalizedName = name.trim()
-  const normalizedEmail = email.trim().toLowerCase()
-  const normalizedSubject = subject.trim().replace(/[\r\n]+/g, ' ')
-  const normalizedMessage = message.trim()
+  const record: ContactMessage = {
+    id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+    receivedAt: new Date().toISOString(),
+    name: details.name,
+    email: details.email,
+    subject: details.subject,
+    message: details.message,
+    delivery: 'not-configured',
+    autoReply: 'skipped',
+  }
 
-  try {
-    const res = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        service_id:  EMAILJS_SERVICE_ID,
-        template_id: EMAILJS_TEMPLATE_ID,
-        user_id:     EMAILJS_PUBLIC_KEY,
-        accessToken: EMAILJS_PRIVATE_KEY,
-        template_params: {
-          from_name:  normalizedName,
-          from_email: normalizedEmail,
-          subject: normalizedSubject,
-          message: normalizedMessage,
-          reply_to:   normalizedEmail,
-        },
-      }),
-    })
-
-    if (!res.ok) {
-      const errText = await res.text()
-      console.error('[contact] EmailJS error:', errText)
-      return NextResponse.json({ ok: false, message: 'Failed to send. Please try again.' }, { status: 502 })
+  const config = emailConfig(personal.email)
+  if (config) {
+    try {
+      await sendEmail(config, { to: config.to, ...contactNotification(details) })
+      record.delivery = 'sent'
+    } catch (error) {
+      record.delivery = 'failed'
+      record.error = error instanceof Error ? error.message.slice(0, 300) : 'Unknown delivery error'
+      console.error('[contact] delivery failed:', record.error)
     }
-
-    return NextResponse.json({ ok: true, message: 'Message sent! I\'ll reply within 24h.' })
-  } catch (err) {
-    console.error('[contact] Unexpected error:', err)
-    return NextResponse.json({ ok: false, message: 'Server error. Please email me directly.' }, { status: 500 })
+    if (record.delivery === 'sent' && config.autoReply) {
+      try {
+        await sendEmail(config, contactAutoReply({ ...details, ownerName: personal.name, ownerEmail: config.to }))
+        record.autoReply = 'sent'
+      } catch (error) {
+        record.autoReply = 'failed'
+        console.error('[contact] auto-reply failed:', error)
+      }
+    }
   }
+
+  let stored = false
+  try {
+    await saveMessage(record)
+    stored = true
+  } catch (error) {
+    console.error('[contact] inbox save failed:', error)
+  }
+
+  if (record.delivery === 'sent') {
+    return NextResponse.json({
+      ok: true,
+      message: record.autoReply === 'sent'
+        ? 'Message sent! A confirmation is on its way to your inbox.'
+        : 'Message sent! I\'ll reply within 24h.',
+    })
+  }
+  if (stored) {
+    return NextResponse.json({ ok: true, message: 'Message received! I\'ll reply within 24h.' })
+  }
+
+  return NextResponse.json(
+    { ok: false, fallback: true, message: 'The message could not be delivered. Please email me directly using the address below.' },
+    { status: 503 },
+  )
 }

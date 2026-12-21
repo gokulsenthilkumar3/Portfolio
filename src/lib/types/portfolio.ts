@@ -120,6 +120,10 @@ export interface BlogPost {
   coverImage?: string
   featured?: boolean
   tags?: string[]
+  /** Drafts are hidden from the public blog, RSS feed and sitemap. */
+  status?: 'draft' | 'published'
+  /** ISO date of the last meaningful edit, shown on the article. */
+  updated?: string
 }
 
 export interface Testimonial {
