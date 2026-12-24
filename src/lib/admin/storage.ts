@@ -31,6 +31,23 @@ function localFileFor(key: string): string {
   return path.join(LOCAL_DATA_DIR, `${key.replace(/[^a-z0-9-]+/gi, '-')}.json`)
 }
 
+// Before version history, local data lived in two files in the project root.
+const LEGACY_LOCAL_FILES: Array<[file: string, key: string]> = [
+  ['.portfolio-admin-data.json', KEYS.draft],
+  ['.portfolio-published-data.json', KEYS.published],
+]
+
+/** Move pre-history local files into LOCAL_DATA_DIR, once, before it is first used. */
+function migrateLegacyLocalFiles(): void {
+  if (fs.existsSync(LOCAL_DATA_DIR)) return
+  const found = LEGACY_LOCAL_FILES
+    .map(([file, key]) => ({ from: path.join(process.cwd(), file), to: localFileFor(key) }))
+    .filter(({ from }) => fs.existsSync(from))
+  if (!found.length) return
+  fs.mkdirSync(LOCAL_DATA_DIR, { recursive: true })
+  for (const { from, to } of found) fs.renameSync(from, to)
+}
+
 async function kvGet<T>(key: string): Promise<T | null> {
   const res = await fetch(`${KV_URL}/get/${encodeURIComponent(key)}`, {
     headers: { Authorization: `Bearer ${KV_TOKEN}` },
@@ -63,6 +80,7 @@ async function kvDel(key: string): Promise<void> {
 }
 
 function readLocal<T>(key: string): T | null {
+  migrateLegacyLocalFiles()
   const file = localFileFor(key)
   if (!fs.existsSync(file)) return null
   try {
@@ -73,6 +91,7 @@ function readLocal<T>(key: string): T | null {
 }
 
 function writeLocal(key: string, value: unknown): void {
+  migrateLegacyLocalFiles()
   const file = localFileFor(key)
   fs.mkdirSync(LOCAL_DATA_DIR, { recursive: true })
   // Write-then-rename so a crash mid-write never leaves a truncated file.
@@ -82,6 +101,7 @@ function writeLocal(key: string, value: unknown): void {
 }
 
 function deleteLocal(key: string): void {
+  migrateLegacyLocalFiles()
   const file = localFileFor(key)
   if (fs.existsSync(file)) fs.unlinkSync(file)
 }
