@@ -4,7 +4,7 @@
 
 For edits without a code deployment, sign in at `/admin`. The editor saves a private draft; visitors continue to see the last published version. Review the draft, then use **Publish changes** to validate and save a separate public record. A failed publish reports an error and does not claim that visitors have received the draft. The public record is allowlisted so private draft-only fields are not sent to visitors.
 
-Locally, drafts and published content use `.portfolio-admin-data.json` and `.portfolio-published-data.json`. Both files are ignored by Git. In production, publishing requires a persistent Upstash/Vercel KV store. Configure `KV_REST_API_URL` and `KV_REST_API_TOKEN` in the deployment environment. Without them, the site serves the checked-in fallback and Publish returns an error. Never commit these credentials.
+Locally, drafts, published content, history and messages are JSON files in `.portfolio-data/`, which Git ignores. Data from the older `.portfolio-admin-data.json` and `.portfolio-published-data.json` files is moved there automatically the first time the folder is needed. In production, publishing requires a persistent Upstash/Vercel KV store. Configure `KV_REST_API_URL` and `KV_REST_API_TOKEN` in the deployment environment. Without them, the site serves the checked-in fallback and Publish returns an error. Never commit these credentials.
 
 Admin login requires `JWT_SECRET` and a bcrypt hash in `ADMIN_PIN_HASH`; a plain `ADMIN_PIN` is not used. Set these in the deployment environment, not in source control. To generate a hash locally, run `node -e "console.log(require('bcryptjs').hashSync(process.argv[1], 12))" YOUR_NEW_PIN` and copy only the resulting hash to the environment variable. Choose a private PIN and secret.
 

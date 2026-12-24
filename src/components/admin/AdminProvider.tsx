@@ -93,6 +93,9 @@ export function AdminProvider({ children, initialData }: { children: React.React
   const [adminPanelOpen, setAdminPanelOpen] = useState(false)
   const [adminPanelTab, setAdminPanelTab] = useState('dashboard')
   const draftWrites = useRef<Promise<unknown>>(Promise.resolve())
+  const writesInFlight = useRef(0)
+  // An old browser-only draft the server has not seen; uploaded on publish.
+  const unsyncedLegacyDraft = useRef(false)
   // Bumped whenever history changes so the History tab can refetch.
   const [historyRevision, setHistoryRevision] = useState(0)
   const bumpHistory = useCallback(() => setHistoryRevision(value => value + 1), [])
@@ -116,6 +119,7 @@ export function AdminProvider({ children, initialData }: { children: React.React
             const serverHasDraft = serverResponse.headers.get('X-Portfolio-Has-Draft') === 'true'
             const legacy = serverHasDraft ? null : legacyBrowserDraft()
             const nextData = legacy ?? parsePortfolioData({ ...initialData, ...serverData })
+            unsyncedLegacyDraft.current = Boolean(legacy)
             setPortfolioData(nextData)
             setHasUnsavedChanges(serverHasDraft || Boolean(legacy))
             saveToStorage(nextData)
@@ -157,6 +161,7 @@ export function AdminProvider({ children, initialData }: { children: React.React
         if (result) {
           const legacy = result.hasDraft ? null : legacyBrowserDraft()
           const updated = legacy ?? parsePortfolioData({ ...initialData, ...result.data })
+          unsyncedLegacyDraft.current = Boolean(legacy)
           setPortfolioData(updated)
           setHasUnsavedChanges(result.hasDraft || Boolean(legacy))
           saveToStorage(updated)
@@ -187,21 +192,25 @@ export function AdminProvider({ children, initialData }: { children: React.React
   // Edits update the page immediately; server writes are debounced per section
   // so typing does not send a request for every keystroke.
   const pendingSections = useRef(new Map<keyof PortfolioData, unknown>())
+  // Newest edit per section, so a failed write never requeues older content.
+  const latestEdits = useRef(new Map<keyof PortfolioData, unknown>())
   const flushTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const flushWaiters = useRef<Array<() => void>>([])
 
-  const flushDraft = useCallback(async (): Promise<void> => {
+  /** Resolves to false when an edit could not be saved; it stays queued for retry. */
+  const flushDraft = useCallback(async (): Promise<boolean> => {
     if (flushTimer.current) { clearTimeout(flushTimer.current); flushTimer.current = null }
     const batch = [...pendingSections.current.entries()]
     pendingSections.current.clear()
     const waiters = flushWaiters.current
     flushWaiters.current = []
     if (!batch.length) {
-      await draftWrites.current.catch(() => {})
+      const saved = await draftWrites.current.then(() => true, () => false)
       waiters.forEach(resolve => resolve())
-      return
+      return saved
     }
     setIsSaving(true)
+    writesInFlight.current += 1
     const write = draftWrites.current.catch(() => {}).then(async () => {
       for (const [section, data] of batch) {
         const response = await fetch(buildApiPath('/api/admin/portfolio'), {
@@ -218,10 +227,16 @@ export function AdminProvider({ children, initialData }: { children: React.React
     draftWrites.current = write
     try {
       await write
+      return true
     } catch (error) {
+      for (const [section, data] of batch) {
+        if (latestEdits.current.get(section) === data) pendingSections.current.set(section, data)
+      }
       toast.error(error instanceof Error ? error.message : 'Draft saved in this browser only; server draft could not be updated')
+      return false
     } finally {
-      if (!pendingSections.current.size) setIsSaving(false)
+      writesInFlight.current -= 1
+      if (!writesInFlight.current && !flushTimer.current) setIsSaving(false)
       waiters.forEach(resolve => resolve())
     }
   }, [])
@@ -242,15 +257,16 @@ export function AdminProvider({ children, initialData }: { children: React.React
     setHasUnsavedChanges(true)
     setIsSaving(true)
     pendingSections.current.set(section, data)
+    latestEdits.current.set(section, data)
     if (flushTimer.current) clearTimeout(flushTimer.current)
     flushTimer.current = setTimeout(() => { void flushDraft() }, 700)
     await new Promise<void>(resolve => flushWaiters.current.push(resolve))
   }, [flushDraft, portfolioData])
 
-  // Do not lose a debounced edit when the tab closes.
+  // Do not lose an edit that is still queued or being written when the tab closes.
   useEffect(() => {
     const beforeUnload = (event: BeforeUnloadEvent) => {
-      if (!pendingSections.current.size) return
+      if (!pendingSections.current.size && !writesInFlight.current) return
       void flushDraft()
       event.preventDefault()
     }
@@ -267,7 +283,17 @@ export function AdminProvider({ children, initialData }: { children: React.React
     setIsPublishing(true)
     setPublishError(null)
     try {
-      await flushDraft()
+      if (unsyncedLegacyDraft.current) {
+        for (const section of Object.keys(portfolioData) as (keyof PortfolioData)[]) {
+          pendingSections.current.set(section, portfolioData[section])
+          latestEdits.current.set(section, portfolioData[section])
+        }
+      }
+      if (!await flushDraft()) {
+        setPublishError('Your latest edits could not be saved, so nothing was published. Try again.')
+        return false
+      }
+      unsyncedLegacyDraft.current = false
       const res = await fetch(buildApiPath('/api/admin/save'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...(note?.trim() ? { 'X-Publish-Note': encodeURIComponent(note.trim().slice(0, 120)) } : {}) },
@@ -300,20 +326,27 @@ export function AdminProvider({ children, initialData }: { children: React.React
     if (!res.ok) throw new Error('Could not reload the draft')
     const data = await res.json() as Partial<PortfolioData>
     const next = parsePortfolioData({ ...initialData, ...data })
+    unsyncedLegacyDraft.current = false
     setPortfolioData(next)
     setHasUnsavedChanges(res.headers.get('X-Portfolio-Has-Draft') === 'true')
     saveToStorage(next)
   }, [initialData])
 
-  const runDraftAction = useCallback(async (request: () => Promise<Response>, success: string): Promise<boolean> => {
+  const runDraftAction = useCallback(async (request: () => Promise<Response>, success: string, dropsEdits = false): Promise<boolean> => {
     setIsSaving(true)
     try {
-      await flushDraft()
+      // Discarding must stay possible even when an edit cannot be saved.
+      if (!await flushDraft() && !dropsEdits) return false
       const res = await request()
       const body = await res.json().catch(() => null) as { error?: string } | null
       if (!res.ok) {
         toast.error(body?.error || 'The server could not complete that action')
         return false
+      }
+      if (dropsEdits) {
+        pendingSections.current.clear()
+        latestEdits.current.clear()
+        draftWrites.current = Promise.resolve()
       }
       await reloadDraft()
       bumpHistory()
@@ -330,6 +363,7 @@ export function AdminProvider({ children, initialData }: { children: React.React
   const discardDraft = useCallback(() => runDraftAction(
     () => fetch(buildApiPath('/api/admin/portfolio'), { method: 'DELETE' }),
     'Draft discarded. It is saved in History if you need it back.',
+    true,
   ), [runDraftAction])
 
   const restoreVersion = useCallback((id: string) => runDraftAction(
