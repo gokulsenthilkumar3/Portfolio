@@ -7,6 +7,7 @@ import { blogDrafts } from '../src/config/blog-drafts'
 const draftSlugs = blogDrafts.filter(post => post.status === 'draft').map(post => post.slug!)
 
 test('unpublished blog drafts never reach visitors', async ({ request }) => {
+  test.slow() // Visits many routes; next dev compiles each one on first request.
   const api = await (await request.get('/api/portfolio/')).json()
   const publicSlugs = api.blog.map((post: { slug?: string; id: string }) => post.slug || post.id)
   const feed = await (await request.get('/feed.xml')).text()
@@ -88,6 +89,53 @@ test.describe('admin history and inbox (local storage)', () => {
     expect((await after.json()).about.projectsHeading).toBe(original)
     const latest = (await (await api.get('/api/admin/history/')).json()).versions[0]
     expect(latest.kind).toBe('discarded')
+
+    // A tab still holding the discarded content must not be able to publish it.
+    const stale = await api.post('/api/admin/save/', { data: { ...draft, about: { ...draft.about, projectsHeading: 'History check A' } } })
+    expect(stale.status()).toBe(409)
+    expect((await (await api.get('/api/portfolio/')).json()).about.projectsHeading).toBe(original)
+  })
+
+  test('an edit warns on close until it is saved, and a failed save is retried on publish', async ({ page, baseURL }) => {
+    const { generateToken, getCookieName, ADMIN_HINT_COOKIE } = await import('../src/lib/admin/auth')
+    await page.context().addCookies([
+      { name: getCookieName(), value: generateToken(), url: baseURL! },
+      { name: ADMIN_HINT_COOKIE, value: '1', url: baseURL! },
+    ])
+    let warnings = 0
+    page.on('dialog', dialog => {
+      if (dialog.type() === 'beforeunload') warnings += 1
+      void dialog.dismiss()
+    })
+
+    // Hold the first draft write open, then fail it.
+    let failWrite = () => {}
+    let writes = 0
+    await page.route(/\/api\/admin\/portfolio\/?$/, async route => {
+      if (route.request().method() !== 'PUT') return route.continue()
+      writes += 1
+      if (writes > 1) return route.continue()
+      await new Promise<void>(resolve => { failWrite = resolve })
+      await route.fulfill({ status: 500, json: { error: 'Simulated outage' } })
+    })
+
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Open editor' }).click()
+    await page.getByRole('tab', { name: /^Content/ }).click()
+    const heading = `Retry check ${Date.now()}`
+    await page.getByLabel('Projects Heading').fill(heading)
+    await page.getByRole('button', { name: 'Save Content' }).click()
+    await expect.poll(() => writes).toBe(1)
+
+    // The write is in flight, so nothing is queued any more: closing must warn.
+    await page.close({ runBeforeUnload: true })
+    await expect.poll(() => warnings).toBe(1)
+
+    failWrite()
+    await expect(page.getByText('Simulated outage')).toBeVisible()
+    await page.getByRole('dialog', { name: 'Admin Panel' }).getByRole('button', { name: 'Publish changes' }).click()
+    await expect(page.getByText('Portfolio changes published')).toBeVisible()
+    expect((await (await api.get('/api/portfolio/')).json()).about.projectsHeading).toBe(heading)
   })
 
   test('contact messages land in the admin inbox', async ({ request }) => {
