@@ -78,7 +78,7 @@ export function AdminPanel({ isOpen, onClose, initialTab = 'dashboard' }: AdminP
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[9990]"
+            className="fixed inset-0 z-[9999]"
             style={{ background: 'rgba(0,0,0,0.3)', backdropFilter: 'blur(4px)' }}
             onClick={handleClose}
             aria-hidden="true"
@@ -95,7 +95,7 @@ export function AdminPanel({ isOpen, onClose, initialTab = 'dashboard' }: AdminP
             animate={{ x: 0, opacity: 1 }}
             exit={{ x: '100%', opacity: 0 }}
             transition={{ type: 'spring', damping: 25, stiffness: 250 }}
-            className="fixed right-0 top-0 bottom-0 z-[9991] w-[480px] max-w-[95vw] flex flex-col"
+            className="fixed right-0 top-0 bottom-0 z-[9999] w-[480px] max-w-[95vw] flex flex-col"
             style={{
               background: 'linear-gradient(180deg, rgba(10,15,30,0.98) 0%, rgba(15,20,40,0.99) 100%)',
               borderLeft: '1px solid rgba(59,130,246,0.15)',

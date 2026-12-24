@@ -27,11 +27,11 @@ export async function POST(request: NextRequest) {
     const parsed = parsePortfolioData(rawData)
     const previous = await getPublishedPortfolio()
     const draft = await readPortfolioData()
-    if (Object.keys(draft).length) {
-      const server = parsePortfolioData({ ...previous, ...draft })
-      if (JSON.stringify(server) !== JSON.stringify(parsed)) {
-        return NextResponse.json({ error: 'The server draft differs from this tab. Reload the editor before publishing.' }, { status: 409 })
-      }
+    // With no draft this compares against the live content, so a stale tab
+    // cannot bring back a draft that was discarded elsewhere.
+    const server = parsePortfolioData({ ...previous, ...draft })
+    if (JSON.stringify(server) !== JSON.stringify(parsed)) {
+      return NextResponse.json({ error: 'The server draft differs from this tab. Reload the editor before publishing.' }, { status: 409 })
     }
     await writePublishedData(parsed as unknown as Record<string, unknown>)
     const verified = await readPublishedData()
