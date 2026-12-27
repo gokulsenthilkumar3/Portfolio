@@ -26,6 +26,6 @@ export default async function ContentPage({ params }: Props) {
  <nav aria-label="Breadcrumb" className="no-print"><Link href="/">Home</Link> / <span aria-current="page">{titles[section]}</span></nav>
  <h1>{titles[section]}</h1>
  {(section === 'now' || section === 'uses') && <><p className="editorial-lead">{section === 'now' ? 'A snapshot of what has my attention.' : 'The tools behind my work.'}</p><p>Updated {extras.updated}</p><ul className="editorial-list">{extras[section].map(item => <li key={item}>{item}</li>)}</ul><Link href="/#projects">Explore the projects</Link></>}
- {section === 'guestbook' && <><p className="editorial-lead">A place for questions, ideas, and a hello.</p><Comments scene /></>}
+ {section === 'guestbook' && <><p className="editorial-lead">A place for questions, ideas, and a hello.</p><Comments guestbook /></>}
  </article>
 }

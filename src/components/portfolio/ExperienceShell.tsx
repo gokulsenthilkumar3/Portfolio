@@ -5,8 +5,6 @@ import { useEffect, useRef } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { useDesign } from '@/components/shared/DesignProvider'
-import { AmbientNoise } from './AmbientNoise'
 
 declare global {
   interface Window {
@@ -77,73 +75,6 @@ function SmoothScrollRuntime() {
   return null
 }
 
-function CustomCursor() {
-  const dotRef = useRef<HTMLDivElement>(null)
-  const ringRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    const dot = dotRef.current
-    const ring = ringRef.current
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const forcedColors = window.matchMedia('(forced-colors: active)').matches
-    if (!dot || !ring || reduced || forcedColors) return
-
-    document.documentElement.classList.add('custom-cursor-ready')
-    document.documentElement.dataset.cursorReady = 'true'
-    const dotX = gsap.quickTo(dot, 'x', { duration: 0.08, ease: 'power3.out' })
-    const dotY = gsap.quickTo(dot, 'y', { duration: 0.08, ease: 'power3.out' })
-    const ringX = gsap.quickTo(ring, 'x', { duration: 0.24, ease: 'power3.out' })
-    const ringY = gsap.quickTo(ring, 'y', { duration: 0.24, ease: 'power3.out' })
-    // Keep the cursor parked until movement is detected, then reveal it
-    // immediately. Mouse fallback matters in embedded browser shells where
-    // PointerEvent support or pointer media queries can be incomplete.
-
-    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)')
-    if (!finePointer.matches) return
-
-    const onMove = (event: PointerEvent) => {
-      if (event.pointerType === 'touch') return
-      const target = event.target as Element | null
-      const context = target?.closest<HTMLElement>('[data-cursor], a, button, input, textarea')
-      const explicitMode = context?.dataset.cursor
-      const mode = explicitMode || (context?.matches('input, textarea') ? 'text' : context ? 'link' : 'default')
-      const magnetic = context?.hasAttribute('data-magnetic')
-      const rect = magnetic && context ? context.getBoundingClientRect() : null
-      const x = rect ? rect.left + rect.width / 2 : event.clientX
-      const y = rect ? rect.top + rect.height / 2 : event.clientY
-
-      dotX(event.clientX)
-      dotY(event.clientY)
-      ringX(x)
-      ringY(y)
-      ring.dataset.mode = mode
-      ring.dataset.label = mode === 'view' ? 'View' : ''
-      gsap.set([dot, ring], { opacity: 1 })
-    }
-
-    const onEnter = (event: PointerEvent) => onMove(event)
-    const onLeave = () => gsap.to([dot, ring], { opacity: 0, duration: 0.18, overwrite: true })
-    window.addEventListener('pointermove', onMove, { passive: true })
-    window.addEventListener('pointerenter', onEnter, { passive: true })
-    window.addEventListener('pointerleave', onLeave)
-
-    return () => {
-      window.removeEventListener('pointermove', onMove)
-      window.removeEventListener('pointerenter', onEnter)
-      window.removeEventListener('pointerleave', onLeave)
-      document.documentElement.classList.remove('custom-cursor-ready')
-      delete document.documentElement.dataset.cursorReady
-    }
-  }, [])
-
-  return (
-    <>
-      <div ref={ringRef} className="cursor-ring" aria-hidden="true" />
-      <div ref={dotRef} className="cursor-dot" aria-hidden="true" />
-    </>
-  )
-}
-
 function PageTransition() {
   const orbRef = useRef<HTMLDivElement>(null)
   const router = useRouter()
@@ -186,10 +117,8 @@ function PageTransition() {
       const scale = Math.hypot(farX, farY) / 50 + 0.5
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-      const activeDesign = document.documentElement.dataset.design
-      const orbColor = activeDesign === 'editorial' ? '#f5f2eb' : activeDesign === 'grid' ? '#0b0c10' : '#000'
       covering.current = true
-      gsap.set(orb, { display: 'block', x: event.clientX, y: event.clientY, scale: 0, opacity: 1, backgroundColor: orbColor })
+      gsap.set(orb, { display: 'block', x: event.clientX, y: event.clientY, scale: 0, opacity: 1, backgroundColor: '#f5f2eb' })
       gsap.to(orb, {
         scale,
         duration: reduced ? 0.16 : 0.62,
@@ -206,14 +135,9 @@ function PageTransition() {
 }
 
 export function ExperienceShell() {
-  const { design } = useDesign()
-  const isCinematic = design === 'cinematic'
-
   return (
     <>
-      {isCinematic && <AmbientNoise />}
       <SmoothScrollRuntime />
-      {isCinematic && <CustomCursor />}
       <PageTransition />
     </>
   )

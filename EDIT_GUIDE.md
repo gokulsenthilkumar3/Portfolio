@@ -12,18 +12,17 @@ After publishing, check the home page, `/projects/<slug>` pages, `/api/portfolio
 
 Before pushing local changes, run `npm run type-check`, `npm run lint`, `npm run build`, and `npm run test:e2e -- --workers=1`. The EverGreen Yarn-Management work is a separate Git repository and must be reviewed, committed, and pushed from that checkout independently.
 
-## Theme, skills and career plan
+## Skills, career plan and images
 
-- **Theme:** visitors always see Editorial. The older themes only open as a preview for the current browser tab: `/?design=cinematic` (Obsidian) or `/?design=grid`.
 - **Skills:** set `usage` to `work` or `projects`. Leave out anything you are still learning.
 - **Career plan:** edit `extras.learning` (Pages tab in the editor). Move a topic to Skills only when you can build, explain, debug and deploy something with it.
 - **Research results:** the table comes from `results` on the research project. The numbers come from `summary.json` in the separate Forex-Research folder.
 - **Icon and share image:** edit `public/icon.svg`, start the site, then run `npm run brand` to rebuild every icon size and `public/og.png`. Run it too after changing the headline, job title or photo. If the icon changes, raise the `?v=` number in `src/app/layout.tsx`.
-- **Project screens:** the home page shows `images[0]` for selected projects. Use a 1600 x 1000 WebP in `public/projects/` with sample data only, never real customer or personal data, and set `mediaType` to `screenshot`. Images marked `concept` stay hidden in Editorial.
+- **Project screens:** the home page shows `images[0]` for selected projects. Use a 1600 x 1000 WebP in `public/projects/` with sample data only, never real customer or personal data, and set `mediaType` to `screenshot`. Images marked `concept` stay hidden.
 
 ## Resume
 
-- The resume page, its print view and `public/Gokul_S_Resume.pdf` share one layout, whichever theme is open. It is a single plain column so resume scanners can read it.
+- The resume page, its print view and `public/Gokul_S_Resume.pdf` share one layout. It is a single plain column so resume scanners can read it.
 - Jobs, education and certificates come from `src/config/portfolio.config.ts`. The phone number, summary, skills and project points are in `src/config/resume.config.ts`.
 - After a change run `npm run resume`. It rebuilds the PDF, reads it back, and stops if text is missing or it no longer fits one page. If a dev server is already running, set `RESUME_URL=http://localhost:3000` first.
 - Changes published from the admin editor update the page but not the PDF. Make them in the config file too, then rebuild.

@@ -14,7 +14,6 @@ export interface SiteConfig {
   linkedin?: string
   twitter?: string
   website?: string
-  careerStart?: string
   heroHeading?: string
   aboutManifesto?: string
 }
@@ -137,62 +136,8 @@ export interface BlogPost {
   updated?: string
 }
 
-export interface Testimonial {
-  id: string
-  name: string
-  role: string
-  company: string
-  content: string
-  avatar?: string
-  rating: number
-  date: string
-}
-
-export interface ContactForm {
-  name: string
-  email: string
-  subject: string
-  message: string
-  phone?: string
-  company?: string
-}
-
-export interface ThemeCustomization {
-  primaryColor: string
-  accentColor: string
-  fontFamily: string
-  fontSize: 'normal' | 'large' | 'larger'
-  spacing: 'compact' | 'normal' | 'spacious'
-  animations: 'none' | 'slow' | 'normal' | 'fast'
-  cardStyle: 'flat' | 'elevated' | 'bordered' | 'glass'
-  backgroundEffects: boolean
-  reduceAnimations: boolean
-  highContrast: boolean
-  disable3D: boolean
-}
-
-export interface AboutConfig {
-  title: string
-  subtitle: string
-  featuredTitle: string
-  featuredDesc: string
-  featuredLong: string
-  secondaryTitle: string
-  secondarySkills: string[]
-  contactHeading: string
-  contactDesc: string
-}
-
 export interface Microblog {
   id: string
   text: string
   date: string
-}
-
-export interface GiscusConfig {
-  repo: string
-  repoId: string
-  category: string
-  categoryId: string
-  mapping: string
 }

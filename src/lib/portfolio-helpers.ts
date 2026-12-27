@@ -1,12 +1,4 @@
-import type { Certification, Project, SiteConfig, Skill } from '@/lib/types/portfolio'
-
-export interface StatMetric {
-  label: string
-  value: number
-  suffix: string
-  duration?: number
-  source?: string
-}
+import type { Certification, Project, SiteConfig } from '@/lib/types/portfolio'
 
 export interface AvailabilityDisplay {
   shortLabel: string
@@ -93,23 +85,3 @@ export function getShortIdentity(name: string): string {
     .join(' ')
 }
 
-export function getShortLocation(location: string): string {
-  const parts = location.split(',').map((part) => part.trim()).filter(Boolean)
-  if (parts.length >= 2) return `${parts[0]}, ${parts[parts.length - 1] === 'India' ? 'IN' : parts[parts.length - 1]}`
-  return parts[0] || location
-}
-
-export function getCareerStartYear(careerStart?: string): string {
-  if (!careerStart) return '2023'
-  const year = new Date(careerStart).getUTCFullYear()
-  return Number.isFinite(year) ? String(year) : '2023'
-}
-
-export function groupSkillsByDomain(skills: Skill[]) {
-  return {
-    testing: skills.filter((s) => s.category === 'testing'),
-    frontend: skills.filter((s) => s.category === 'frontend'),
-    backend: skills.filter((s) => s.category === 'backend'),
-    delivery: skills.filter((s) => ['devops', 'tools', 'design', 'soft-skills'].includes(s.category)),
-  }
-}

@@ -12,41 +12,25 @@ interface FieldConfig {
 
 const FIELDS: FieldConfig[] = [
   { key: 'title', label: 'About Title', type: 'text' },
-  { key: 'subtitle', label: 'About Subtitle', type: 'text' },
   { key: 'projectsHeading', label: 'Projects Heading', type: 'text' },
   { key: 'projectsIntro', label: 'Projects Introduction', type: 'textarea' },
   { key: 'skillsHeading', label: 'Skills Heading', type: 'text' },
   { key: 'skillsIntro', label: 'Skills Introduction', type: 'textarea' },
-  { key: 'featuredTitle', label: 'Featured Section Title', type: 'text' },
-  { key: 'featuredDesc', label: 'Featured Section Desc (Short)', type: 'text' },
-  { key: 'featuredLong', label: 'Featured Section Content (Long)', type: 'textarea' },
-  { key: 'secondaryTitle', label: 'Secondary Section Title', type: 'text' },
-  { key: 'secondarySkills', label: 'Secondary Skills (Comma separated)', type: 'text' },
   { key: 'contactHeading', label: 'Contact Heading', type: 'text' },
   { key: 'contactDesc', label: 'Contact Description', type: 'textarea' },
 ]
 
 export function ContentEditor() {
   const { portfolioData, updateSection } = useAdmin()
-  const [form, setForm] = useState({ 
-    ...portfolioData.about,
-    secondarySkills: portfolioData.about.secondarySkills.join(', ')
-  })
+  const [form, setForm] = useState(portfolioData.about)
   const [saved, setSaved] = useState(false)
 
   useEffect(() => {
-    setForm({ 
-      ...portfolioData.about,
-      secondarySkills: portfolioData.about.secondarySkills.join(', ')
-    })
+    setForm(portfolioData.about)
   }, [portfolioData.about])
 
   const handleSave = async () => {
-    const formattedData = {
-      ...form,
-      secondarySkills: form.secondarySkills.split(',').map(s => s.trim()).filter(Boolean)
-    }
-    await updateSection('about', formattedData)
+    await updateSection('about', form)
     setSaved(true)
     setTimeout(() => setSaved(false), 2000)
   }

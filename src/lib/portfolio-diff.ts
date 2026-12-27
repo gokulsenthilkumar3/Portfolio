@@ -11,7 +11,6 @@ export interface FieldChange {
 const SECTION_LABELS: Record<string, string> = {
   personal: 'Personal',
   about: 'Landing text',
-  stats: 'Stats',
   projects: 'Projects',
   skills: 'Skills',
   experiences: 'Experience',
@@ -29,7 +28,7 @@ export function sectionLabel(section: string): string {
 }
 
 /** JSON with object keys sorted, so key order never counts as a change. */
-export function stableStringify(value: unknown): string {
+function stableStringify(value: unknown): string {
   return JSON.stringify(value, (_key, item) => item && typeof item === 'object' && !Array.isArray(item)
     ? Object.fromEntries(Object.keys(item).sort().map(key => [key, (item as Record<string, unknown>)[key]]))
     : item)

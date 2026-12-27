@@ -26,7 +26,6 @@ const FIELDS: FieldConfig[] = [
   { key: 'avatar', label: 'Avatar local image path', type: 'text' },
   { key: 'resume', label: 'Resume local PDF path', type: 'text' },
   { key: 'website', label: 'Website URL', type: 'url' },
-  { key: 'careerStart', label: 'Career start (includes internships)', type: 'text' },
   { key: 'emailZoho', label: 'Secondary email', type: 'email' },
   { key: 'description', label: 'Short description', type: 'textarea' },
 ]

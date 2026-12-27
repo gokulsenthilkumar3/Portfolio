@@ -7,7 +7,7 @@ import { parsePortfolioData } from '@/lib/portfolio-content'
 import { changedSections } from '@/lib/portfolio-diff'
 
 const SectionSchema = z.enum([
-  'personal', 'stats', 'projects', 'skills', 'experiences',
+  'personal', 'projects', 'skills', 'experiences',
   'socialLinks', 'seo', 'blog', 'microblogs', 'education', 'certifications', 'about', 'extras'
 ])
 

@@ -15,7 +15,7 @@ const FOCUSABLE_SELECTOR = [
   '[contenteditable="true"]',
   '[tabindex]:not([tabindex="-1"])',
 ].join(',')
-const DEFAULT_INERT_SELECTORS = ['#main-content', '.minimal-nav']
+const DEFAULT_INERT_SELECTORS = ['#main-content', '.ed-header-wrap']
 
 interface FocusTrapOptions {
   onClose?: () => void

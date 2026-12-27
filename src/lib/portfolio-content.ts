@@ -5,7 +5,6 @@ import type { BlogPost, Certification, Experience, LearningStage, Microblog, Pro
 export interface PortfolioData {
   personal: SiteConfig
   about: typeof portfolioConfig.about
-  stats: typeof portfolioConfig.stats
   projects: Project[]
   skills: Skill[]
   experiences: Experience[]
@@ -14,14 +13,13 @@ export interface PortfolioData {
   socialLinks: SocialLink[]
   seo: typeof portfolioConfig.seo
   blog: BlogPost[]
-  extras: { now: string[]; uses: string[]; updated: string; schedulingUrl: string; testimonials: { name: string; role: string; quote: string; url?: string }[]; learning: { intro: string; stages: LearningStage[] } }
+  extras: { now: string[]; uses: string[]; updated: string; learning: { intro: string; stages: LearningStage[] } }
   microblogs: Microblog[]
 }
 
 export const baselineData: PortfolioData = {
   personal: portfolioConfig.personal,
   about: portfolioConfig.about,
-  stats: portfolioConfig.stats,
   projects: portfolioConfig.projects as Project[],
   skills: portfolioConfig.skills as Skill[],
   experiences: portfolioConfig.experiences as Experience[],
@@ -67,22 +65,20 @@ const projectSchema = z.object({
 })
 
 const schema = z.object({
-  extras: z.object({ now: z.array(text).max(30), uses: z.array(text).max(50), updated: shortText, schedulingUrl: z.union([webUrl, z.literal('')]), testimonials: z.array(z.object({ name: shortText.min(1), role: shortText, quote: text.min(1), url: optionalWebUrl })).max(30), learning: z.object({ intro: text, stages: z.array(z.object({ period: shortText, title: shortText.min(1), topics: z.array(shortText).max(20), outcome: text })).max(8) }) }),
+  extras: z.object({ now: z.array(text).max(30), uses: z.array(text).max(50), updated: shortText, learning: z.object({ intro: text, stages: z.array(z.object({ period: shortText, title: shortText.min(1), topics: z.array(shortText).max(20), outcome: text })).max(8) }) }),
   personal: z.object({
     name: shortText.min(1), title: shortText.min(1), tagline: text, description: text.optional(),
     bio: text, email: z.email(), emailZoho: z.email().optional(), location: shortText,
     availability: z.enum(['available', 'busy', 'open-to-offers']),
     avatar: mediaPath.optional(), resume: z.string().regex(/^\/(?!\/)[\w/.-]+\.pdf$/i).optional(),
     github: optionalWebUrl, linkedin: optionalWebUrl, twitter: optionalWebUrl, website: optionalWebUrl,
-    careerStart: shortText.optional(), heroHeading: shortText.optional(), aboutManifesto: text.optional(),
+    heroHeading: shortText.optional(), aboutManifesto: text.optional(),
   }),
   about: z.object({
-    title: shortText, subtitle: shortText, featuredTitle: shortText, featuredDesc: text,
+    title: shortText,
     projectsHeading: shortText, projectsIntro: text, skillsHeading: shortText, skillsIntro: text,
-    featuredLong: text, secondaryTitle: shortText, secondarySkills: z.array(shortText),
     contactHeading: shortText, contactDesc: text,
   }),
-  stats: z.array(z.object({ label: shortText, value: z.number(), suffix: shortText, duration: z.number() })).max(20),
   projects: z.array(projectSchema).max(60).superRefine((projects, context) => {
     const ids = projects.map((project) => project.id)
     if (new Set(ids).size !== ids.length) context.addIssue({ code: 'custom', message: 'Project IDs must be unique' })

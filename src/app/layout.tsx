@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import 'lenis/dist/lenis.css'
 import '../styles/globals.css'
-import '../styles/cinematic.css'
+import '../styles/shared.css'
 import '../styles/editorial.css'
 import '../styles/designs.css'
 import '../styles/blog.css'
@@ -10,7 +10,6 @@ import { AdminClientWrapper } from '@/components/admin/AdminClientWrapper'
 import { Toaster } from 'sonner'
 import { getPublicPortfolio, getPublishedPortfolio } from '@/lib/server/portfolio'
 import { Analytics } from '@vercel/analytics/react'
-import { DesignProvider } from '@/components/shared/DesignProvider'
 import { PublicChrome } from '@/components/shared/PublicChrome'
 import { ExploreTools } from '@/components/shared/ExploreTools'
 
@@ -76,13 +75,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           Skip to main content
         </a>
           <AdminClientWrapper initialData={initialData}>
-            <DesignProvider>
-              <PublicChrome />
-              <main id="main-content">{children}</main>
-              <ExploreTools />
-              {/* Toaster lives here so it's available to all sections */}
-              <Toaster position="bottom-right" richColors closeButton />
-            </DesignProvider>
+            <PublicChrome />
+            <main id="main-content">{children}</main>
+            <ExploreTools />
+            {/* Toaster lives here so it's available to all sections */}
+            <Toaster position="bottom-right" richColors closeButton />
           </AdminClientWrapper>
         {/* Vercel Analytics — privacy-first, no cookies */}
         <Analytics />

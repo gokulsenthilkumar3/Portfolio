@@ -27,15 +27,10 @@ test('the published PDF is current and a resume scanner can read it', async () =
   expect([...positions].sort((a, b) => a - b)).toEqual(positions)
 })
 
-for (const design of ['editorial', 'cinematic', 'grid']) {
-  test(`${design}: printing gives the same one-page resume`, async ({ page }) => {
-    await page.goto(`/?design=${design}`)
-    await expect(page.locator('html')).toHaveAttribute('data-design', design)
-    await page.goto('/resume/')
-    await expect(page.locator('html')).toHaveAttribute('data-design', design)
-    const printed = await readPdf(await page.pdf({ preferCSSPageSize: true }))
-    const published = await readPdf(await readFile('public/Gokul_S_Resume.pdf'))
-    expect(printed.pages).toBe(1)
-    expect(flat(printed.text)).toBe(flat(published.text))
-  })
-}
+test('printing gives the same one-page resume', async ({ page }) => {
+  await page.goto('/resume/')
+  const printed = await readPdf(await page.pdf({ preferCSSPageSize: true }))
+  const published = await readPdf(await readFile('public/Gokul_S_Resume.pdf'))
+  expect(printed.pages).toBe(1)
+  expect(flat(printed.text)).toBe(flat(published.text))
+})

@@ -4,10 +4,6 @@
  * Curated baseline for portfolio content.
  * The public page uses this curated content as its source of truth. External
  * profile data can be reviewed separately by an administrator before publishing.
- *
- * careerStart: Set this to the start date of your FIRST professional role.
- * This is used by /api/stats to calculate "Years Experience" dynamically —
- * the same value your LinkedIn profile shows for total experience.
  */
 
 import { blogDrafts } from './blog-drafts'
@@ -31,81 +27,17 @@ export const portfolioConfig = {
     linkedin: "https://www.linkedin.com/in/gokulsenthilkumar3/",
     twitter: "https://x.com/GokulKangeyanS",
     website: "https://portfolio-ten-plum-98.vercel.app",
-    /**
-     * careerStart: First day of your first professional role.
-     * Used by /api/stats → "Years Experience" stat.
-     * Update this if you change jobs or want to adjust the start date.
-     * Format: YYYY-MM-DD
-     */
-    careerStart: "2023-06-01",
   },
 
   // ─── ABOUT SECTION ──────────────────────────────────────────────────────────
   about: {
     title: "Experience.",
-    subtitle: "Quality engineering and product building are part of the same practice.",
     projectsHeading: "Selected work.",
     projectsIntro: "Three of my own products, with what works today and what comes next. The code is private, but I am happy to give a demo.",
     skillsHeading: "Skills.",
     skillsIntro: "Grouped by where I use them.",
-    featuredTitle: "Quality Engineering",
-    featuredDesc: "Manual, smoke and automated testing",
-    featuredLong: "At CloudAssert I test releases by hand and with smoke tests, automate some of the checks, fix bugs, and improve features and the interface.",
-    secondaryTitle: "Full-Stack Dev",
-    secondarySkills: ["React", "Next.js", "PERN", "Node.js"],
     contactHeading: "Get in touch.",
     contactDesc: "Ask about a project, request a demo or share an idea. I am not looking for a new role right now.",
-  },
-
-  // ─── THEME & APPEARANCE ─────────────────────────────────────────────────────
-  theme: {
-    defaultTheme: "dark" as "dark" | "light" | "neon" | "pastel" | "cyberpunk",
-    enableCustomizationPanel: false,
-    enableThemeSelector: false,
-    enableProgressBar: false,
-    enableSectionIndicators: false,
-    enableScrollToTop: true
-  },
-
-  // ─── PRIMARY NAVIGATION ───────────────────────────────────────────────────
-  // Keep the visible navigation aligned with the sections rendered on the home page.
-  navigation: [
-    { label: "About", id: "about" },
-    { label: "Work", id: "projects" },
-    { label: "Skills", id: "skills" },
-    { label: "Contact", id: "contact" },
-  ],
-
-  // ─── STATS (static fallbacks — live values come from /api/stats) ────────────
-  //
-  // These values are dynamically calculated or synced from the config.
-  get stats() {
-    return [
-      { 
-        label: "Years Experience", 
-        value: Math.max(1, new Date().getFullYear() - new Date(this.personal.careerStart).getFullYear()), 
-        suffix: "",
-        duration: 2000 
-      },
-      { 
-        label: "Projects Built",   
-        value: this.projects.filter((project) => project.kind !== 'research').length,
-        suffix: "",
-        duration: 2200 
-      },
-      { 
-        label: "GitHub Repos",
-        value: 7, // Public GitHub profile count verified on 2026-12-27; /api/stats refreshes it.
-        suffix: "",
-        duration: 2400 
-      },
-      { 
-        label: "Quality Practices",
-        value: 3,
-        suffix: "+", 
-        duration: 2600 
-      },
-    ];
   },
 
   // ─── SEO ────────────────────────────────────────────────────────────────────
@@ -432,8 +364,6 @@ export const portfolioConfig = {
       "Delivery: Azure DevOps, GitHub Actions and Docker.",
     ],
     updated: "2026-12-27",
-    schedulingUrl: "",
-    testimonials: [] as { name: string; role: string; quote: string; url?: string }[],
     // Only planned or in-progress study belongs here. Move a topic to `skills`
     // once you can build, explain, debug and deploy something with it.
     learning: {

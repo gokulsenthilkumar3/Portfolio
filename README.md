@@ -6,17 +6,14 @@ Personal portfolio for Gokul Senthilkumar, a Software Development Engineer in Te
 
 - Next.js 16 App Router and React 19
 - TypeScript, Tailwind CSS, and CSS tokens
-- GSAP, Framer Motion, Lenis, and a capability-gated Three.js hero
+- GSAP, Framer Motion and Lenis for motion
 - Protected admin editor with server-side PIN/JWT authentication
 
 ## What is included
 
-- A focused hero that explains the SDET/full-stack practice in one read.
-- Selected work cards with detail dialogs, source links, and progressive-motion fallbacks.
-- Profile timeline using curated achievements and the earliest career start.
-- About portrait and verified profile metrics.
-- Skills category filters with accessible announcements and pause/play control.
-- Direct email/social contact and a keyboard-friendly mobile navigation.
+- One light Editorial design: selected work with real screens, experience, skills, research and contact.
+- A case study for every project that says what works today and what is still planned.
+- A one-page resume that scanners can read, as a page and a PDF.
 - `/admin` authentication gate and one responsive editor drawer for private drafts.
 
 The public page treats `src/config/portfolio.config.ts` as its source of truth. External GitHub and LinkedIn integrations are optional admin-side tools and never rewrite the public copy automatically.
@@ -29,11 +26,11 @@ src/
 ├── components/
 │   ├── admin/              # Authenticated editor and draft persistence
 │   ├── portfolio/          # Hero, work, skills, about, and contact sections
-│   ├── shared/             # Navigation, profile, theme, and route chrome
+│   ├── shared/             # Navigation, profile, footer and route chrome
 │   └── ui/                 # Reusable controls
 ├── config/portfolio.config.ts
 ├── lib/                    # Auth, storage, hooks, and content helpers
-└── styles/                 # Public cinematic design system
+└── styles/                 # Page styles
 ```
 
 ## Local development
@@ -90,7 +87,7 @@ Unpublished articles are removed on the server from pages, `/api/portfolio`, the
 
 Run the type check, production build, and end-to-end suite before publishing. The repository is configured for the Sites hosting workflow; keep `.openai/hosting.json` in place so the project is published with its configured project ID.
 
-See [AUDIT.md](AUDIT.md) for the latest verified audit and known follow-ups.
+See [IMPLEMENTATION-STATUS.md](IMPLEMENTATION-STATUS.md) for what is built and what is still open.
 
 ## License
 
