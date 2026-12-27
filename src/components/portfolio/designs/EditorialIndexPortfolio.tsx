@@ -6,6 +6,7 @@ import { useMemo, useState } from 'react'
 import { ArrowUpRight, Check, Copy, LoaderCircle } from 'lucide-react'
 import { EditableSection } from '@/components/admin/EditableSection'
 import { useAdmin } from '@/components/admin/AdminProvider'
+import { ResultsTable } from '@/components/portfolio/ResultsTable'
 import { portfolioConfig } from '@/config/portfolio.config'
 import { useContactForm } from '@/lib/hooks/use-contact-form'
 import {
@@ -15,43 +16,31 @@ import {
   getFeaturedProjects,
   getProjectTechnologies,
   getProjectYear,
-  groupSkillsByDomain,
   parseEmphasizedHeading,
-  type StatMetric,
 } from '@/lib/portfolio-helpers'
-import type { Project } from '@/lib/types/portfolio'
 
-export function EditorialIndexPortfolio({ displayStats }: { displayStats: StatMetric[] }) {
+export function EditorialIndexPortfolio() {
   const { portfolioData, openAdminPanel } = useAdmin()
   const { personal, about, projects, skills, experiences, education, certifications, extras } = portfolioData
   const { copied, status, statusMessage, copyEmail, backToTop, submitContactForm } = useContactForm(personal.email)
-
-  const [category, setCategory] = useState('selected')
-  const [hoveredProject, setHoveredProject] = useState<Project | null>(null)
+  const [category, setCategory] = useState('all')
 
   const availability = getAvailabilityDisplay(personal.availability)
   const headingParts = parseEmphasizedHeading(personal.heroHeading)
-  const canonicalProjects = useMemo(() => projects.filter((p) => p.kind !== 'research'), [projects])
-  const researchProject = useMemo(() => projects.find((p) => p.kind === 'research'), [projects])
-  const categories = useMemo(
-    () => Array.from(new Set(canonicalProjects.map((project) => project.category))),
-    [canonicalProjects]
-  )
-  const visibleProjects = useMemo(
-    () =>
-      category === 'selected'
-        ? getFeaturedProjects(projects)
-        : category === 'all'
-          ? canonicalProjects
-          : canonicalProjects.filter((project) => project.category === category),
-    [projects, canonicalProjects, category]
-  )
-  const skillGroups = useMemo(() => groupSkillsByDomain(skills), [skills])
+  const selected = useMemo(() => getFeaturedProjects(projects), [projects])
+  const allProjects = useMemo(() => projects.filter((project) => project.kind !== 'research'), [projects])
+  const research = projects.find((project) => project.kind === 'research')
+  const categories = Array.from(new Set(allProjects.map((project) => project.category)))
+  const listed = category === 'all' ? allProjects : allProjects.filter((project) => project.category === category)
+  const { learning } = extras
+  const skillColumns = [
+    { label: 'At work', note: 'Used in my job as an SDET.', items: skills.filter((skill) => skill.usage === 'work') },
+    { label: 'In my own projects', note: 'Used in side projects, research and college work.', items: skills.filter((skill) => skill.usage !== 'work') },
+  ].filter((column) => column.items.length)
 
   return (
     <div className="ed-shell">
       <div className="ed-frame">
-        {/* HERO SPLIT */}
         <EditableSection label="Hero" onEdit={() => openAdminPanel('personal')}>
           <section id="home" className="ed-hero" aria-labelledby="ed-hero-title">
             <div className="ed-hero__left">
@@ -67,194 +56,153 @@ export function EditorialIndexPortfolio({ displayStats }: { displayStats: StatMe
                 )}
               </h1>
               <p className="ed-hero__lead">{personal.tagline}</p>
-              <p className="ed-hero__manifesto">{personal.aboutManifesto}</p>
-
               <div className="ed-hero__actions">
+                <Link href="#projects" className="ed-btn-solid">See the work</Link>
+                <Link href="/resume/" className="ed-btn-outline">Resume</Link>
                 <span className={`ed-status-pill ${availability.isAvailable ? 'is-live' : ''}`}>
                   <span className="ed-status-pill__dot" aria-hidden="true" />
-                  {availability.editorialLabel}
+                  {availability.shortLabel}
                 </span>
-                <Link href="#projects" className="ed-link-mono">
-                  [01 / EXPLORE INDEX ↓]
-                </Link>
               </div>
             </div>
-
-            <aside className="ed-hero__right" aria-label="Engineer dossier">
+            <aside className="ed-hero__right" aria-label="At a glance">
               <div className="ed-portrait-box">
                 <Image
                   src={personal.avatar || '/profile-portrait.png'}
                   alt={`Portrait of ${personal.name}`}
                   fill
                   priority
-                  sizes="(max-width: 900px) 90vw, 24vw"
+                  sizes="(max-width: 960px) 90vw, 24vw"
                   className="ed-portrait-box__img"
                 />
-                <span className="ed-portrait-box__caption">
-                  FILE: GOKUL-PORTRAIT.RAW {'//'} {new Date().getFullYear()}
-                </span>
               </div>
-
               <dl className="ed-spec-table">
-                <div>
-                  <dt>ROLE:</dt>
-                  <dd>{personal.title.toUpperCase()}</dd>
-                </div>
-                <div>
-                  <dt>LOC:</dt>
-                  <dd>{personal.location.toUpperCase()}</dd>
-                </div>
-                <div>
-                  <dt>FOCUS:</dt>
-                  <dd>QUALITY ENGINEERING, FULL-STACK SYSTEMS</dd>
-                </div>
+                <div><dt>Role</dt><dd>{personal.title}</dd></div>
+                <div><dt>Based in</dt><dd>{personal.location}</dd></div>
+                {learning.stages[0] && <div><dt>Next up</dt><dd>{learning.stages[0].title}, {learning.stages[0].period}</dd></div>}
               </dl>
             </aside>
           </section>
         </EditableSection>
 
-        {/* 01 / SELECTED WORK (INDEX) */}
         <EditableSection label="Projects" onEdit={() => openAdminPanel('projects')}>
-          <section id="projects" className="ed-index-section" aria-labelledby="ed-work-heading">
-            <div className="ed-index-head">
-              <h2 id="ed-work-heading" className="ed-mono-label">
-                01 / SELECTED WORK (INDEX) — [{String(visibleProjects.length).padStart(2, '0')} ENTRIES]
-              </h2>
+          <section id="projects" className="ed-section" aria-labelledby="ed-work-heading">
+            <header className="ed-section__head">
+              <p className="ed-mono-label">01 / Work</p>
+              <h2 id="ed-work-heading" className="ed-section__title">{about.projectsHeading}</h2>
+              <p className="ed-section__intro">{about.projectsIntro}</p>
+            </header>
+
+            {selected.map((project, index) => (
+              <article key={project.id} className="ed-feature">
+                <div className="ed-feature__main">
+                  <p className="ed-feature__meta">{String(index + 1).padStart(2, '0')} · {getProjectYear(project)}</p>
+                  <h3 className="ed-feature__title"><Link href={`/projects/${project.id}`}>{project.title}</Link></h3>
+                  <p className="ed-feature__desc">{project.description}</p>
+                  <p className="ed-feature__stack">{getProjectTechnologies(project).join(' · ')}</p>
+                </div>
+                <dl className="ed-feature__facts">
+                  {project.evidence && <div><dt>Works today</dt><dd>{project.evidence}</dd></div>}
+                  {project.nextSteps && <div><dt>Next</dt><dd>{project.nextSteps}</dd></div>}
+                  <div className="ed-feature__links">
+                    <Link href={`/projects/${project.id}`} aria-label={`Read more about ${project.title}`}>Read more</Link>
+                    {project.links.github
+                      ? <a href={project.links.github} target="_blank" rel="noreferrer" data-no-transition>Source code</a>
+                      : <Link href="#contact" data-no-transition>Private code · ask for a demo</Link>}
+                  </div>
+                </dl>
+              </article>
+            ))}
+
+            <details className="ed-archive">
+              <summary>All {allProjects.length} projects</summary>
               <div className="ed-filter-pills" role="group" aria-label="Filter projects by category">
-                <button
-                  type="button"
-                  aria-pressed={category === 'selected'}
-                  onClick={() => setCategory('selected')}
-                >
-                  SELECTED
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={category === 'all'}
-                  onClick={() => setCategory('all')}
-                >
-                  ALL
-                </button>
-                {categories.map((item) => (
-                  <button
-                    key={item}
-                    type="button"
-                    aria-pressed={category === item}
-                    onClick={() => setCategory(item)}
-                  >
-                    {item.toUpperCase()}
-                  </button>
+                {['all', ...categories].map((item) => (
+                  <button key={item} type="button" aria-pressed={category === item} onClick={() => setCategory(item)}>{item}</button>
                 ))}
               </div>
-            </div>
+              <ul className="ed-archive__list">
+                {listed.map((project) => (
+                  <li key={project.id} className="ed-archive__row">
+                    <h3><Link href={`/projects/${project.id}`}>{project.title}</Link></h3>
+                    <p>{project.description}</p>
+                    <span>{project.links.github ? 'Public code' : 'Private code'}</span>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          </section>
 
-            <div className="ed-index-list" onMouseLeave={() => setHoveredProject(null)}>
-              {visibleProjects.map((project, index) => (
-                <article
-                  key={project.id}
-                  className={`ed-index-row ${hoveredProject?.id === project.id ? 'is-hovered' : ''}`}
-                  onMouseEnter={() => setHoveredProject(project)}
-                  onFocus={() => setHoveredProject(project)}
-                >
-                  <span className="ed-index-row__num">{String(index + 1).padStart(2, '0')}</span>
-                  <h3 className="ed-index-row__title">
-                    <Link href={`/projects/${project.id}`}>{project.title.toUpperCase()}</Link>
-                  </h3>
-                  <p className="ed-index-row__desc">{project.description}</p>
-                  <span className="ed-index-row__stack">
-                    {getProjectTechnologies(project).slice(0, 3).join(' · ')}
-                  </span>
-                  <span className="ed-index-row__year">{getProjectYear(project)}</span>
-                  <Link href={`/projects/${project.id}`} className="ed-index-row__cta">
-                    [VIEW CASE STUDY]
-                  </Link>
+          {research && (
+            <section id="research" className="ed-section" aria-labelledby="ed-research-heading">
+              <header className="ed-section__head">
+                <p className="ed-mono-label">02 / Research</p>
+                <h2 id="ed-research-heading" className="ed-section__title">{research.title}</h2>
+                <p className="ed-section__intro">{research.description}</p>
+              </header>
+              <div className="ed-research">
+                <div className="ed-research__text">
+                  {research.evidence && <p>{research.evidence}</p>}
+                  <Link href={`/projects/${research.id}`}>How it was tested</Link>
+                </div>
+                {research.results && <ResultsTable results={research.results} />}
+              </div>
+            </section>
+          )}
+        </EditableSection>
 
-                  {hoveredProject?.id === project.id && project.images[0] && (
-                    <div className="ed-hover-preview" aria-hidden="true">
-                      <div className="ed-hover-preview__media">
-                        <Image
-                          src={project.images[0]}
-                          alt=""
-                          fill
-                          sizes="260px"
-                        />
-                      </div>
-                      <p className="ed-hover-preview__caption">
-                        PREVIEW: {project.title.toUpperCase()} {'//'}{' '}
-                        {(project.mediaType || 'PROJECT').toUpperCase()}
-                      </p>
-                    </div>
-                  )}
-                </article>
+        <EditableSection label="Skills" onEdit={() => openAdminPanel('skills')}>
+          <section id="skills" className="ed-section" aria-labelledby="ed-skills-heading">
+            <header className="ed-section__head">
+              <p className="ed-mono-label">03 / Skills</p>
+              <h2 id="ed-skills-heading" className="ed-section__title">{about.skillsHeading}</h2>
+              <p className="ed-section__intro">{about.skillsIntro}</p>
+            </header>
+            <div className="ed-skills">
+              {skillColumns.map((column) => (
+                <div key={column.label}>
+                  <h3>{column.label}</h3>
+                  <p className="ed-skills__note">{column.note}</p>
+                  <ul>{column.items.map((skill) => <li key={skill.id}>{skill.name}</li>)}</ul>
+                </div>
               ))}
             </div>
           </section>
         </EditableSection>
 
-        {/* 02 / 03 / 04 THREE-COLUMN PILLARS */}
-        <EditableSection label="Skills" onEdit={() => openAdminPanel('skills')}>
-          <section id="skills" className="ed-pillars" aria-label="Core engineering capabilities">
-            <div className="ed-pillar">
-              <p className="ed-mono-label">02 / CORE ENGINEERING</p>
-              <p className="ed-pillar__body">
-                {[...skillGroups.frontend, ...skillGroups.backend].map((s) => s.name).join(', ')}
-              </p>
-            </div>
-            <div className="ed-pillar">
-              <p className="ed-mono-label">03 / QUALITY &amp; INFRA</p>
-              <p className="ed-pillar__body">
-                {[...skillGroups.testing, ...skillGroups.delivery].map((s) => s.name).join(', ')}
-              </p>
-            </div>
-            <div className="ed-pillar">
-              <p className="ed-mono-label">04 / FOCUS AREAS</p>
-              <p className="ed-pillar__body">
-                {about.subtitle}{' '}
-                {researchProject && <>Research: {researchProject.title}. {researchProject.description}</>}
-              </p>
-            </div>
-          </section>
-        </EditableSection>
+        {learning.stages.length > 0 && (
+          <EditableSection label="Study plan" onEdit={() => openAdminPanel('extras')}>
+            <section id="learning" className="ed-section" aria-labelledby="ed-learning-heading">
+              <header className="ed-section__head">
+                <p className="ed-mono-label">04 / Study plan</p>
+                <h2 id="ed-learning-heading" className="ed-section__title">What I am learning next.</h2>
+                <p className="ed-section__intro">{learning.intro}</p>
+              </header>
+              <ol className="ed-stages">
+                {learning.stages.map((stage) => (
+                  <li key={stage.period}>
+                    <p className="ed-mono-label">{stage.period}</p>
+                    <h3>{stage.title}</h3>
+                    <p>{stage.topics.join(', ')}.</p>
+                    <p className="ed-stages__outcome"><strong>To build:</strong> {stage.outcome}</p>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          </EditableSection>
+        )}
 
-        {/* 05 / BACKGROUND, METRICS & EXPERIENCE LEDGER */}
         <EditableSection label="About & Experience" onEdit={() => openAdminPanel('personal')}>
           <section id="about" className="ed-ledger" aria-labelledby="ed-about-heading">
             <div className="ed-ledger__left">
-              <p className="ed-mono-label">05 / PRACTICE &amp; METRICS</p>
+              <p className="ed-mono-label">05 / About</p>
               <h2 id="ed-about-heading" className="ed-ledger__title">
                 {about.title}
               </h2>
+              <p className="ed-ledger__bio">{personal.aboutManifesto}</p>
               <p className="ed-ledger__bio">{personal.bio}</p>
-
-              <div className="ed-stats-strip">
-                {displayStats.map((stat) => (
-                  <div key={stat.label} className="ed-stat-cell">
-                    <strong>
-                      {stat.value}
-                      {stat.suffix}
-                    </strong>
-                    <span>{stat.label.toUpperCase()}</span>
-                  </div>
-                ))}
-              </div>
-
               <div className="ed-subblock">
-                <p className="ed-mono-label">NOW &amp; NOTES</p>
-                <ul className="ed-bullet-list">
-                  {extras.now.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-                <div className="ed-inline-links">
-                  <Link href="/now">[NOW]</Link>
-                  <Link href="/uses">[USES]</Link>
-                  <Link href="/resume">[RESUME]</Link>
-                  <Link href="/guestbook">[GUESTBOOK]</Link>
-                </div>
-              </div>
-
-              <div className="ed-subblock">
-                <p className="ed-mono-label">LANGUAGES</p>
+                <p className="ed-mono-label">Languages</p>
                 <p className="ed-ledger__small">
                   {portfolioConfig.languages.map((lang) => `${lang.name} (${lang.proficiency})`).join(' · ')}
                 </p>
@@ -262,7 +210,7 @@ export function EditorialIndexPortfolio({ displayStats }: { displayStats: StatMe
             </div>
 
             <div className="ed-ledger__right" id="profile">
-              <p className="ed-mono-label">06 / EXPERIENCE &amp; CREDENTIALS</p>
+              <p className="ed-mono-label">Experience and credentials</p>
               <div className="ed-exp-list">
                 {experiences.map((exp, idx) => {
                   const bullets = exp.achievements?.length
@@ -297,7 +245,7 @@ export function EditorialIndexPortfolio({ displayStats }: { displayStats: StatMe
 
               <div className="ed-credentials">
                 <div>
-                  <p className="ed-mono-label">EDUCATION</p>
+                  <p className="ed-mono-label">Education</p>
                   {education.map((edu) => (
                     <p key={edu.id} className="ed-cred-entry">
                       <strong>{edu.degree}</strong>
@@ -307,7 +255,7 @@ export function EditorialIndexPortfolio({ displayStats }: { displayStats: StatMe
                 </div>
                 {certifications.length > 0 && (
                   <div>
-                    <p className="ed-mono-label">CERTIFICATIONS</p>
+                    <p className="ed-mono-label">Certifications</p>
                     {certifications.map((cert) => (
                       <p key={cert.id} className="ed-cred-entry">
                         <strong>
@@ -332,18 +280,17 @@ export function EditorialIndexPortfolio({ displayStats }: { displayStats: StatMe
           </section>
         </EditableSection>
 
-        {/* 07 / CORRESPONDENCE */}
         <EditableSection label="Contact" onEdit={() => openAdminPanel('personal')}>
           <section id="contact" className="ed-contact" aria-labelledby="ed-contact-heading">
             <div className="ed-contact__info">
-              <p className="ed-mono-label">07 / CORRESPONDENCE</p>
+              <p className="ed-mono-label">06 / Contact</p>
               <h2 id="ed-contact-heading" className="ed-ledger__title">
                 {about.contactHeading}
               </h2>
               <p className="ed-ledger__bio">{about.contactDesc}</p>
 
               <div className="ed-direct-email">
-                <span className="ed-mono-label">DIRECT ADDRESS</span>
+                <span className="ed-mono-label">Email</span>
                 <div className="ed-direct-email__row">
                   <a href={`mailto:${personal.email}`} data-no-transition>
                     {personal.email}
@@ -355,7 +302,7 @@ export function EditorialIndexPortfolio({ displayStats }: { displayStats: StatMe
                     className="ed-btn-outline"
                   >
                     {copied ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
-                    <span>{copied ? 'COPIED' : 'COPY'}</span>
+                    <span>{copied ? 'Copied' : 'Copy'}</span>
                   </button>
                 </div>
               </div>
@@ -363,17 +310,17 @@ export function EditorialIndexPortfolio({ displayStats }: { displayStats: StatMe
               <div className="ed-social-links">
                 {personal.github && (
                   <a href={personal.github} target="_blank" rel="noreferrer" data-no-transition>
-                    [GITHUB]
+                    GitHub
                   </a>
                 )}
                 {personal.linkedin && (
                   <a href={personal.linkedin} target="_blank" rel="noreferrer" data-no-transition>
-                    [LINKEDIN]
+                    LinkedIn
                   </a>
                 )}
                 {personal.twitter && (
                   <a href={personal.twitter} target="_blank" rel="noreferrer" data-no-transition>
-                    [X / TWITTER]
+                    X / Twitter
                   </a>
                 )}
               </div>
@@ -382,20 +329,20 @@ export function EditorialIndexPortfolio({ displayStats }: { displayStats: StatMe
             <form className="ed-form" onSubmit={submitContactForm}>
               <div className="ed-form__row">
                 <label>
-                  <span>NAME</span>
+                  <span>Name</span>
                   <input name="name" type="text" autoComplete="name" placeholder="Your name" maxLength={120} required />
                 </label>
                 <label>
-                  <span>EMAIL</span>
+                  <span>Email</span>
                   <input name="email" type="email" autoComplete="email" placeholder="you@example.com" maxLength={254} required />
                 </label>
               </div>
               <label>
-                <span>SUBJECT</span>
+                <span>Subject</span>
                 <input name="subject" type="text" placeholder="Topic or inquiry" maxLength={180} required />
               </label>
               <label>
-                <span>MESSAGE</span>
+                <span>Message</span>
                 <textarea
                   name="message"
                   rows={4}
@@ -412,7 +359,7 @@ export function EditorialIndexPortfolio({ displayStats }: { displayStats: StatMe
               <div className="ed-form__actions">
                 <button type="submit" disabled={status === 'sending'} className="ed-btn-solid">
                   {status === 'sending' && <LoaderCircle size={13} aria-hidden="true" className="is-spinning" />}
-                  <span>{status === 'sending' ? 'DISPATCHING...' : '[SEND MESSAGE]'}</span>
+                  <span>{status === 'sending' ? 'Sending…' : 'Send message'}</span>
                 </button>
                 <p className={`ed-form__status is-${status}`} role="status" aria-live="polite">
                   {statusMessage}
@@ -423,10 +370,10 @@ export function EditorialIndexPortfolio({ displayStats }: { displayStats: StatMe
 
           <footer className="ed-colophon">
             <span>
-              {personal.name.toUpperCase()} © {new Date().getFullYear()} · INDEX EDITION
+              {personal.name} © {new Date().getFullYear()}
             </span>
             <button type="button" onClick={backToTop} className="ed-btn-outline">
-              [↑ BACK TO TOP]
+              Back to top
             </button>
           </footer>
         </EditableSection>

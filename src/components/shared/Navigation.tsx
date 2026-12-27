@@ -5,7 +5,6 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Menu, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useAdmin } from '@/components/admin/AdminProvider'
-import { DesignSwitcher } from '@/components/shared/DesignSwitcher'
 import { portfolioConfig } from '@/config/portfolio.config'
 import { isPublicPost } from '@/lib/blog'
 import { useFocusTrap } from '@/lib/hooks/use-focus-trap'
@@ -149,7 +148,6 @@ export function Navigation() {
 
         {/* Right-side CTAs */}
         <div className="minimal-nav__actions">
-          <DesignSwitcher variant="cinematic" compact />
           {resumeHref && (
             <Link href="/resume" className="minimal-nav__resume" data-cursor="link">Resume</Link>
           )}
@@ -210,9 +208,6 @@ export function Navigation() {
             ))}
             <Link href="/downloads/" onClick={closeMenu}>Apps & downloads</Link>
             {hasPosts && <Link href="/blog/" onClick={closeMenu}>Writing</Link>}
-            <div style={{ marginTop: '1.25rem' }}>
-              <DesignSwitcher variant="cinematic" compact />
-            </div>
             {/* Mobile CTAs */}
             <motion.div
               initial={{ opacity: 0, x: 20 }}

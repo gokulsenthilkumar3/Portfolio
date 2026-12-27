@@ -5,7 +5,6 @@ import { usePathname } from 'next/navigation'
 import { FileText, Menu, X } from 'lucide-react'
 import { useState } from 'react'
 import { useAdmin } from '@/components/admin/AdminProvider'
-import { DesignSwitcher } from '@/components/shared/DesignSwitcher'
 import { getAvailabilityDisplay, getShortIdentity } from '@/lib/portfolio-helpers'
 
 const GRID_LINKS = [
@@ -47,7 +46,6 @@ export function SystemsGridHeader() {
         </nav>
 
         <div className="sg-header__actions">
-          <DesignSwitcher variant="grid" compact />
           {personal.resume && (
             <Link
               href="/resume/"
@@ -76,10 +74,6 @@ export function SystemsGridHeader() {
 
       {mobileOpen && (
         <div className="sg-mobile-drawer" role="dialog" aria-label="Mobile navigation">
-          <div className="sg-mobile-drawer__switcher">
-            <span>Design Style</span>
-            <DesignSwitcher variant="grid" compact />
-          </div>
           <nav className="sg-mobile-drawer__links" aria-label="Mobile sections">
             {GRID_LINKS.map((link) => (
               <Link key={link.label} href={link.href} onClick={() => setMobileOpen(false)}>

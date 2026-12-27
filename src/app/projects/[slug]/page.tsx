@@ -4,13 +4,14 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowLeft, ArrowUpRight, Github } from 'lucide-react'
 import { getPublishedPortfolio } from '@/lib/server/portfolio'
+import { ResultsTable } from '@/components/portfolio/ResultsTable'
 import { ReadingProgress } from '@/components/shared/ReadingProgress'
 
 type Props = { params: Promise<{ slug: string }> }
 
 async function getProject(slug: string) {
   const data = await getPublishedPortfolio()
-  return data.projects.find((project) => project.id === slug && project.kind !== 'research')
+  return data.projects.find((project) => project.id === slug)
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -28,8 +29,8 @@ export default async function ProjectCaseStudy({ params }: Props) {
   const data = await getPublishedPortfolio()
   const projects = data.projects.filter(p => p.kind !== 'research')
   const index = projects.findIndex(p => p.id === slug)
-  const previous = projects[index - 1]
-  const next = projects[index + 1]
+  const previous = index > 0 ? projects[index - 1] : undefined
+  const next = index >= 0 ? projects[index + 1] : undefined
 
   const status = project.status === 'planned' ? 'Research / design' : project.status === 'completed' ? 'Completed' : 'In progress'
   const isConcept = project.mediaType === 'concept'
@@ -40,7 +41,7 @@ export default async function ProjectCaseStudy({ params }: Props) {
       <div className="case-study__shell">
         <nav aria-label="Breadcrumb"><Link href="/">Home</Link> / <Link href="/#projects">Projects</Link> / <span aria-current="page">{project.title}</span></nav>
         <Link href="/#projects" className="case-study__back" data-no-transition><ArrowLeft aria-hidden="true" /> All projects</Link>
-        <p className="case-study__eyebrow">Project note / {status}</p>
+        <p className="case-study__eyebrow">{project.kind === 'research' ? 'Research' : 'Project note'} / {status}</p>
         <h1>{project.title}</h1>
         <p className="case-study__intro">{project.description}</p>
         <div className="case-study__links">
@@ -50,8 +51,8 @@ export default async function ProjectCaseStudy({ params }: Props) {
         </div>
 
         {project.images[0] && (
-          <figure className="case-study__media">
-            <Image src={project.images[0]} alt={isConcept ? `${project.title} conceptual illustration` : project.mediaType === 'prototype' ? `${project.title} prototype interface` : `${project.title} project image`} width={1600} height={900} sizes="(max-width: 900px) 100vw, 80vw" priority />
+          <figure className="case-study__media" data-media={project.mediaType}>
+            <Image src={project.images[0]} alt={isConcept ? `${project.title} conceptual illustration` : project.mediaType === 'prototype' ? `${project.title} prototype interface` : `${project.title} project image`} width={1600} height={900} sizes="(max-width: 900px) 100vw, 80vw" priority={!isConcept} />
             <figcaption>{project.mediaCaption || (isConcept ? 'Concept artwork. This is not a screenshot of a finished product.' : project.mediaType === 'prototype' ? 'Prototype interface with sample data, not a live service.' : 'Project image.')}</figcaption>
           </figure>
         )}
@@ -60,7 +61,7 @@ export default async function ProjectCaseStudy({ params }: Props) {
           <div className="case-study__body">
             <section id="problem"><p className="case-study__label">The problem</p><h2>Why this exists</h2><p>{project.problem || project.description}</p></section>
             <section id="contribution"><p className="case-study__label">My contribution</p><h2>What I worked on</h2><p>{project.responsibility || 'See the repository for the current implementation and project history.'}</p></section>
-            <section id="evidence"><p className="case-study__label">Current evidence</p><h2>What is there today</h2><p>{project.evidence || 'The linked repository is the source of truth for the current state of this project.'}</p></section>
+            <section id="evidence"><p className="case-study__label">Current evidence</p><h2>What is there today</h2><p>{project.evidence || 'The linked repository is the source of truth for the current state of this project.'}</p>{project.results && <ResultsTable results={project.results} />}</section>
             {project.nextSteps && <section id="next-steps"><p className="case-study__label">Still to do</p><h2>Where it goes next</h2><p>{project.nextSteps}</p></section>}
           </div>
           <aside className="case-study__aside" aria-label="Project facts">

@@ -55,6 +55,8 @@ export interface Project {
   mediaCaption?: string
   mediaType?: 'concept' | 'prototype' | 'screenshot'
   sourceReviewedAt?: string
+  /** A small results table, used by the research entry. */
+  results?: { caption: string; columns: string[]; rows: string[][] }
 }
 
 export interface Skill {
@@ -66,6 +68,15 @@ export interface Skill {
   color?: string
   description?: string
   yearsOfExperience?: number
+  /** Where the skill is actually used. Topics still being studied belong in extras.learning, not here. */
+  usage?: 'work' | 'projects'
+}
+
+export interface LearningStage {
+  period: string
+  title: string
+  topics: string[]
+  outcome: string
 }
 
 export interface Experience {

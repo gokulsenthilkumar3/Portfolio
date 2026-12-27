@@ -19,7 +19,7 @@ export const portfolioConfig = {
     title: "Software Development Engineer in Test",
     heroHeading: "I test the seams. <em>Then I build.</em>",
     aboutManifesto: "My day job is finding the places software breaks. My side projects are where I try to make those places harder to miss.",
-    tagline: "SDET at CloudAssert. Building tools for developers, small businesses, and the problems I keep coming back to.",
+    tagline: "SDET at CloudAssert: test automation, load testing and CI quality gates. Outside work I build full-stack products. In January 2027 I start a study plan in Python backend and applied AI.",
     bio: "I started in frontend development and moved into quality engineering. At CloudAssert I work on test automation, performance checks, and release confidence. Outside work, I build and document products that stretch from business operations to developer tooling. Some are working applications; others are honest prototypes or research. I want the distinction to be clear.",
     email: "gokulsenthilkumar3@gmail.com",
     emailZoho: "gokulsenthilkumar3@zohomail.in",
@@ -45,9 +45,9 @@ export const portfolioConfig = {
     title: "How I work",
     subtitle: "Quality engineering and product building are part of the same practice.",
     projectsHeading: "Selected work.",
-    projectsIntro: "A few projects I would walk you through first. Each one has a note on what works today and what is still unfinished. Some repositories are private; ask and I will show you.",
-    skillsHeading: "Tools I reach for.",
-    skillsIntro: "Testing is my daily craft; the rest of this stack comes from building the products alongside it.",
+    projectsIntro: "The three projects I would walk you through first, with what works today and what does not yet. Their code is private; ask and I will show you.",
+    skillsHeading: "What I work with.",
+    skillsIntro: "Sorted by where I use it, not by self-rated percentages.",
     featuredTitle: "Quality Engineering",
     featuredDesc: "Automated testing, load testing, CI/CD quality gates",
     featuredLong: "At CloudAssert I design automated test frameworks, run performance tests with K6, and integrate quality gates into Azure DevOps pipelines — making sure software ships without surprises.",
@@ -217,16 +217,31 @@ export const portfolioConfig = {
       problem: "Personal operations are scattered across separate applications.",
       responsibility: "Integrating independent products through one private workspace and gateway.",
       evidence: "Windows desktop versions 2.0.1 and 2.0.2 were released in November 2026. The companion apps are still in progress."
-      ,nextSteps: "Keep the companion products coherent without implying that every planned area is implemented or connected today.",
+      ,nextSteps: "Finish the companion apps and connect them to the main workspace. Several planned areas are not built yet.",
       mediaCaption: "Concept illustration of the personal workspace; not a product screenshot.",
       mediaType: "concept" as const,
       sourceReviewedAt: "Sep 2026"
     },
     {
+      id: "nexora", title: "Nexora",
+      description: "One employee workspace for HR, finance, assets, helpdesk and project work, replacing two earlier apps of mine.",
+      technologies: ["TypeScript", "Next.js", "NestJS", "PostgreSQL", "Docker"],
+      category: "fullstack", featured: true, status: "in-progress" as const,
+      images: ["/projects/nexora-concept.webp"], date: "2026-05-05",
+      links: {},
+      problem: "People, workplace, and support processes live in disconnected systems.",
+      responsibility: "Combining the former applications around one identity, one permission model and one PostgreSQL database, and building the test suite that guards the merge.",
+      evidence: "The main modules have working screens, APIs and row-level tenant security. In the last full test run, 1,473 tests passed and 25 failed. CI adds secret scanning, code analysis and dynamic security checks.",
+      nextSteps: "Get the failing tests to zero, then migrate real HR data. It is not in production.",
+      mediaCaption: "Concept illustration for Nexora; not a screenshot of a completed suite.",
+      mediaType: "concept" as const,
+      sourceReviewedAt: "Dec 2026"
+    },
+    {
       id: "lang", title: "Lang",
       description: "A statically typed programming language written in Rust, with its own type checker, bytecode VM and editor support.",
       technologies: ["Rust", "Compilers", "Type Inference", "LSP"],
-      category: "tools", featured: true, status: "in-progress" as const,
+      category: "tools", featured: false, status: "in-progress" as const,
       images: ["/projects/lang-concept.webp"], date: "2026-06-26",
       links: {},
       problem: "I wanted to understand how a language works end to end, from source text to running code, by building one.",
@@ -241,7 +256,7 @@ export const portfolioConfig = {
       id: "agroos", title: "AgroOS",
       description: "An India-focused agriculture platform for farm operations, IoT monitoring, cooperatives, direct sales, and cold-chain capacity.",
       technologies: ["TypeScript", "Next.js", "Prisma", "Playwright"],
-      category: "fullstack", featured: true, status: "in-progress" as const,
+      category: "fullstack", featured: false, status: "in-progress" as const,
       images: ["/projects/agroos-concept.webp"], date: "2026-09-13",
       links: { github: "https://github.com/gokulsenthilkumar3/AgroOS" },
       problem: "Farm data, sales, and logistics are often managed in separate tools.",
@@ -264,21 +279,6 @@ export const portfolioConfig = {
       evidence: "VaultIQ and StackForge have working entry points in the shared UI; the migration checklist still lists unfinished parity work."
       ,nextSteps: "Finish module parity, simplify the shared workspace experience, and document which of the former standalone tools are fully integrated.",
       mediaCaption: "Concept illustration for the unified developer workspace; not a product screenshot.",
-      mediaType: "concept" as const,
-      sourceReviewedAt: "Sep 2026"
-    },
-    {
-      id: "nexora", title: "Nexora",
-      description: "A developing operations workspace combining HR, assets, helpdesk, projects, and shared governance.",
-      technologies: ["TypeScript", "Next.js", "PostgreSQL", "Docker"],
-      category: "fullstack", featured: false, status: "in-progress" as const,
-      images: ["/projects/nexora-concept.webp"], date: "2026-05-05",
-      links: {},
-      problem: "People, workplace, and support processes live in disconnected systems.",
-      responsibility: "Combining domain applications around a shared identity and data model.",
-      evidence: "Nexora replaces NexFlow and Office Management / HRMS; the merged UI and migration work are still in progress."
-      ,nextSteps: "Continue consolidating the former applications and verify each domain workflow against the shared identity and data model.",
-      mediaCaption: "Concept illustration for Nexora; not a screenshot of a completed suite.",
       mediaType: "concept" as const,
       sourceReviewedAt: "Sep 2026"
     },
@@ -345,37 +345,59 @@ export const portfolioConfig = {
     {
       id: "forex-prediction", title: "Advancing Forex Prediction with Transformer Based Deep Learning Models",
       kind: "research" as const,
-      description: "Compared GRU, Informer and Temporal Fusion Transformer models for forecasting forex rates. Presented at the IEEE CIFEr conference.",
-      technologies: ["Python", "Deep Learning"], category: "ai",
+      description: "My M.Sc project compared GRU, Informer and Temporal Fusion Transformer models for forecasting exchange rates. Presented at the IEEE CIFEr conference.",
+      technologies: ["Python", "PyTorch", "Time series", "pytest"], category: "ai",
       featured: false, status: "completed" as const,
-      images: ["/projects/forex-prediction.webp"], date: "2024-02-15",
-      links: {}
+      images: ["/projects/forex-prediction.webp"], date: "2025-04-01",
+      links: {},
+      problem: "Can these models forecast tomorrow's exchange rate better than simply assuming it will not change? The original project did not make that comparison clearly enough, so in December 2026 I tested it again.",
+      responsibility: "I rebuilt the pipeline so that each input window holds one currency and only uses prices known on that day. The models train on past years and are tested on a later year they have not seen, five times over. Automated tests check for look-ahead errors, and that each model can learn a pattern when one exists.",
+      evidence: "In the re-test, none of the models beat a \"no change\" forecast, and they picked the right direction about half the time. With daily prices alone, the more complex models added nothing.",
+      results: {
+        caption: "6,474 next-day forecasts for five US dollar pairs, 2021 to 2025. One basis point (bps) is 0.01%. Theil's U below 1 would mean better than \"no change\"; every 95% interval includes 1. Neural models are averaged over three runs.",
+        columns: ["Model", "Average error (bps)", "Theil's U", "Direction right"],
+        rows: [
+          ["No change", "37.88", "1.0000", "–"],
+          ["Ridge", "37.91", "1.0008", "50.4%"],
+          ["GRU", "37.90", "1.0011", "49.9%"],
+          ["Informer", "37.93", "1.0019", "49.7%"],
+          ["TFT", "37.93", "1.0019", "50.0%"],
+        ],
+      },
+      nextSteps: "Prices alone were not enough, so a useful next test would add interest rates or news. The models here are compact versions with one fixed setup, so this does not rule out every design.",
+      mediaCaption: "Concept illustration for the forecasting research; not a chart of results.",
+      mediaType: "concept" as const,
+      sourceReviewedAt: "Dec 2026"
     },
   ],
 
   // ─── SKILLS ─────────────────────────────────────────────────────────────────
   skills: [
     // Testing
-    { id: "selenium",    name: "Selenium",      category: "testing",  proficiency: 5, color: "#43B02A", icon: "🧪" },
-    { id: "playwright",  name: "Playwright",    category: "testing",  proficiency: 4, color: "#2EAD33", icon: "🎭" },
-    { id: "k6",          name: "K6",            category: "testing",  proficiency: 5, color: "#7D64FF", icon: "⚡" },
-    { id: "jest",        name: "Jest",          category: "testing",  proficiency: 4, color: "#C21325", icon: "✅" },
-    { id: "cypress",     name: "Cypress",       category: "testing",  proficiency: 3, color: "#17202C", icon: "🌲" },
+    { id: "selenium",    name: "Selenium",      category: "testing",  proficiency: 5, color: "#43B02A", icon: "🧪", usage: "work" as const },
+    { id: "playwright",  name: "Playwright",    category: "testing",  proficiency: 4, color: "#2EAD33", icon: "🎭", usage: "work" as const },
+    { id: "k6",          name: "K6",            category: "testing",  proficiency: 5, color: "#7D64FF", icon: "⚡", usage: "work" as const },
+    { id: "jest",        name: "Jest",          category: "testing",  proficiency: 4, color: "#C21325", icon: "✅", usage: "projects" as const },
+    { id: "csharp",      name: "C# / .NET",     category: "backend",  proficiency: 3, color: "#512BD4", icon: "🔧", usage: "work" as const },
     // Frontend
-    { id: "react",       name: "React",         category: "frontend", proficiency: 4, color: "#61DAFB", icon: "⚛️"  },
-    { id: "nextjs",      name: "Next.js",       category: "frontend", proficiency: 4, color: "#000000", icon: "▲"  },
-    { id: "typescript",  name: "TypeScript",    category: "frontend", proficiency: 4, color: "#3178C6", icon: "🔷" },
-    { id: "tailwind",    name: "Tailwind CSS",  category: "frontend", proficiency: 4, color: "#06B6D4", icon: "💨" },
+    { id: "react",       name: "React",         category: "frontend", proficiency: 4, color: "#61DAFB", icon: "⚛️", usage: "projects" as const },
+    { id: "nextjs",      name: "Next.js",       category: "frontend", proficiency: 4, color: "#000000", icon: "▲", usage: "projects" as const },
+    { id: "typescript",  name: "TypeScript",    category: "frontend", proficiency: 4, color: "#3178C6", icon: "🔷", usage: "projects" as const },
+    { id: "tailwind",    name: "Tailwind CSS",  category: "frontend", proficiency: 4, color: "#06B6D4", icon: "💨", usage: "projects" as const },
     // Backend
-    { id: "nodejs",      name: "Node.js",       category: "backend",  proficiency: 4, color: "#339933", icon: "🟢" },
-    { id: "postgresql",  name: "PostgreSQL",    category: "backend",  proficiency: 3, color: "#4169E1", icon: "🐘" },
-    { id: "mongodb",     name: "MongoDB",       category: "backend",  proficiency: 3, color: "#47A248", icon: "🍃" },
+    { id: "nodejs",      name: "Node.js",       category: "backend",  proficiency: 4, color: "#339933", icon: "🟢", usage: "projects" as const },
+    { id: "postgresql",  name: "PostgreSQL",    category: "backend",  proficiency: 3, color: "#4169E1", icon: "🐘", usage: "projects" as const },
+    { id: "mongodb",     name: "MongoDB",       category: "backend",  proficiency: 3, color: "#47A248", icon: "🍃", usage: "projects" as const },
+    { id: "python",      name: "Python",        category: "backend",  proficiency: 3, color: "#3776AB", icon: "🐍", usage: "projects" as const },
+    { id: "nestjs",      name: "NestJS",        category: "backend",  proficiency: 3, color: "#E0234E", icon: "🐈", usage: "projects" as const },
+    { id: "prisma",      name: "Prisma",        category: "backend",  proficiency: 3, color: "#2D3748", icon: "🔺", usage: "projects" as const },
     // DevOps
-    { id: "azure-devops",name: "Azure DevOps",  category: "devops",   proficiency: 5, color: "#0078D4", icon: "☁️"  },
-    { id: "git",         name: "Git",           category: "devops",   proficiency: 4, color: "#F05032", icon: "🔀" },
-    { id: "docker",      name: "Docker",        category: "devops",   proficiency: 3, color: "#2496ED", icon: "🐳" },
-    { id: "postman",     name: "Postman",       category: "tools",    proficiency: 5, color: "#FF6C37", icon: "🚀" },
-    { id: "testcafe",    name: "TestCafe",      category: "testing",  proficiency: 4, color: "#09A8D0", icon: "☕" }
+    { id: "github-actions", name: "GitHub Actions", category: "devops", proficiency: 3, color: "#2088FF", icon: "⚙️", usage: "projects" as const },
+    { id: "azure-devops",name: "Azure DevOps",  category: "devops",   proficiency: 5, color: "#0078D4", icon: "☁️", usage: "work" as const },
+    { id: "git",         name: "Git",           category: "devops",   proficiency: 4, color: "#F05032", icon: "🔀", usage: "work" as const },
+    { id: "docker",      name: "Docker",        category: "devops",   proficiency: 3, color: "#2496ED", icon: "🐳", usage: "projects" as const },
+    { id: "postman",     name: "Postman",       category: "tools",    proficiency: 5, color: "#FF6C37", icon: "🚀", usage: "work" as const },
+    { id: "testcafe",    name: "TestCafe",      category: "testing",  proficiency: 4, color: "#09A8D0", icon: "☕", usage: "work" as const }
   ],
 
   // ─── CERTIFICATIONS ───────────────────────────────────────────────────────
@@ -396,6 +418,49 @@ export const portfolioConfig = {
     { id: "tamil", name: "Tamil", proficiency: "Native / Mother tongue" },
     { id: "english", name: "English", proficiency: "Professional working proficiency" }
   ],
+
+  // ─── NOW, USES AND STUDY PLAN ─────────────────────────────────────────────
+  extras: {
+    now: [
+      "Working as an SDET at CloudAssert.",
+      "Hardening EverGreen One for a first pilot with one business.",
+      "Starting a Python backend study plan on 1 January 2027.",
+    ],
+    uses: [
+      "Testing: Playwright, Selenium, TestCafe, K6 and Postman.",
+      "Development: TypeScript, React, Next.js, NestJS and Python.",
+      "Data: PostgreSQL and Prisma.",
+      "Delivery: Azure DevOps, GitHub Actions and Docker.",
+    ],
+    updated: "2026-12-27",
+    schedulingUrl: "",
+    testimonials: [] as { name: string; role: string; quote: string; url?: string }[],
+    // Only planned or in-progress study belongs here. Move a topic to `skills`
+    // once you can build, explain, debug and deploy something with it.
+    learning: {
+      intro: "A plan, not a list of skills. A topic moves up to the lists above once I can build, explain, debug and deploy something with it.",
+      stages: [
+        {
+          period: "Jan – Mar 2027",
+          title: "Python backend",
+          topics: ["Python in depth", "SQL and PostgreSQL", "FastAPI", "SQLAlchemy and Alembic", "Authentication", "pytest", "Docker and CI/CD", "LLM basics"],
+          outcome: "A public pytest and Playwright repository, then a multi-tenant SaaS billing backend, load-tested with K6.",
+        },
+        {
+          period: "Apr – Jun 2027",
+          title: "Applied AI and cloud",
+          topics: ["RAG and vector search", "Agents and MCP", "AI evaluation and safety", "AWS", "TypeScript and Next.js refresh"],
+          outcome: "A knowledge assistant that cites its sources and is tested for wrong answers, and a full-stack AI product.",
+        },
+        {
+          period: "From Jul 2027",
+          title: "Data and platform",
+          topics: ["Data pipelines", "Machine learning", "Kubernetes", "Observability", "System design"],
+          outcome: "A data and analytics platform, with priorities reviewed after the first two stages.",
+        },
+      ],
+    },
+  },
 
   // ─── BLOG / INSIGHTS ─────────
   blog: blogDrafts,

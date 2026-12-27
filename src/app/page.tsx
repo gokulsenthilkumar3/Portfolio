@@ -45,7 +45,7 @@ export default function Home() {
   }
 
   if (design === 'editorial') {
-    return <EditorialIndexPortfolio displayStats={displayStats} />
+    return <EditorialIndexPortfolio />
   }
 
   return (

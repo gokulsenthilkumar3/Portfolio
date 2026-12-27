@@ -39,10 +39,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#080808' },
-    { media: '(prefers-color-scheme: dark)', color: '#080808' },
-  ],
+  themeColor: '#f5f2eb',
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
@@ -55,7 +52,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     jobTitle: personal.title,
   }
   return (
-    <html lang="en" className="dark" data-theme="dark" data-design="cinematic">
+    <html lang="en" data-theme="light" data-design="editorial">
       <head>
         <link rel="preload" href="/fonts/satoshi-400.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         {/* JSON-LD structured data for Google Search rich results */}

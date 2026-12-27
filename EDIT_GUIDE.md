@@ -11,3 +11,11 @@ Admin login requires `JWT_SECRET` and a bcrypt hash in `ADMIN_PIN_HASH`; a plain
 After publishing, check the home page, `/projects/<slug>` pages, `/api/portfolio`, and page metadata in a private browser session. Projects marked **Featured** are shown first as selected work (aim for 3–4); the rest appear under "All projects". Only add a GitHub link for a public repository: leave it empty for private code and the site shows "Private code · ask for a demo". Research entries (`kind: research`) are listed separately. Project counts are derived from this curated list, while public repository count comes from GitHub with a labeled fallback.
 
 Before pushing local changes, run `npm run type-check`, `npm run lint`, `npm run build`, and `npm run test:e2e -- --workers=1`. The EverGreen Yarn-Management work is a separate Git repository and must be reviewed, committed, and pushed from that checkout independently.
+
+## Theme, skills and study plan
+
+- **Theme:** visitors always see Editorial. The older themes only open as a preview for the current browser tab: `/?design=cinematic` (Obsidian) or `/?design=grid`.
+- **Skills:** set `usage` to `work` or `projects`. Leave out anything you are still learning.
+- **Study plan:** edit `extras.learning` (Pages tab in the editor). Move a topic to Skills only when you can build, explain, debug and deploy something with it.
+- **Research results:** the table comes from `results` on the research project. The numbers come from `summary.json` in the separate Forex-Research folder.
+- **Concept art:** hidden on project pages in Editorial. Set `mediaType` to `screenshot` once you add a real screen.
