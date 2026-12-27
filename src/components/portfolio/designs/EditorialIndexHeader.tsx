@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Menu, X } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useAdmin } from '@/components/admin/AdminProvider'
 import { isPublicPost } from '@/lib/blog'
 
@@ -21,6 +21,23 @@ export function EditorialIndexHeader() {
   const { personal } = portfolioData
   const links = LINKS.filter((link) => link.href !== '/blog/' || portfolioData.blog.some(isPublicPost))
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [reading, setReading] = useState('')
+  const isHome = pathname === '/'
+
+  useEffect(() => {
+    if (!isHome) return
+    const sections = Array.from(document.querySelectorAll<HTMLElement>('.ed-frame section[id]'))
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) if (entry.isIntersecting) setReading(entry.target.id)
+    }, { rootMargin: '-35% 0px -60% 0px' })
+    sections.forEach((section) => observer.observe(section))
+    return () => observer.disconnect()
+  }, [isHome])
+
+  const currentLink = (link: typeof LINKS[number]) => {
+    if (link.prefixMatch && pathname?.startsWith(link.prefixMatch)) return 'page' as const
+    return isHome && reading && link.href === `/#${reading}` ? 'location' as const : undefined
+  }
   const resumeCurrent = pathname?.startsWith('/resume') ? 'page' as const : undefined
 
   return (
@@ -33,7 +50,7 @@ export function EditorialIndexHeader() {
 
         <nav className="ed-nav" aria-label="Primary navigation">
           {links.map((link) => (
-            <Link key={link.href} href={link.href} aria-current={link.prefixMatch && pathname?.startsWith(link.prefixMatch) ? 'page' : undefined}>
+            <Link key={link.href} href={link.href} aria-current={currentLink(link)}>
               {link.label}
             </Link>
           ))}

@@ -33,6 +33,7 @@ export function EditorialIndexPortfolio() {
   const categories = Array.from(new Set(allProjects.map((project) => project.category)))
   const listed = category === 'all' ? allProjects : allProjects.filter((project) => project.category === category)
   const { learning } = extras
+  const currentJob = experiences.find((job) => job.period.present)
   const skillColumns = [
     { label: 'At work', note: 'Used in my job as an SDET.', items: skills.filter((skill) => skill.usage === 'work') },
     { label: 'In my own projects', note: 'Used in side projects, research and college work.', items: skills.filter((skill) => skill.usage !== 'work') },
@@ -78,6 +79,7 @@ export function EditorialIndexPortfolio() {
               </div>
               <dl className="ed-spec-table">
                 <div><dt>Role</dt><dd>{personal.title}</dd></div>
+                {currentJob && <div><dt>At</dt><dd>{currentJob.company}</dd></div>}
                 <div><dt>Based in</dt><dd>{personal.location}</dd></div>
                 {learning.stages[0] && <div><dt>Next up</dt><dd>{learning.stages[0].title}, {learning.stages[0].period}</dd></div>}
               </dl>
@@ -86,39 +88,45 @@ export function EditorialIndexPortfolio() {
         </EditableSection>
 
         <EditableSection label="Projects" onEdit={() => openAdminPanel('projects')}>
-          <section id="projects" className="ed-section" aria-labelledby="ed-work-heading">
+          <section id="projects" className="ed-section ed-section--wide" aria-labelledby="ed-work-heading">
             <header className="ed-section__head">
-              <p className="ed-mono-label">01 / Work</p>
               <h2 id="ed-work-heading" className="ed-section__title">{about.projectsHeading}</h2>
               <p className="ed-section__intro">{about.projectsIntro}</p>
             </header>
 
-            {selected.map((project, index) => (
-              <article key={project.id} className="ed-feature">
-                <div className="ed-feature__main">
-                  <p className="ed-feature__meta">{String(index + 1).padStart(2, '0')} · {getProjectYear(project)}</p>
-                  <h3 className="ed-feature__title"><Link href={`/projects/${project.id}`}>{project.title}</Link></h3>
-                  <p className="ed-feature__desc">{project.description}</p>
-                  <p className="ed-feature__stack">{getProjectTechnologies(project).join(' · ')}</p>
-                </div>
-                <dl className="ed-feature__facts">
-                  {project.evidence && <div><dt>Works today</dt><dd>{project.evidence}</dd></div>}
-                  {project.nextSteps && <div><dt>Next</dt><dd>{project.nextSteps}</dd></div>}
-                  <div className="ed-feature__links">
-                    <Link href={`/projects/${project.id}`} aria-label={`Read more about ${project.title}`}>Read more</Link>
-                    {project.links.github
-                      ? <a href={project.links.github} target="_blank" rel="noreferrer" data-no-transition>Source code</a>
-                      : <Link href="#contact" data-no-transition>Private code · ask for a demo</Link>}
+            <div className="ed-features">
+              {selected.map((project, index) => (
+                <article key={project.id} className="ed-feature">
+                  {project.mediaType !== 'concept' && project.images[0] && (
+                    <Link href={`/projects/${project.id}`} className="ed-feature__shot" tabIndex={-1} aria-hidden="true">
+                      <Image src={project.images[0]} alt="" width={1600} height={1000} sizes={index === 0 ? '(max-width: 960px) 92vw, 760px' : '(max-width: 960px) 92vw, 580px'} />
+                    </Link>
+                  )}
+                  <div className="ed-feature__main">
+                    <h3 className="ed-feature__title"><Link href={`/projects/${project.id}`}>{project.title}</Link></h3>
+                    <p className="ed-feature__desc">{project.description}</p>
+                    <dl className="ed-feature__facts">
+                      {project.evidence && <div><dt>Works today</dt><dd>{project.evidence}</dd></div>}
+                      {project.nextSteps && <div><dt>Next</dt><dd>{project.nextSteps}</dd></div>}
+                    </dl>
+                    <p className="ed-feature__stack">{getProjectTechnologies(project).join(', ')} ({getProjectYear(project)})</p>
+                    <p className="ed-feature__links">
+                      <Link href={`/projects/${project.id}`} aria-label={`Read more about ${project.title}`}>Read more</Link>
+                      {project.links.github
+                        ? <a href={project.links.github} target="_blank" rel="noreferrer" data-no-transition>Source code</a>
+                        : <Link href="#contact" data-no-transition>Private code · ask for a demo</Link>}
+                    </p>
                   </div>
-                </dl>
-              </article>
-            ))}
+                </article>
+              ))}
+            </div>
+            {selected.some((project) => project.mediaType === 'screenshot') && <p className="ed-features__note">The screens are the real apps, filled with sample data.</p>}
 
             <details className="ed-archive">
               <summary>All {allProjects.length} projects</summary>
               <div className="ed-filter-pills" role="group" aria-label="Filter projects by category">
                 {['all', ...categories].map((item) => (
-                  <button key={item} type="button" aria-pressed={category === item} onClick={() => setCategory(item)}>{item}</button>
+                  <button key={item} type="button" aria-pressed={category === item} onClick={() => setCategory(item)}>{item === 'ai' ? 'AI' : item === 'fullstack' ? 'full-stack' : item}</button>
                 ))}
               </div>
               <ul className="ed-archive__list">
@@ -136,15 +144,12 @@ export function EditorialIndexPortfolio() {
           {research && (
             <section id="research" className="ed-section" aria-labelledby="ed-research-heading">
               <header className="ed-section__head">
-                <p className="ed-mono-label">02 / Research</p>
                 <h2 id="ed-research-heading" className="ed-section__title">{research.title}</h2>
                 <p className="ed-section__intro">{research.description}</p>
+                <p className="ed-section__intro"><Link href={`/projects/${research.id}`}>How it was tested</Link></p>
               </header>
               <div className="ed-research">
-                <div className="ed-research__text">
-                  {research.evidence && <p>{research.evidence}</p>}
-                  <Link href={`/projects/${research.id}`}>How it was tested</Link>
-                </div>
+                {research.evidence && <p className="ed-research__finding">{research.evidence}</p>}
                 {research.results && <ResultsTable results={research.results} />}
               </div>
             </section>
@@ -154,7 +159,6 @@ export function EditorialIndexPortfolio() {
         <EditableSection label="Skills" onEdit={() => openAdminPanel('skills')}>
           <section id="skills" className="ed-section" aria-labelledby="ed-skills-heading">
             <header className="ed-section__head">
-              <p className="ed-mono-label">03 / Skills</p>
               <h2 id="ed-skills-heading" className="ed-section__title">{about.skillsHeading}</h2>
               <p className="ed-section__intro">{about.skillsIntro}</p>
             </header>
@@ -174,17 +178,18 @@ export function EditorialIndexPortfolio() {
           <EditableSection label="Study plan" onEdit={() => openAdminPanel('extras')}>
             <section id="learning" className="ed-section" aria-labelledby="ed-learning-heading">
               <header className="ed-section__head">
-                <p className="ed-mono-label">04 / Study plan</p>
                 <h2 id="ed-learning-heading" className="ed-section__title">What I am learning next.</h2>
                 <p className="ed-section__intro">{learning.intro}</p>
               </header>
               <ol className="ed-stages">
                 {learning.stages.map((stage) => (
                   <li key={stage.period}>
-                    <p className="ed-mono-label">{stage.period}</p>
-                    <h3>{stage.title}</h3>
-                    <p>{stage.topics.join(', ')}.</p>
-                    <p className="ed-stages__outcome"><strong>To build:</strong> {stage.outcome}</p>
+                    <p className="ed-stages__period">{stage.period}</p>
+                    <div>
+                      <h3>{stage.title}</h3>
+                      <p>{stage.topics.join(', ')}.</p>
+                      <p><strong>To build:</strong> {stage.outcome}</p>
+                    </div>
                   </li>
                 ))}
               </ol>
@@ -193,26 +198,18 @@ export function EditorialIndexPortfolio() {
         )}
 
         <EditableSection label="About & Experience" onEdit={() => openAdminPanel('personal')}>
-          <section id="about" className="ed-ledger" aria-labelledby="ed-about-heading">
-            <div className="ed-ledger__left">
-              <p className="ed-mono-label">05 / About</p>
-              <h2 id="ed-about-heading" className="ed-ledger__title">
-                {about.title}
-              </h2>
-              <p className="ed-ledger__bio">{personal.aboutManifesto}</p>
-              <p className="ed-ledger__bio">{personal.bio}</p>
-              <div className="ed-subblock">
-                <p className="ed-mono-label">Languages</p>
-                <p className="ed-ledger__small">
-                  {portfolioConfig.languages.map((lang) => `${lang.name} (${lang.proficiency})`).join(' · ')}
-                </p>
-              </div>
-            </div>
-
-            <div className="ed-ledger__right" id="profile">
-              <p className="ed-mono-label">Experience and credentials</p>
+          <section id="about" className="ed-section" aria-labelledby="ed-about-heading">
+            <header className="ed-section__head">
+              <h2 id="ed-about-heading" className="ed-section__title">{about.title}</h2>
+              <p className="ed-section__intro">{personal.aboutManifesto}</p>
+              <p className="ed-section__intro">{personal.bio}</p>
+              <p className="ed-section__intro">
+                <strong>Languages:</strong> {portfolioConfig.languages.map((lang) => `${lang.name} (${lang.proficiency.toLowerCase()})`).join(', ')}
+              </p>
+            </header>
+            <div className="ed-ledger" id="profile">
               <div className="ed-exp-list">
-                {experiences.map((exp, idx) => {
+                {experiences.map((exp) => {
                   const bullets = exp.achievements?.length
                     ? exp.achievements
                     : Array.isArray(exp.description)
@@ -221,7 +218,6 @@ export function EditorialIndexPortfolio() {
                   return (
                     <article key={exp.id} className="ed-exp-item">
                       <div className="ed-exp-item__head">
-                        <span className="ed-exp-item__idx">{String(idx + 1).padStart(2, '0')}</span>
                         <div>
                           <h3>{exp.role}</h3>
                           <p className="ed-exp-item__org">
@@ -237,7 +233,7 @@ export function EditorialIndexPortfolio() {
                           <li key={bIdx}>{item}</li>
                         ))}
                       </ul>
-                      <p className="ed-exp-item__stack">{exp.technologies.join(' · ')}</p>
+                      <p className="ed-exp-item__stack">{exp.technologies.join(', ')}</p>
                     </article>
                   )
                 })}
@@ -245,7 +241,7 @@ export function EditorialIndexPortfolio() {
 
               <div className="ed-credentials">
                 <div>
-                  <p className="ed-mono-label">Education</p>
+                  <h3>Education</h3>
                   {education.map((edu) => (
                     <p key={edu.id} className="ed-cred-entry">
                       <strong>{edu.degree}</strong>
@@ -255,7 +251,7 @@ export function EditorialIndexPortfolio() {
                 </div>
                 {certifications.length > 0 && (
                   <div>
-                    <p className="ed-mono-label">Certifications</p>
+                    <h3>Certifications</h3>
                     {certifications.map((cert) => (
                       <p key={cert.id} className="ed-cred-entry">
                         <strong>
@@ -283,15 +279,13 @@ export function EditorialIndexPortfolio() {
         <EditableSection label="Contact" onEdit={() => openAdminPanel('personal')}>
           <section id="contact" className="ed-contact" aria-labelledby="ed-contact-heading">
             <div className="ed-contact__info">
-              <p className="ed-mono-label">06 / Contact</p>
-              <h2 id="ed-contact-heading" className="ed-ledger__title">
+              <h2 id="ed-contact-heading" className="ed-section__title">
                 {about.contactHeading}
               </h2>
-              <p className="ed-ledger__bio">{about.contactDesc}</p>
+              <p className="ed-section__intro">{about.contactDesc}</p>
 
               <div className="ed-direct-email">
-                <span className="ed-mono-label">Email</span>
-                <div className="ed-direct-email__row">
+                                <div className="ed-direct-email__row">
                   <a href={`mailto:${personal.email}`} data-no-transition>
                     {personal.email}
                   </a>

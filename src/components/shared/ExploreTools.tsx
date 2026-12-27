@@ -6,6 +6,7 @@ import { useAdmin } from '@/components/admin/AdminProvider'
 import { isPublicPost } from '@/lib/blog'
 import { useFocusTrap } from '@/lib/hooks/use-focus-trap'
 const allPages = [['Home', '/'], ['About', '/#about'], ['Projects', '/#projects'], ['Research', '/projects/forex-prediction'], ['Contact', '/#contact'], ['Resume', '/resume'], ['Blog', '/blog'], ['Now', '/now'], ['Uses', '/uses'], ['Guestbook', '/guestbook'], ['Downloads', '/downloads']]
+const platformNames: Record<string, string> = { github: 'GitHub', linkedin: 'LinkedIn', twitter: 'X / Twitter', email: 'Email' }
 export function ExploreTools() {
  const pathname = usePathname()
  const { portfolioData } = useAdmin()
@@ -24,7 +25,7 @@ export function ExploreTools() {
  const matches = [...pages, ...portfolioData.projects.filter(p => p.kind !== 'research').map(p => [p.title, '/projects/' + p.id])].filter(([label]) => label.toLowerCase().includes(query.toLowerCase()))
  if (pathname.startsWith('/admin')) return null
  return <><footer className="explore-footer no-print"><nav aria-label="Explore portfolio">{pages.slice(5).map(([label, href]) => <Link key={href} href={href}>{label}</Link>)}{hasPosts && <a href="/feed.xml">RSS</a>}<a href="/sitemap.xml">Sitemap</a></nav>
- <div>{portfolioData.socialLinks.filter(s => s.platform !== 'zohomail').map(s => <a key={s.platform} href={s.url}>{s.platform}</a>)}</div>
+ <div>{portfolioData.socialLinks.filter(s => s.platform !== 'zohomail').map(s => <a key={s.platform} href={s.url}>{platformNames[s.platform] || s.platform}</a>)}</div>
  <button onClick={() => { setQuery(''); setOpen(true) }}>Find a page <kbd>⌘ / Ctrl K</kbd></button></footer>
  {open && <div className="command-backdrop" onClick={() => setOpen(false)}><div ref={panel} role="dialog" aria-modal="true" aria-labelledby="command-title" className="command-panel" onClick={e => e.stopPropagation()}><h2 id="command-title">Find a page or project</h2><button onClick={() => setOpen(false)}>Close</button><label htmlFor="command-query" className="sr-only">Search</label><input ref={input} id="command-query" value={query} onChange={e => setQuery(e.target.value)} placeholder="Search pages and projects…" /><nav aria-label="Search results">{matches.map(([label, href]) => <a key={href} href={href} data-no-transition onClick={e => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); window.location.assign(href) }}>{label}</a>)}{!matches.length && <p>No results.</p>}</nav></div></div>}
  </>

@@ -52,7 +52,7 @@ export default async function ProjectCaseStudy({ params }: Props) {
 
         {project.images[0] && (
           <figure className="case-study__media" data-media={project.mediaType}>
-            <Image src={project.images[0]} alt={isConcept ? `${project.title} conceptual illustration` : project.mediaType === 'prototype' ? `${project.title} prototype interface` : `${project.title} project image`} width={1600} height={900} sizes="(max-width: 900px) 100vw, 80vw" priority={!isConcept} />
+            <Image src={project.images[0]} alt={isConcept ? `${project.title} conceptual illustration` : project.mediaType === 'prototype' ? `${project.title} prototype interface` : `${project.title} interface`} width={1600} height={900} sizes="(max-width: 900px) 100vw, 80vw" priority={!isConcept} />
             <figcaption>{project.mediaCaption || (isConcept ? 'Concept artwork. This is not a screenshot of a finished product.' : project.mediaType === 'prototype' ? 'Prototype interface with sample data, not a live service.' : 'Project image.')}</figcaption>
           </figure>
         )}

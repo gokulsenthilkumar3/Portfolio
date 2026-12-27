@@ -62,6 +62,15 @@ function BentoVisual({ project, index }: { project: Project; index: number }) {
   const variant = index % 4
   const cover = project.images?.[0]
 
+  // A real screen is shown as it is, without decorative charts on top.
+  if (cover && project.mediaType === 'screenshot') {
+    return (
+      <div className="sg-bento-visual" aria-hidden="true">
+        <Image src={cover} alt="" fill sizes="(max-width: 900px) 90vw, 28vw" className="sg-bento-visual__screen" />
+      </div>
+    )
+  }
+
   return (
     <div className={`sg-bento-visual sg-bento-visual--${variant}`} aria-hidden="true">
       {cover && (

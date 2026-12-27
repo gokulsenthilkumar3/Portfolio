@@ -197,14 +197,14 @@ export const portfolioConfig = {
       description: "A connected business workspace merging yarn operations, noolstitch job work, invoicing, GST, and customer ledgers.",
       technologies: ["TypeScript", "React", "NestJS", "Prisma"],
       category: "fullstack", featured: true, status: "in-progress" as const,
-      images: ["/projects/evergreen-concept.webp"], date: "2026-02-08",
+      images: ["/projects/evergreen-screen.webp"], date: "2026-02-08",
       links: {},
       problem: "Yarn and MSME teams need stock, production, billing, and customer records in one workflow.",
       responsibility: "Integrating operations and billing workspaces.",
       evidence: "The core system is built: a NestJS API, a React web app and a packaged Windows desktop app, in English and Tamil. It is not live with a customer yet."
       ,nextSteps: "Finish hardening the system, then pilot it with one business.",
-      mediaCaption: "Concept illustration of connected business operations; not a screenshot.",
-      mediaType: "concept" as const,
+      mediaCaption: "The real EverGreen interface with sample data.",
+      mediaType: "screenshot" as const,
       sourceReviewedAt: "Sep 2026"
     },
     {
@@ -212,14 +212,14 @@ export const portfolioConfig = {
       description: "A local-first personal workspace that brings health, finance, work, family, and companion products into one control center.",
       technologies: ["JavaScript", "TypeScript", "React", "Docker"],
       category: "fullstack", featured: true, status: "in-progress" as const,
-      images: ["/projects/ultimate-concept.webp"], date: "2026-09-14",
+      images: ["/projects/ultimate-screen.webp"], date: "2026-09-14",
       links: {},
       problem: "Personal operations are scattered across separate applications.",
       responsibility: "Integrating independent products through one private workspace and gateway.",
       evidence: "Windows desktop versions 2.0.1 and 2.0.2 were released in November 2026. The companion apps are still in progress."
       ,nextSteps: "Finish the companion apps and connect them to the main workspace. Several planned areas are not built yet.",
-      mediaCaption: "Concept illustration of the personal workspace; not a product screenshot.",
-      mediaType: "concept" as const,
+      mediaCaption: "The real GrowthTrack interface with sample data.",
+      mediaType: "screenshot" as const,
       sourceReviewedAt: "Sep 2026"
     },
     {
@@ -227,14 +227,14 @@ export const portfolioConfig = {
       description: "One employee workspace for HR, finance, assets, helpdesk and project work, replacing two earlier apps of mine.",
       technologies: ["TypeScript", "Next.js", "NestJS", "PostgreSQL", "Docker"],
       category: "fullstack", featured: true, status: "in-progress" as const,
-      images: ["/projects/nexora-concept.webp"], date: "2026-05-05",
+      images: ["/projects/nexora-screen.webp"], date: "2026-05-05",
       links: {},
       problem: "People, workplace, and support processes live in disconnected systems.",
       responsibility: "Combining the former applications around one identity, one permission model and one PostgreSQL database, and building the test suite that guards the merge.",
       evidence: "The main modules have working screens, APIs and row-level tenant security. In the last full test run, 1,473 tests passed and 25 failed. CI adds secret scanning, code analysis and dynamic security checks.",
       nextSteps: "Get the failing tests to zero, then migrate real HR data. It is not in production.",
-      mediaCaption: "Concept illustration for Nexora; not a screenshot of a completed suite.",
-      mediaType: "concept" as const,
+      mediaCaption: "The real Nexora interface with sample data.",
+      mediaType: "screenshot" as const,
       sourceReviewedAt: "Dec 2026"
     },
     {

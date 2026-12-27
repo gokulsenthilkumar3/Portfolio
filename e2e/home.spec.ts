@@ -37,6 +37,43 @@ test('selected work, research and credentials are shown', async ({ page }) => {
   await expect(page.getByText('Microsoft Certified: Azure Data Scientist Associate')).toBeVisible()
 })
 
+test('selected work shows real screens, and never concept art', async ({ page }) => {
+  await page.goto('/')
+  const featured = portfolioConfig.projects.filter((project) => project.featured)
+  expect(featured.map((project) => project.mediaType)).toEqual(['screenshot', 'screenshot', 'screenshot'])
+  await expect(page.locator('.ed-feature__shot img')).toHaveCount(3)
+  await expect(page.getByText('The screens are the real apps, filled with sample data.')).toBeVisible()
+  for (const shot of await page.locator('.ed-feature__shot img').all()) {
+    await shot.scrollIntoViewIfNeeded()
+    await expect.poll(() => shot.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
+  }
+})
+
+for (const width of [1440, 1024, 768, 390]) {
+  test(`header, headings and footer share one left edge at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/')
+    const edges = await page.evaluate(() => ['.ed-brand', '.ed-hero__title', ...['projects', 'research', 'skills', 'learning', 'about', 'contact'].map((id) => `#${id} h2`), '.ed-colophon > span', '.explore-footer nav']
+      .map((selector) => Math.round(document.querySelector(selector)!.getBoundingClientRect().left)))
+    expect(Math.max(...edges) - Math.min(...edges), edges.join(', ')).toBeLessThanOrEqual(1)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
+  })
+}
+
+test('the full project list uses the whole page width', async ({ page }) => {
+  await page.goto('/')
+  await page.getByText('All 10 projects', { exact: true }).click()
+  const [list, row] = await Promise.all(['.ed-archive__list', '.ed-archive__row'].map((selector) => page.locator(selector).first().evaluate((node) => node.getBoundingClientRect().width)))
+  expect(Math.abs(list - row)).toBeLessThanOrEqual(1)
+})
+
+test('the menu marks the section being read', async ({ page }) => {
+  await page.goto('/')
+  await page.locator('#skills').scrollIntoViewIfNeeded()
+  await page.evaluate(() => document.getElementById('skills')!.scrollIntoView({ block: 'start', behavior: 'instant' }))
+  await expect(page.getByRole('navigation', { name: 'Primary navigation' }).getByRole('link', { name: 'Skills' })).toHaveAttribute('aria-current', 'location')
+})
+
 test('study topics are presented as a plan and never listed as skills', async ({ page }) => {
   await page.goto('/')
   await expect(page.locator('#learning')).toContainText('A plan, not a list of skills')
