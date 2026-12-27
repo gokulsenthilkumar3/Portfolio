@@ -56,7 +56,7 @@ export function EditorialFooter({ onSearch }: { onSearch: () => void }) {
         <p>© {new Date().getFullYear()} {personal.name}</p>
         <div>
           {hasPosts && <a href="/feed.xml">RSS</a>}
-          <a href="/sitemap.xml">Sitemap</a>
+          <Link href="/sitemap/">Sitemap</Link>
           <button type="button" onClick={onSearch}>Find a page <kbd>Ctrl K</kbd></button>
           <button type="button" onClick={backToTop}>Back to top</button>
         </div>

@@ -265,6 +265,34 @@ html[data-design="editorial"] :focus-visible {
   color: var(--ed-ink);
 }
 
+.ed-spec-table a,
+.ed-exp-item__org a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--ed-accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+.ed-spec-table a:hover,
+.ed-exp-item__org a:hover {
+  color: var(--ed-accent);
+}
+
+.ed-link-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 0.35rem 2rem;
+}
+
+.ed-link-list a {
+  display: inline-block;
+  padding: 0.35rem 0;
+  color: var(--ed-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
 /* Sections: heading column on the left, content on the right */
 .ed-section {
   display: grid;
@@ -928,9 +956,13 @@ html[data-design="editorial"] :focus-visible {
 .ed-contact__list a {
   color: #f5f2eb;
   text-decoration: underline;
-  text-decoration-color: #7a756b;
+  text-decoration-color: #f0a184;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.3em;
+}
+
+.ed-contact__list a svg {
+  display: inline;
 }
 
 .ed-contact__list a:hover {
@@ -1318,19 +1350,100 @@ html[data-design="editorial"] .case-study__shell > nav[aria-label="Breadcrumb"] 
   color: #6b675f;
 }
 
-html[data-design="editorial"] .case-study__aside,
-html[data-design="editorial"] .command-panel {
+html[data-design="editorial"] .case-study__aside {
   border-radius: 0;
   background: #faf8f3;
   border: 1px solid #dbd6cb;
   color: #3f3b36;
 }
 
-html[data-design="editorial"] .command-panel input {
-  border-radius: 0;
+/* Find a page: the title and search stay put, only the list scrolls. */
+.command-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20000;
+  display: grid;
+  place-items: start center;
+  padding: 10vh 1rem 1rem;
+  background: rgb(25 24 22 / 45%);
+}
+
+.command-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 36rem);
+  max-height: 80dvh;
+  border: 1px solid #cfc9bc;
   background: #faf8f3;
-  border-color: #cfc9bc;
+  color: #3f3b36;
+}
+
+.command-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1.25rem 0;
+}
+
+.command-panel__head h2 {
   color: #191816;
+  font-family: 'Georgia', 'Palatino Linotype', 'Times New Roman', serif;
+  font-size: 1.3rem;
+}
+
+.command-panel__head button {
+  min-height: 2.75rem;
+  color: #b0421f;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+
+.command-panel form {
+  padding: 0.5rem 1.25rem 1rem;
+  border-bottom: 1px solid #dbd6cb;
+}
+
+.command-panel input {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid #8a857a;
+  background: #fff;
+  color: #191816;
+}
+
+.command-panel input::placeholder {
+  color: #6b675f;
+  opacity: 1;
+}
+
+.command-panel nav {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0.5rem 0.5rem 1rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.command-panel h3,
+.command-panel nav p {
+  padding: 0.75rem 0.75rem 0.25rem;
+  color: #6b675f;
+  font-size: 0.9rem;
+}
+
+.command-panel a {
+  display: block;
+  padding: 0.6rem 0.75rem;
+  color: #191816;
+}
+
+.command-panel a:hover,
+.command-panel a:focus-visible {
+  background: #ece7db;
+  color: #9c2f12;
+  outline-offset: -2px;
 }
 
 /* Concept art is not evidence, so the main theme leaves it out. Real screens still show. */

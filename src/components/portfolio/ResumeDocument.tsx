@@ -1,6 +1,6 @@
 import { portfolioConfig } from '@/config/portfolio.config'
 import { resumeConfig as resume } from '@/config/resume.config'
-import { formatCertificationDates, formatExperiencePeriod } from '@/lib/portfolio-helpers'
+import { formatCertificationDates, formatExperiencePeriod, formatLanguages } from '@/lib/portfolio-helpers'
 import type { PortfolioData } from '@/lib/portfolio-content'
 
 const shortUrl = (url: string) => url.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '')
@@ -37,6 +37,6 @@ export function ResumeDocument({ data }: { data: PortfolioData }) {
     <section><h2>Research</h2><div className="resume-entry"><h3>{resume.research.title}</h3><p>{resume.research.label}. {resume.research.text}</p></div></section>
     <section><h2>Education</h2>{data.education.map((item) => <div key={item.id} className="resume-entry"><h3>{item.degree}, {item.institution}</h3><p className="resume-meta">{dates(item.period)} | {resume.grade}</p></div>)}</section>
     {data.certifications.length > 0 && <section><h2>Certifications</h2>{data.certifications.map((item) => <p key={item.id}>{item.name} ({formatCertificationDates(item).replace(' · ', ', ')})</p>)}</section>}
-    <section><h2>Languages</h2><p>{portfolioConfig.languages.map((item) => `${item.name} (${item.proficiency})`).join(', ')}</p></section>
+    <section><h2>Languages</h2><p>{formatLanguages(portfolioConfig.languages)}</p></section>
   </>
 }

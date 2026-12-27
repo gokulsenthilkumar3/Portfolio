@@ -80,3 +80,58 @@ test('public routes, feed and project social image resolve', async ({ request })
   const unknown = await request.get('/not-a-real-section/')
   expect(unknown.status()).toBe(404)
 })
+
+for (const { name, width, height } of [{ name: 'desktop', width: 1440, height: 800 }, { name: 'phone', width: 390, height: 650 }]) {
+  test(`Find a page scrolls its own list, stays readable and reaches the last project on ${name}`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await page.goto('/')
+    await page.waitForLoadState('networkidle')
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Find a page or project' })
+    const links = dialog.getByRole('navigation').getByRole('link')
+    await links.first().hover()
+    const [text, background] = await links.first().evaluate((link) => [getComputedStyle(link).color, getComputedStyle(link).backgroundColor])
+    const light = (value: string) => value.match(/\d+/g)!.slice(0, 3).reduce((sum, part) => sum + Number(part), 0) / 3
+    expect(light(background) - light(text)).toBeGreaterThan(120)
+    await expect(async () => {
+      await page.mouse.wheel(0, 600)
+      await expect(links.last()).toBeInViewport({ ratio: 0.9, timeout: 200 })
+    }).toPass()
+    expect(await page.evaluate(() => window.scrollY)).toBe(0)
+    await expect(dialog.getByRole('textbox')).toBeInViewport()
+    await page.keyboard.press('Escape')
+    await expect(dialog).toHaveCount(0)
+    await page.mouse.move(width / 2, height / 2)
+    await expect(async () => {
+      await page.mouse.wheel(0, 300)
+      expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(100)
+    }).toPass()
+  })
+}
+
+test('the Sitemap page lists every project, and all its links open', async ({ page, request }) => {
+  await page.goto('/')
+  await page.getByRole('contentinfo').getByRole('link', { name: 'Sitemap' }).click()
+  await expect(page).toHaveURL(/\/sitemap\/$/)
+  const hrefs = await page.locator('.ed-link-list a').evaluateAll((links) => links.map((link) => link.getAttribute('href')!))
+  expect(hrefs.filter((href) => /^\/projects\/.+/.test(href))).toHaveLength(14)
+  for (const href of hrefs) expect((await request.get(href)).ok(), href).toBeTruthy()
+})
+
+test('the facts beside the portrait link to the right places', async ({ page }) => {
+  await page.goto('/')
+  const facts = page.getByRole('complementary', { name: 'At a glance' })
+  await expect(facts.getByRole('link', { name: 'Software Development Engineer in Test' })).toHaveAttribute('href', /linkedin\.com\/in\//)
+  await expect(facts.getByRole('link', { name: 'CloudAssert' })).toHaveAttribute('href', 'https://hybr.com/')
+  await facts.getByRole('link', { name: /\d years?/ }).click()
+  await expect(page).toHaveURL(/#about$/)
+  await facts.getByRole('link', { name: 'Python backend engineering' }).click()
+  await expect(page).toHaveURL(/\/now\/#career-plan$/)
+})
+
+test('the guestbook says it is loading, then shows the comment box without scrolling', async ({ page }) => {
+  await page.goto('/guestbook/')
+  await expect(page.getByRole('status')).toHaveText('Loading the comment box from GitHub…')
+  await expect(page.frameLocator('iframe[title="Comments"]').getByRole('link', { name: /Sign in with GitHub/ })).toBeVisible({ timeout: 20_000 })
+  await expect(page.getByRole('status')).toHaveCount(0)
+})

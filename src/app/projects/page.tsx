@@ -30,7 +30,9 @@ export default async function ProjectsPage() {
                 <strong>{getProjectStage(project)}</strong>
                 {project.links.github
                   ? <a href={project.links.github} target="_blank" rel="noreferrer" data-no-transition aria-label={`${project.title} source code`}>Source code</a>
-                  : <span>{project.kind === 'research' ? 'Results on its page' : 'Private code'}</span>}
+                  : project.kind === 'research'
+                    ? <Link href={`/projects/${project.id}/#evidence`}>See the results</Link>
+                    : project.status === 'planned' ? <span>Private code</span> : <Link href="/#contact" aria-label={`Ask for a demo of ${project.title}`}>Ask for a demo</Link>}
               </p>
             </li>
           ))}

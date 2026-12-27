@@ -122,7 +122,7 @@ test('total experience skips gaps and counts overlapping jobs once', () => {
 
 test('the experience total and where each skill was used are shown', async ({ page }) => {
   await page.goto('/')
-  await expect(page.locator('.ed-exp-total')).toContainText(/\d years? .*of work experience at 2 companies, including internships/)
+  await expect(page.locator('.ed-exp-total')).toContainText(/\d years? .*of work experience at 2 companies: .+ full-time and .+ in internships\./)
   await expect(page.locator('#skills li', { hasText: 'Selenium' })).toContainText('CloudAssert internship and current role')
 })
 

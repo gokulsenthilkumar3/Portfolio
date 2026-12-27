@@ -14,12 +14,18 @@ import {
   formatCertificationDates,
   formatDuration,
   formatExperiencePeriod,
+  formatLanguages,
   getAvailabilityDisplay,
   getFeaturedProjects,
   getProjectTechnologies,
   getProjectYear,
   parseEmphasizedHeading,
 } from '@/lib/portfolio-helpers'
+import type { Experience } from '@/lib/types/portfolio'
+
+function CompanyName({ job }: { job: Experience }) {
+  return job.url ? <a href={job.url} target="_blank" rel="noreferrer" data-no-transition>{job.company}</a> : job.company
+}
 
 export function EditorialIndexPortfolio() {
   const { portfolioData, openAdminPanel } = useAdmin()
@@ -32,7 +38,9 @@ export function EditorialIndexPortfolio() {
   const allProjects = useMemo(() => projects.filter((project) => project.kind !== 'research'), [projects])
   const research = projects.find((project) => project.kind === 'research')
   const publicCode = allProjects.filter((project) => project.links.github).length
-  const experience = formatDuration(countMonths(experiences.map((job) => job.period)))
+  // Counted from the job dates every time the page opens, so nobody has to update it.
+  const total = countMonths(experiences.map((job) => job.period))
+  const experience = formatDuration(total)
   const fullTime = countMonths(experiences.filter((job) => job.type === 'full-time').map((job) => job.period))
   const employers = new Set(experiences.map((job) => job.company)).size
   const { learning } = extras
@@ -86,11 +94,11 @@ export function EditorialIndexPortfolio() {
                 />
               </div>
               <dl className="ed-spec-table">
-                <div><dt>Role</dt><dd>{personal.title}</dd></div>
-                {currentJob && <div><dt>At</dt><dd>{currentJob.company}</dd></div>}
-                <div><dt>Experience</dt><dd>{experience}, with internships</dd></div>
+                <div><dt>Role</dt><dd>{personal.linkedin ? <a href={personal.linkedin} target="_blank" rel="noreferrer" data-no-transition>{personal.title}</a> : personal.title}</dd></div>
+                {currentJob && <div><dt>At</dt><dd><CompanyName job={currentJob} /></dd></div>}
+                <div><dt>Experience</dt><dd><Link href="#about">{experience}, with internships</Link></dd></div>
                 <div><dt>Based in</dt><dd>{personal.location}</dd></div>
-                {learning.stages[0] && <div><dt>Next goal</dt><dd>{learning.stages[0].title}</dd></div>}
+                {learning.stages[0] && <div><dt>Next goal</dt><dd><Link href="/now/#career-plan">{learning.stages[0].title}</Link></dd></div>}
               </dl>
             </aside>
           </section>
@@ -147,13 +155,13 @@ export function EditorialIndexPortfolio() {
               <p className="ed-section__intro">{personal.aboutManifesto}</p>
               <p className="ed-section__intro">{personal.bio}</p>
               <p className="ed-section__intro">
-                <strong>Languages:</strong> {portfolioConfig.languages.map((lang) => `${lang.name} (${lang.proficiency.toLowerCase()})`).join(', ')}
+                <strong>Languages:</strong> {formatLanguages(portfolioConfig.languages)}
               </p>
             </header>
             <div className="ed-ledger" id="profile">
               <p className="ed-exp-total">
                 <strong>{experience}</strong>
-                <span>of work experience at {employers} companies, including internships.{fullTime > 0 && ` ${formatDuration(fullTime)} of it is full-time.`}</span>
+                <span>of work experience at {employers} {employers === 1 ? 'company' : 'companies'}{fullTime > 0 && fullTime < total ? `: ${formatDuration(fullTime)} full-time and ${formatDuration(total - fullTime)} in internships.` : '.'}</span>
               </p>
               <div className="ed-exp-list">
                 {experiences.map((exp) => {
@@ -168,7 +176,7 @@ export function EditorialIndexPortfolio() {
                         <div>
                           <h3>{exp.role}</h3>
                           <p className="ed-exp-item__org">
-                            {exp.company} · {exp.location}
+                            <CompanyName job={exp} /> · {exp.location}
                           </p>
                         </div>
                         <span className="ed-exp-item__period">
@@ -278,7 +286,7 @@ export function EditorialIndexPortfolio() {
                 {profileLinks.map(({ label, url }) => (
                   <div key={label}>
                     <dt>{label}</dt>
-                    <dd><a href={url} target="_blank" rel="noreferrer" data-no-transition>{url.replace(/\/$/, '').split('/').pop()}</a></dd>
+                    <dd><a href={url} target="_blank" rel="noreferrer" data-no-transition>{url.replace(/\/$/, '').split('/').pop()} <ArrowUpRight size={14} aria-hidden="true" /></a></dd>
                   </div>
                 ))}
                 <div><dt>Based in</dt><dd>{personal.location}</dd></div>

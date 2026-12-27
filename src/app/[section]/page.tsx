@@ -6,9 +6,10 @@ import { Comments } from '@/components/shared/Comments'
 import { CareerPlan } from '@/components/portfolio/CareerPlan'
 import { EditorialPage, EditorialPageSection } from '@/components/portfolio/designs/EditorialPage'
 import { ResumeDocument } from '@/components/portfolio/ResumeDocument'
+import { getSitePages } from '@/lib/site-pages'
 import { PrintButton } from '@/components/shared/PrintButton'
 
-const titles: Record<string, string> = { now: 'What I am doing now', resume: 'Resume', guestbook: 'Guestbook' }
+const titles: Record<string, string> = { now: 'What I am doing now', resume: 'Resume', guestbook: 'Guestbook', sitemap: 'Sitemap' }
 type Props = { params: Promise<{ section: string }> }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -28,6 +29,16 @@ export default async function ContentPage({ params }: Props) {
       <div className="resume-actions no-print">{personal.resume && <a href={personal.resume} download>Download PDF</a>}<PrintButton /><Link href="/#contact">Contact</Link></div>
       <ResumeDocument data={data} />
     </article>
+  )
+
+  if (section === 'sitemap') return (
+    <EditorialPage name="Sitemap" title="Sitemap." lead="Every page on this site.">
+      {getSitePages(data).map(({ title, links }) => (
+        <EditorialPageSection key={title} id={title.toLowerCase()} title={`${title}.`}>
+          <ul className="ed-link-list">{links.map(({ label, href }) => <li key={href}><Link href={href}>{label}</Link></li>)}</ul>
+        </EditorialPageSection>
+      ))}
+    </EditorialPage>
   )
 
   if (section === 'guestbook') return (

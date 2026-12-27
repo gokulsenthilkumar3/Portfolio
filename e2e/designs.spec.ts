@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
 
-const subRoutes = ['/projects/', '/downloads/', '/resume/', '/blog/', '/now/', '/projects/tradebridge/', '/guestbook/', '/projects/forgeos/', '/projects/forex-prediction/']
+const subRoutes = ['/projects/', '/downloads/', '/resume/', '/blog/', '/now/', '/projects/tradebridge/', '/guestbook/', '/sitemap/', '/projects/forgeos/', '/projects/forex-prediction/']
 
 test('every sub-page renders without overflow on desktop and mobile', async ({ page }) => {
   const errors: string[] = []

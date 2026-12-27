@@ -86,6 +86,8 @@ export interface Experience {
   id: string
   role: string
   company: string
+  /** Company or product site. Makes the company name a link. */
+  url?: string
   period: {
     start: string
     end?: string

@@ -150,6 +150,7 @@ function ExperienceForm({
           {([
             { key: 'role', label: 'Role / Position' },
             { key: 'company', label: 'Company Name' },
+            { key: 'url', label: 'Company or product link (optional)' },
             { key: 'location', label: 'Location' },
           ] as const).map(f => (
             <div key={f.key}>

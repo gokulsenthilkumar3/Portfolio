@@ -120,6 +120,16 @@ export function countMonths(periods: Period[], now = new Date()): number {
   }, 0)
 }
 
+/** "Tamil (native), English (professional), Spanish, German and Japanese (beginner)" */
+export function formatLanguages(languages: { name: string; proficiency: string }[]): string {
+  const levels = [...new Set(languages.map((language) => language.proficiency))]
+  return levels.map((level) => {
+    const names = languages.filter((language) => language.proficiency === level).map((language) => language.name)
+    const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]
+    return `${list} (${level.toLowerCase()})`
+  }).join(', ')
+}
+
 export function formatDuration(months: number): string {
   const part = (count: number, unit: string) => count > 0 ? `${count} ${unit}${count === 1 ? '' : 's'}` : ''
   return [part(Math.floor(months / 12), 'year'), part(months % 12, 'month')].filter(Boolean).join(' ') || 'Less than a month'

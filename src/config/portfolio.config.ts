@@ -88,6 +88,7 @@ export const portfolioConfig = {
     {
       id: "cloudassert-fte",
       company: "CloudAssert",
+      url: "https://hybr.com/", // Hybr is the CloudAssert product
       role: "Software Development Engineer in Test",
       location: "Coimbatore, Tamil Nadu, India",
       period: { start: "2025-08-01", present: true },
@@ -175,14 +176,12 @@ export const portfolioConfig = {
       description: "A statically typed programming language written in Rust, with its own type checker, bytecode VM and editor support.",
       technologies: ["Rust", "Compilers", "Type Inference", "LSP"],
       category: "tools", featured: false, status: "in-progress" as const, stage: "Prototype",
-      images: ["/projects/lang-concept.webp"], date: "2026-06-26",
+      images: [], date: "2026-06-26",
       links: {},
       problem: "I wanted to understand how a language works end to end, from source text to running code, by building one.",
       responsibility: "Designing the language and writing the parser, type checker, VM, command line tool and language server.",
       evidence: "A working prototype: about 10,000 lines of Rust with a parser, Hindley-Milner type inference, a bytecode VM, a VS Code extension and 166 tests.",
       nextSteps: "The memory model, effect system and package manager are designed but not built yet.",
-      mediaCaption: "Abstract illustration of syntax and verification ideas; not a screenshot of the toolchain.",
-      mediaType: "concept" as const,
       sourceReviewedAt: "Dec 2026"
     },
     {
@@ -190,14 +189,12 @@ export const portfolioConfig = {
       description: "An India-focused agriculture platform for farm operations, IoT monitoring, cooperatives, direct sales, and cold-chain capacity.",
       technologies: ["TypeScript", "Next.js", "Prisma", "Playwright"],
       category: "fullstack", featured: false, status: "in-progress" as const, stage: "In development",
-      images: ["/projects/agroos-concept.webp"], date: "2026-09-13",
+      images: [], date: "2026-09-13",
       links: { github: "https://github.com/gokulsenthilkumar3/AgroOS" },
       problem: "Farm data, sales, and logistics are often managed in separate tools.",
       responsibility: "Building the shared platform and module foundations.",
       evidence: "The repository contains a Next.js app, Prisma schema, and automated test setup; the roadmap marks further modules as MVP work."
       ,nextSteps: "Turn roadmap modules into verified user flows, especially where field operations, sales, and logistics need to share data.",
-      mediaCaption: "Concept illustration of the intended agriculture platform; not a shipped interface.",
-      mediaType: "concept" as const,
       sourceReviewedAt: "Sep 2026"
     },
     {
@@ -205,14 +202,12 @@ export const portfolioConfig = {
       description: "One evolving browser workspace for 14 developer tools, including VaultIQ and StackForge.",
       technologies: ["TypeScript", "Go", "PostgreSQL", "pnpm"],
       category: "fullstack", featured: false, status: "in-progress" as const, stage: "In development",
-      images: ["/projects/forgeos-concept.webp"], date: "2026-09-13",
+      images: [], date: "2026-09-13",
       links: {},
       problem: "Separate tools made workspace setup and product navigation fragmented.",
       responsibility: "Unifying modules, shared navigation, and workspace configuration.",
       evidence: "VaultIQ and StackForge have working entry points in the shared UI; the migration checklist still lists unfinished parity work."
       ,nextSteps: "Finish module parity, simplify the shared workspace experience, and document which of the former standalone tools are fully integrated.",
-      mediaCaption: "Concept illustration for the unified developer workspace; not a product screenshot.",
-      mediaType: "concept" as const,
       sourceReviewedAt: "Sep 2026"
     },
     {
@@ -220,14 +215,12 @@ export const portfolioConfig = {
       description: "A research and productivity workspace for Indian audit, tax, document review, and legal compliance teams.",
       technologies: ["TypeScript", "Next.js", "Prisma"],
       category: "ai", featured: false, status: "in-progress" as const, stage: "In development",
-      images: ["/projects/verilexai-concept.webp"], date: "2026-05-31",
+      images: [], date: "2026-05-31",
       links: {},
       problem: "Audit evidence, tax work, documents, and compliance research need reviewable context.",
       responsibility: "Combining those workflows in a single application.",
       evidence: "The repository includes a Next.js app and Prisma data model. AI output is explicitly a draft for professional review."
       ,nextSteps: "Build reviewable evidence trails around the draft-generation workflow and keep professional sign-off explicit.",
-      mediaCaption: "Concept illustration of a professional research workspace; not a product screenshot.",
-      mediaType: "concept" as const,
       sourceReviewedAt: "Sep 2026"
     },
     {
@@ -235,14 +228,12 @@ export const portfolioConfig = {
       description: "A lightweight missing-person search and safety web app with a modular JavaScript interface and offline-ready features.",
       technologies: ["JavaScript", "HTML", "CSS", "Service Worker"],
       category: "web", featured: false, status: "in-progress" as const, stage: "Prototype",
-      images: ["/projects/findthemnow-concept.webp"], date: "2026-03-31",
+      images: [], date: "2026-03-31",
       links: {},
       problem: "Search and emergency information need to be quick to find, especially on limited connections.",
       responsibility: "Building the client-side interface, accessibility, and offline-friendly structure.",
       evidence: "The repository contains a working static web app, JavaScript modules, a manifest, and a service worker; its broader AI and law-enforcement ambitions are not represented here as shipped features."
       ,nextSteps: "Validate the emergency-information flow with real users before treating the more ambitious matching and coordination ideas as product capabilities.",
-      mediaCaption: "Concept illustration for search and location; not a depiction of live search data.",
-      mediaType: "concept" as const,
       sourceReviewedAt: "Sep 2026"
     },
     {
@@ -265,14 +256,12 @@ export const portfolioConfig = {
       description: "Phase-zero research and architecture for a capability-based operating system with a proposed microkernel and live-update model.",
       technologies: ["Systems Research", "Architecture", "RFCs"],
       category: "tools", featured: false, status: "planned" as const, stage: "Research",
-      images: ["/projects/os-concept.webp"], date: "2026-06-26",
+      images: [], date: "2026-06-26",
       links: {},
       problem: "The project explores security, update, and AI-workload constraints in operating-system design.",
       responsibility: "Documenting architecture, research questions, roadmap gates, and prototype directions.",
       evidence: "The repository describes phase zero as research and architecture, not a completed operating system."
       ,nextSteps: "Use the research questions and architecture gates to scope a first measurable prototype.",
-      mediaCaption: "Abstract architecture illustration; this is not a running operating system.",
-      mediaType: "concept" as const,
       sourceReviewedAt: "Sep 2026"
     },
     {
@@ -320,10 +309,10 @@ export const portfolioConfig = {
       description: "My M.Sc project compared GRU, Informer and Temporal Fusion Transformer models for forecasting exchange rates.",
       technologies: ["Python", "PyTorch", "Time series", "pytest"], category: "ai",
       featured: false, status: "completed" as const,
-      images: ["/projects/forex-prediction.webp"], date: "2025-04-01",
+      images: [], date: "2025-04-01",
       links: {},
       problem: "Can these models forecast tomorrow's exchange rate better than simply assuming it will not change? The original project did not make that comparison clearly enough, so in December 2026 I tested it again.",
-      responsibility: "I rebuilt the pipeline so that each input window holds one currency and only uses prices known on that day. The models train on past years and are tested on a later year they have not seen, five times over. Automated tests check for look-ahead errors, and that each model can learn a pattern when one exists.",
+      responsibility: "I rebuilt the pipeline so that each input window holds one currency and only uses prices known on that day. The models train on past years and are tested on a later year they have not seen, five times over. Automated tests check for look-ahead errors, and that each model can learn a pattern when one exists. I also replayed the newer version of the app, with its simpler tree-based models, over 6,604 forecasts from January 2021 to April 2026. Its safety check kept the \"no change\" forecast in 318 of 320 monthly tests, and every model used alone did slightly worse.",
       evidence: "In the re-test, none of the models beat a \"no change\" forecast, and they picked the right direction about half the time. With daily prices alone, the more complex models added nothing.",
       results: {
         caption: "6,474 next-day forecasts for five US dollar pairs, 2021 to 2025. One basis point (bps) is 0.01%. Theil's U below 1 would mean better than \"no change\"; every 95% interval includes 1. Neural models are averaged over three runs.",
@@ -337,8 +326,6 @@ export const portfolioConfig = {
         ],
       },
       nextSteps: "Prices alone were not enough, so a useful next test would add interest rates or news. The models here are compact versions with one fixed setup, so this does not rule out every design.",
-      mediaCaption: "Concept illustration for the forecasting research; not a chart of results.",
-      mediaType: "concept" as const,
       sourceReviewedAt: "Dec 2026"
     },
   ],
@@ -385,8 +372,11 @@ export const portfolioConfig = {
 
   // ─── LANGUAGES ────────────────────────────────────────────────────────────
   languages: [
-    { id: "tamil", name: "Tamil", proficiency: "Native / Mother tongue" },
-    { id: "english", name: "English", proficiency: "Professional working proficiency" }
+    { id: "tamil", name: "Tamil", proficiency: "Native" },
+    { id: "english", name: "English", proficiency: "Professional" },
+    { id: "spanish", name: "Spanish", proficiency: "Beginner" },
+    { id: "german", name: "German", proficiency: "Beginner" },
+    { id: "japanese", name: "Japanese", proficiency: "Beginner" },
   ],
 
   // ─── NOW PAGE: CURRENT WORK, TOOLS AND CAREER PLAN ────────────────────────────────────────────
