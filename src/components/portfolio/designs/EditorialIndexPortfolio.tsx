@@ -117,7 +117,7 @@ export function EditorialIndexPortfolio({ companyLinks }: { companyLinks: Record
                 <article key={project.id} className="ed-feature">
                   {project.mediaType !== 'concept' && project.images[0] && (
                     <Link href={`/projects/${project.id}`} className="ed-feature__shot" tabIndex={-1} aria-hidden="true">
-                      <ProjectShot id={project.id} src={project.images[0]} phoneSrc={project.phoneImage} alt="" sizes="(max-width: 1440px) 90vw, 1600px" />
+                      <ProjectShot id={project.id} src={project.images[0]} phoneSrc={project.phoneImage} alt="" sizes="(max-width: 960px) 90vw, (max-width: 1440px) 52vw, 1000px" />
                     </Link>
                   )}
                   <div className="ed-feature__main">
