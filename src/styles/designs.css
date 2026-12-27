@@ -11,10 +11,10 @@ html[data-design="editorial"] {
   --muted-foreground: 30 6% 42%;
 }
 
-/* Every colour on the public site. The dark set applies when the visitor's device or browser
-   is dark. Declaring both also stops Chrome from recolouring the page on its own. */
+/* Every colour on the public site. The site is always light: "only" stops Chrome from
+   darkening it for visitors whose browser is dark. */
 html[data-design="editorial"] {
-  color-scheme: light dark;
+  color-scheme: only light;
   --c-bg: #f5f2eb;
   --c-header: rgb(245 242 235 / 94%);
   --c-raised: #faf8f3;
@@ -40,46 +40,6 @@ html[data-design="editorial"] {
   --c-shot-light: 1;
   --c-edge: rgb(25 24 22 / 14%);
   --c-shadow: rgb(25 24 22 / 35%);
-}
-
-/* Screen only, so the printed resume always stays black on white. */
-@media screen and (prefers-color-scheme: dark) {
-  html[data-design="editorial"] {
-    --c-bg: #1b1916;
-    --c-header: rgb(27 25 22 / 94%);
-    --c-raised: #24211d;
-    --c-soft: #2e2a25;
-    --c-line: #38332d;
-    --c-line-strong: #575046;
-    --c-ink: #f4f0e7;
-    --c-text: #d3cdc1;
-    --c-muted: #aaa497;
-    --c-accent: #f0936f;
-    --c-accent-solid: #b0421f;
-    --c-ok: #8ccb9f;
-    --c-danger: #ff9f85;
-    --c-solid: #f4f0e7;
-    --c-on-solid: #191816;
-    --c-contact: #121110;
-    --c-letter: #24211d;
-    --c-photo: #d2cabb;
-    --c-mat: #332e27;
-    --c-mat-clay: #43302a;
-    --c-paper: #f3eee4;
-    --c-bar: #968e7f;
-    --c-shot-light: 0.96;
-    --c-edge: rgb(0 0 0 / 40%);
-    --c-shadow: rgb(0 0 0 / 70%);
-    --background: 36 10% 10%;
-    --foreground: 42 37% 93%;
-    --card: 34 11% 13%;
-    --card-foreground: 42 37% 93%;
-    --primary: 17 81% 69%;
-    --primary-foreground: 36 10% 10%;
-    --border: 33 11% 20%;
-    --muted: 33 11% 16%;
-    --muted-foreground: 41 10% 63%;
-  }
 }
 
 /* ============================================================================

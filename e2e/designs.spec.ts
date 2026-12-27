@@ -51,14 +51,14 @@ test('the footer is the same on every page, and its links and buttons work', asy
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
 })
 
-test('a dark browser gets the dark colours, and the photo and buttons stay clear', async ({ browser }) => {
+test('a dark browser still gets the light site', async ({ browser }) => {
   const page = await browser.newPage({ colorScheme: 'dark' })
   await page.goto('/')
   const colours = await page.evaluate(() => {
     const css = (selector: string) => getComputedStyle(document.querySelector(selector)!)
     return { scheme: css('html').colorScheme, page: css('html').backgroundColor, photo: css('.ed-portrait-box').backgroundColor, button: css('.ed-btn-solid').backgroundColor }
   })
-  expect(colours).toEqual({ scheme: 'light dark', page: 'rgb(27, 25, 22)', photo: 'rgb(210, 202, 187)', button: 'rgb(244, 240, 231)' })
+  expect(colours).toEqual({ scheme: 'light only', page: 'rgb(245, 242, 235)', photo: 'rgb(230, 226, 216)', button: 'rgb(25, 24, 22)' })
   await page.emulateMedia({ media: 'print' })
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor)).toBe('rgb(255, 255, 255)')
   await page.close()

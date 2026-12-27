@@ -44,11 +44,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  colorScheme: 'light dark',
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f5f2eb' },
-    { media: '(prefers-color-scheme: dark)', color: '#1b1916' },
-  ],
+  colorScheme: 'only light',
+  themeColor: '#f5f2eb',
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
@@ -83,7 +80,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <main id="main-content">{children}</main>
             <ExploreTools />
             {/* Toaster lives here so it's available to all sections */}
-            <Toaster theme="system" position="bottom-right" richColors closeButton />
+            <Toaster theme="light" position="bottom-right" richColors closeButton />
           </AdminClientWrapper>
         {/* Vercel Analytics — privacy-first, no cookies */}
         <Analytics />
