@@ -27,6 +27,7 @@
     "type-check": "tsc --noEmit --incremental false",
     "check:architecture": "node scripts/check-architecture.mjs",
     "resume": "node scripts/build-resume.mjs",
+    "brand": "node scripts/build-brand.mjs",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui"
   },

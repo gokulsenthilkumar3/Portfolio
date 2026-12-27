@@ -21,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const base = process.env.NEXT_PUBLIC_SITE_URL || seo.siteUrl
   return {
     metadataBase: new URL(base),
-    title: seo.title,
+    title: { default: seo.title, template: `%s | ${seo.author}` },
     description: seo.description,
     keywords: seo.keywords,
     authors: [{ name: seo.author }],
@@ -32,7 +32,12 @@ export async function generateMetadata(): Promise<Metadata> {
       images: [{ url: seo.ogImage, width: 1200, height: 630, alt: `${seo.author} portfolio` }],
     },
     twitter: { card: 'summary_large_image', title: seo.title, description: seo.description, images: [seo.ogImage] },
-    icons: { icon: '/favicon.ico' },
+    // The number makes browsers fetch the new icon instead of their saved copy.
+    icons: {
+      icon: [{ url: '/favicon.ico?v=2', sizes: '48x48' }, { url: '/icon.svg?v=2', type: 'image/svg+xml' }],
+      apple: '/apple-touch-icon.png?v=2',
+    },
+    manifest: '/site.webmanifest',
   }
 }
 

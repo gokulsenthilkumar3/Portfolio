@@ -92,7 +92,7 @@ for (const width of [1440, 1024, 768, 390]) {
   test(`header, headings and footer share one left edge at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/')
-    const edges = await page.evaluate(() => ['.ed-brand', '.ed-hero__title', ...['projects', 'about', 'skills', 'research', 'career-plan', 'contact'].map((id) => `#${id} h2`), '.ed-colophon > span', '.explore-footer nav']
+    const edges = await page.evaluate(() => ['.ed-brand', '.ed-hero__title', ...['projects', 'about', 'skills', 'research', 'career-plan', 'contact'].map((id) => `#${id} h2`), '.ed-footer__name', '.ed-footer__base p']
       .map((selector) => Math.round(document.querySelector(selector)!.getBoundingClientRect().left)))
     expect(Math.max(...edges) - Math.min(...edges), edges.join(', ')).toBeLessThanOrEqual(1)
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)

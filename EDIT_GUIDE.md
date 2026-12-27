@@ -18,6 +18,7 @@ Before pushing local changes, run `npm run type-check`, `npm run lint`, `npm run
 - **Skills:** set `usage` to `work` or `projects`. Leave out anything you are still learning.
 - **Career plan:** edit `extras.learning` (Pages tab in the editor). Move a topic to Skills only when you can build, explain, debug and deploy something with it.
 - **Research results:** the table comes from `results` on the research project. The numbers come from `summary.json` in the separate Forex-Research folder.
+- **Icon and share image:** edit `public/icon.svg`, start the site, then run `npm run brand` to rebuild every icon size and `public/og.png`. Run it too after changing the headline, job title or photo. If the icon changes, raise the `?v=` number in `src/app/layout.tsx`.
 - **Project screens:** the home page shows `images[0]` for selected projects. Use a 1600 x 1000 WebP in `public/projects/` with sample data only, never real customer or personal data, and set `mediaType` to `screenshot`. Images marked `concept` stay hidden in Editorial.
 
 ## Resume

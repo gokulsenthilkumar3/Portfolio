@@ -4,7 +4,7 @@ import { ArrowDownToLine, ArrowUpRight, Monitor, Leaf } from 'lucide-react'
 import { getPublishedPortfolio } from '@/lib/server/portfolio'
 import { downloadableProjects, readPublicRelease } from '@/lib/downloads'
 
-export const metadata: Metadata = { title: 'Apps & downloads · Gokul Senthilkumar', description: 'Explore my software, see its current release status, and download published desktop builds.' }
+export const metadata: Metadata = { title: 'Apps and downloads', description: 'Explore my software, see its current release status, and download published desktop builds.' }
 
 export default async function DownloadsPage() {
   const data = await getPublishedPortfolio()

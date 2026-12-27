@@ -10,8 +10,7 @@ const titles: Record<string, string> = { now: 'Now', uses: 'Tools I use', resume
 type Props = { params: Promise<{ section: string }> }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
  const { section } = await params
- const data = await getPublishedPortfolio()
- return { title: (titles[section] || 'Not found') + ' | ' + data.personal.name, alternates: { canonical: '/' + section } }
+ return { title: titles[section] || 'Page not found', alternates: { canonical: '/' + section } }
 }
 export default async function ContentPage({ params }: Props) {
  const { section } = await params

@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const project = await getProject(slug)
   if (!project) return { title: 'Project not found' }
-  return { title: `${project.title} | Gokul Senthilkumar`, description: project.description, alternates: { canonical: '/projects/' + slug }, openGraph: { title: project.title, description: project.description, images: ['/projects/' + slug + '/opengraph-image'] } }
+  return { title: project.title, description: project.description, alternates: { canonical: '/projects/' + slug }, openGraph: { title: project.title, description: project.description, images: ['/projects/' + slug + '/opengraph-image'] } }
 }
 
 export default async function ProjectCaseStudy({ params }: Props) {

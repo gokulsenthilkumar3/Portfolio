@@ -1,5 +1,6 @@
 'use client'
 
+import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Menu, X } from 'lucide-react'
@@ -8,14 +9,14 @@ import { useAdmin } from '@/components/admin/AdminProvider'
 import { isPublicPost } from '@/lib/blog'
 import { useSectionLinks } from '@/lib/hooks/use-section-links'
 
-const LINKS = [
+export const SECTION_LINKS = [
   { label: 'Work', href: '/#projects', prefixMatch: '/projects' },
   { label: 'Experience', href: '/#about' },
   { label: 'Skills', href: '/#skills' },
   { label: 'Research', href: '/#research' },
   { label: 'Career plan', href: '/#career-plan' },
-  { label: 'Writing', href: '/blog/', prefixMatch: '/blog' },
 ]
+const LINKS: { label: string; href: string; prefixMatch?: string }[] = [...SECTION_LINKS, { label: 'Writing', href: '/blog/', prefixMatch: '/blog' }]
 
 export function EditorialIndexHeader() {
   const pathname = usePathname()
@@ -54,8 +55,11 @@ export function EditorialIndexHeader() {
     <header className="ed-header-wrap">
       <div className="ed-header">
         <Link href="/#home" className="ed-brand" data-no-transition>
-          <span className="ed-brand__name">{personal.name}</span>
-          <span className="ed-brand__role">{personal.title}</span>
+          <Image src="/icon.svg" alt="" width={42} height={42} unoptimized priority className="ed-brand__mark" />
+          <span className="ed-brand__text">
+            <span className="ed-brand__name">{personal.name}</span>
+            <span className="ed-brand__role">{personal.title}</span>
+          </span>
         </Link>
 
         <nav className="ed-nav" aria-label="Primary navigation">

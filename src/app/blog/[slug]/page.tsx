@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!post) return { title: 'Not found' }
   const images = post.coverImage ? [{ url: post.coverImage }] : undefined
   return {
-    title: post.title + ' | ' + data.personal.name,
+    title: post.title,
     description: post.excerpt,
     keywords: post.tags,
     alternates: { canonical: '/blog/' + slug },

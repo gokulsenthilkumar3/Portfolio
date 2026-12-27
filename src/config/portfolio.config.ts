@@ -111,7 +111,7 @@ export const portfolioConfig = {
   // ─── SEO ────────────────────────────────────────────────────────────────────
   seo: {
     title: "Gokul Senthilkumar | SDET & Full-Stack Developer",
-    description: "Portfolio of Gokul Senthilkumar — Software Development Engineer in Test and Full-Stack Developer.",
+    description: "Gokul Senthilkumar is an SDET at CloudAssert who also builds full-stack products. See the projects, experience, skills and resume.",
     keywords: ["SDET", "QA", "Automation", "Full Stack", "React", "Next.js", "TypeScript"],
     ogImage: "/og.png",
     siteUrl: "https://portfolio-ten-plum-98.vercel.app",

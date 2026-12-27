@@ -22,7 +22,7 @@ import {
 export function EditorialIndexPortfolio() {
   const { portfolioData, openAdminPanel } = useAdmin()
   const { personal, about, projects, skills, experiences, education, certifications, extras } = portfolioData
-  const { copied, status, statusMessage, copyEmail, backToTop, submitContactForm } = useContactForm(personal.email)
+  const { copied, status, statusMessage, copyEmail, submitContactForm } = useContactForm(personal.email)
   const [category, setCategory] = useState('all')
 
   const availability = getAvailabilityDisplay(personal.availability)
@@ -343,15 +343,6 @@ export function EditorialIndexPortfolio() {
               </div>
             </form>
           </section>
-
-          <footer className="ed-colophon">
-            <span>
-              {personal.name} © {new Date().getFullYear()}
-            </span>
-            <button type="button" onClick={backToTop} className="ed-btn-outline">
-              Back to top
-            </button>
-          </footer>
         </EditableSection>
       </div>
     </div>
