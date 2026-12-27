@@ -70,3 +70,13 @@ test('the forex research shows its chart on the home page, list and project page
     await expect(page.locator('.fx svg')).toHaveCount(1)
   }
 })
+
+test('the home page shows the three products as full screens, with the lower two level', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/')
+  const shots = page.locator('.ed-feature__shot img')
+  await expect(shots).toHaveCount(3)
+  for (const src of await shots.evaluateAll((images) => images.map((image) => decodeURIComponent((image as HTMLImageElement).srcset)))) expect(src).toContain('-full.webp')
+  const [left, right] = [await shots.nth(1).boundingBox(), await shots.nth(2).boundingBox()]
+  expect([right!.y, right!.height]).toEqual([left!.y, left!.height])
+})

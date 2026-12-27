@@ -478,6 +478,10 @@ html[data-design="editorial"] :focus-visible {
   mix-blend-mode: multiply;
 }
 
+.shot[data-grade="soft"] img {
+  filter: saturate(0.5) sepia(0.15) brightness(0.96);
+}
+
 /* Forex chart: real moves as bars, the model's guess as a line */
 .fx {
   margin: 0;
