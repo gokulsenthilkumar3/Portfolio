@@ -5,7 +5,7 @@ import { useAdmin } from '@/components/admin/AdminProvider'
 import { EditorialFooter } from '@/components/portfolio/designs/EditorialFooter'
 import { isPublicPost } from '@/lib/blog'
 import { useFocusTrap } from '@/lib/hooks/use-focus-trap'
-const allPages = [['Home', '/'], ['About', '/#about'], ['Projects', '/#projects'], ['Research', '/projects/forex-prediction'], ['Contact', '/#contact'], ['Resume', '/resume'], ['Blog', '/blog'], ['Now', '/now'], ['Uses', '/uses'], ['Guestbook', '/guestbook'], ['Downloads', '/downloads']]
+const allPages = [['Home', '/'], ['Experience', '/#about'], ['Skills', '/#skills'], ['All projects', '/projects'], ['Research', '/projects/forex-prediction'], ['Contact', '/#contact'], ['Resume', '/resume'], ['Blog', '/blog'], ['What I am doing now', '/now'], ['Tools I use', '/now#tools'], ['Career plan', '/now#career-plan'], ['Guestbook', '/guestbook'], ['Get the apps', '/downloads']]
 export function ExploreTools() {
  const pathname = usePathname()
  const { portfolioData } = useAdmin()

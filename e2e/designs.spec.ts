@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
 
-const subRoutes = ['/downloads/', '/resume/', '/blog/', '/now/', '/uses/', '/guestbook/', '/projects/forgeos/', '/projects/forex-prediction/']
+const subRoutes = ['/projects/', '/downloads/', '/resume/', '/blog/', '/now/', '/projects/tradebridge/', '/guestbook/', '/projects/forgeos/', '/projects/forex-prediction/']
 
 test('every sub-page renders without overflow on desktop and mobile', async ({ page }) => {
   const errors: string[] = []
@@ -34,7 +34,7 @@ test('every icon the page asks for loads, including those in the manifest', asyn
 })
 
 test('page titles follow one pattern', async ({ page }) => {
-  for (const [path, title] of [['/resume/', 'Resume'], ['/now/', 'Now'], ['/downloads/', 'Apps and downloads'], ['/projects/nexora/', 'Nexora'], ['/no-such-page/', 'Page not found']]) {
+  for (const [path, title] of [['/resume/', 'Resume'], ['/now/', 'What I am doing now'], ['/downloads/', 'Get the apps'], ['/projects/', 'All projects'], ['/projects/nexora/', 'Nexora'], ['/no-such-page/', 'Page not found']]) {
     await page.goto(path)
     await expect(page).toHaveTitle(`${title} | Gokul Senthilkumar`)
   }
@@ -44,8 +44,8 @@ test('the footer is the same on every page, and its links and buttons work', asy
   await page.goto('/resume/')
   const footer = page.getByRole('contentinfo')
   await expect(footer).toHaveCount(1)
-  await footer.getByRole('link', { name: 'Career plan' }).click()
-  await expect(page).toHaveURL(/\/#career-plan$/)
+  await footer.getByRole('link', { name: 'Research' }).click()
+  await expect(page).toHaveURL(/\/#research$/)
   await expect(footer).toHaveCount(1)
   await footer.getByRole('button', { name: 'Back to top' }).click()
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)

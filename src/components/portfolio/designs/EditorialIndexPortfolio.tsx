@@ -2,15 +2,17 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { useMemo, useState } from 'react'
-import { ArrowUpRight, Check, Copy, LoaderCircle } from 'lucide-react'
+import { useMemo } from 'react'
+import { ArrowRight, ArrowUpRight, Check, Copy, LoaderCircle } from 'lucide-react'
 import { EditableSection } from '@/components/admin/EditableSection'
 import { useAdmin } from '@/components/admin/AdminProvider'
 import { ResultsTable } from '@/components/portfolio/ResultsTable'
 import { portfolioConfig } from '@/config/portfolio.config'
 import { useContactForm } from '@/lib/hooks/use-contact-form'
 import {
+  countMonths,
   formatCertificationDates,
+  formatDuration,
   formatExperiencePeriod,
   getAvailabilityDisplay,
   getFeaturedProjects,
@@ -23,15 +25,16 @@ export function EditorialIndexPortfolio() {
   const { portfolioData, openAdminPanel } = useAdmin()
   const { personal, about, projects, skills, experiences, education, certifications, extras } = portfolioData
   const { copied, status, statusMessage, copyEmail, submitContactForm } = useContactForm(personal.email)
-  const [category, setCategory] = useState('all')
 
   const availability = getAvailabilityDisplay(personal.availability)
   const headingParts = parseEmphasizedHeading(personal.heroHeading)
   const selected = useMemo(() => getFeaturedProjects(projects), [projects])
   const allProjects = useMemo(() => projects.filter((project) => project.kind !== 'research'), [projects])
   const research = projects.find((project) => project.kind === 'research')
-  const categories = Array.from(new Set(allProjects.map((project) => project.category)))
-  const listed = category === 'all' ? allProjects : allProjects.filter((project) => project.category === category)
+  const publicCode = allProjects.filter((project) => project.links.github).length
+  const experience = formatDuration(countMonths(experiences.map((job) => job.period)))
+  const fullTime = countMonths(experiences.filter((job) => job.type === 'full-time').map((job) => job.period))
+  const employers = new Set(experiences.map((job) => job.company)).size
   const { learning } = extras
   const profileLinks = [
     { label: 'GitHub', url: personal.github },
@@ -85,6 +88,7 @@ export function EditorialIndexPortfolio() {
               <dl className="ed-spec-table">
                 <div><dt>Role</dt><dd>{personal.title}</dd></div>
                 {currentJob && <div><dt>At</dt><dd>{currentJob.company}</dd></div>}
+                <div><dt>Experience</dt><dd>{experience}, with internships</dd></div>
                 <div><dt>Based in</dt><dd>{personal.location}</dd></div>
                 {learning.stages[0] && <div><dt>Next goal</dt><dd>{learning.stages[0].title}</dd></div>}
               </dl>
@@ -127,23 +131,11 @@ export function EditorialIndexPortfolio() {
             </div>
             {selected.some((project) => project.mediaType === 'screenshot') && <p className="ed-features__note">The screens are the real apps, filled with sample data.</p>}
 
-            <details className="ed-archive">
-              <summary>All {allProjects.length} projects</summary>
-              <div className="ed-filter-pills" role="group" aria-label="Filter projects by category">
-                {['all', ...categories].map((item) => (
-                  <button key={item} type="button" aria-pressed={category === item} onClick={() => setCategory(item)}>{item === 'ai' ? 'AI' : item === 'fullstack' ? 'full-stack' : item}</button>
-                ))}
-              </div>
-              <ul className="ed-archive__list">
-                {listed.map((project) => (
-                  <li key={project.id} className="ed-archive__row">
-                    <h3><Link href={`/projects/${project.id}`}>{project.title}</Link></h3>
-                    <p>{project.description}</p>
-                    <span>{project.links.github ? 'Public code' : 'Private code'}</span>
-                  </li>
-                ))}
-              </ul>
-            </details>
+            <Link href="/projects/" className="ed-all-link">
+              <strong>See all {allProjects.length} projects</strong>
+              <span>{publicCode} with public code</span>
+              <ArrowRight size={20} aria-hidden="true" />
+            </Link>
           </section>
 
         </EditableSection>
@@ -159,6 +151,10 @@ export function EditorialIndexPortfolio() {
               </p>
             </header>
             <div className="ed-ledger" id="profile">
+              <p className="ed-exp-total">
+                <strong>{experience}</strong>
+                <span>of work experience at {employers} companies, including internships.{fullTime > 0 && ` ${formatDuration(fullTime)} of it is full-time.`}</span>
+              </p>
               <div className="ed-exp-list">
                 {experiences.map((exp) => {
                   const bullets = exp.achievements?.length
@@ -176,7 +172,7 @@ export function EditorialIndexPortfolio() {
                           </p>
                         </div>
                         <span className="ed-exp-item__period">
-                          {formatExperiencePeriod(exp.period.start, exp.period.end, exp.period.present)}
+                          {formatExperiencePeriod(exp.period.start, exp.period.end, exp.period.present)} ({formatDuration(countMonths([exp.period]))})
                         </span>
                       </div>
                       <ul className="ed-bullet-list">
@@ -238,7 +234,7 @@ export function EditorialIndexPortfolio() {
                 <div key={column.label}>
                   <h3>{column.label}</h3>
                   <p className="ed-skills__note">{column.note}</p>
-                  <ul>{column.items.map((skill) => <li key={skill.id}>{skill.name}</li>)}</ul>
+                  <ul>{column.items.map((skill) => <li key={skill.id}><strong>{skill.name}</strong>{skill.usedIn && <span>{skill.usedIn}</span>}</li>)}</ul>
                 </div>
               ))}
             </div>
@@ -260,29 +256,6 @@ export function EditorialIndexPortfolio() {
             </section>
           )}
         </EditableSection>
-
-        {learning.stages.length > 0 && (
-          <EditableSection label="Career plan" onEdit={() => openAdminPanel('extras')}>
-            <section id="career-plan" className="ed-section" aria-labelledby="ed-plan-heading">
-              <header className="ed-section__head">
-                <h2 id="ed-plan-heading" className="ed-section__title">Career plan.</h2>
-                <p className="ed-section__intro">{learning.intro}</p>
-              </header>
-              <ol className="ed-stages">
-                {learning.stages.map((stage) => (
-                  <li key={stage.period}>
-                    <p className="ed-stages__period">{stage.period}</p>
-                    <div>
-                      <h3>{stage.title}</h3>
-                      <p>{stage.topics.join(', ')}.</p>
-                      <p><strong>Goal:</strong> {stage.outcome}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </section>
-          </EditableSection>
-        )}
 
         <EditableSection label="Contact" onEdit={() => openAdminPanel('personal')}>
           <section id="contact" className="ed-contact" aria-labelledby="ed-contact-heading">

@@ -1,4 +1,4 @@
-import type { Certification, Project, SiteConfig } from '@/lib/types/portfolio'
+import type { Certification, Experience, Project, SiteConfig } from '@/lib/types/portfolio'
 
 export interface AvailabilityDisplay {
   shortLabel: string
@@ -85,3 +85,42 @@ export function getShortIdentity(name: string): string {
     .join(' ')
 }
 
+/** Newest start date first. Entries without a date go last. */
+export function sortByNewest(projects: Project[]): Project[] {
+  return [...projects].sort((a, b) => (b.date || '').localeCompare(a.date || ''))
+}
+
+export function formatMonth(date?: string): string {
+  const parsed = new Date(date || '')
+  return Number.isNaN(parsed.getTime()) ? '' : parsed.toLocaleDateString('en', { month: 'short', year: 'numeric', timeZone: 'UTC' })
+}
+
+export function getProjectStage(project: Project): string {
+  if (project.stage) return project.stage
+  return project.status === 'planned' ? 'Planned' : project.status === 'completed' ? 'Completed' : 'In development'
+}
+
+type Period = Experience['period']
+
+/** Whole months worked. Overlapping jobs count once and gaps between jobs are not counted. */
+export function countMonths(periods: Period[], now = new Date()): number {
+  const spans = periods.map(({ start, end, present }) => {
+    const last = present || !end ? now : new Date(end)
+    return [Date.parse(start), Date.UTC(last.getUTCFullYear(), last.getUTCMonth(), last.getUTCDate() + 1)]
+  }).filter(([from, to]) => to > from).sort((a, b) => a[0] - b[0])
+  const merged: number[][] = []
+  for (const [from, to] of spans) {
+    const previous = merged.at(-1)
+    if (previous && from <= previous[1]) previous[1] = Math.max(previous[1], to)
+    else merged.push([from, to])
+  }
+  return merged.reduce((total, [from, to]) => {
+    const a = new Date(from), b = new Date(to)
+    return total + (b.getUTCFullYear() - a.getUTCFullYear()) * 12 + b.getUTCMonth() - a.getUTCMonth() - (b.getUTCDate() < a.getUTCDate() ? 1 : 0)
+  }, 0)
+}
+
+export function formatDuration(months: number): string {
+  const part = (count: number, unit: string) => count > 0 ? `${count} ${unit}${count === 1 ? '' : 's'}` : ''
+  return [part(Math.floor(months / 12), 'year'), part(months % 12, 'month')].filter(Boolean).join(' ') || 'Less than a month'
+}

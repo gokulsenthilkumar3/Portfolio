@@ -243,6 +243,16 @@ function ProjectForm({
             </div>
           ))}
 
+          <div>
+            <label htmlFor="proj-stage" className="block text-[11px] text-gray-400 mb-1">Stage shown to visitors (Released, On trial, In development, Prototype)</label>
+            <input
+              id="proj-stage"
+              value={form.stage || ''}
+              onChange={e => setForm(prev => ({ ...prev, stage: e.target.value }))}
+              className="w-full px-3 py-2 rounded-lg text-sm text-white bg-white/5 border border-white/10 focus:border-blue-500/40 focus:outline-none"
+            />
+          </div>
+
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label htmlFor="proj-category" className="block text-[11px] text-gray-400 mb-1">Category</label>

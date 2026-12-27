@@ -3,11 +3,8 @@ import { test, expect } from '@playwright/test'
 test('project browsing and command navigation work on a short mobile screen', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 650 })
   await page.goto('/')
-  await page.getByText('All 10 projects', { exact: true }).click()
-  await expect(page.locator('.ed-archive__row')).toHaveCount(10)
-  await page.getByRole('button', { name: 'mobile', exact: true }).click()
-  await expect(page.locator('.ed-archive__row')).toHaveCount(1)
-  await page.locator('#projects').getByRole('link', { name: 'Velo', exact: true }).click()
+  await page.getByRole('link', { name: /See all 14 projects/ }).click()
+  await page.getByRole('link', { name: 'Velo', exact: true }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Velo' })).toBeVisible()
   await expect(page.getByRole('navigation', { name: 'Table of contents' })).toBeVisible()
   await page.getByRole('button', { name: /Find a page/ }).click()
@@ -48,8 +45,20 @@ test('downloads never link to a private releases page', async ({ page, playwrigh
   await visitor.dispose()
 })
 
+test('the old Uses address opens the tools on the Now page', async ({ page }) => {
+  await page.goto('/uses/')
+  await expect(page).toHaveURL(/\/now\/#tools$/)
+  await expect(page.getByRole('heading', { name: 'Tools I use.' })).toBeVisible()
+})
+
+test('the apps page always offers a way to get each app', async ({ page }) => {
+  await page.goto('/downloads/')
+  await expect(page.locator('#apps li')).toHaveCount(3)
+  for (const app of await page.locator('#apps li').all()) await expect(app.getByRole('link', { name: /Ask for|Source code|Download/ }).first()).toBeVisible()
+})
+
 test('public routes, feed and project social image resolve', async ({ request }) => {
-  for (const path of ['/now/', '/uses/', '/resume/', '/blog/', '/guestbook/', '/feed.xml/', '/projects/velo/opengraph-image/']) {
+  for (const path of ['/projects/', '/now/', '/resume/', '/blog/', '/guestbook/', '/feed.xml/', '/projects/velo/opengraph-image/']) {
     const response = await request.get(path)
     expect(response.ok(), path + ' should resolve').toBeTruthy()
   }

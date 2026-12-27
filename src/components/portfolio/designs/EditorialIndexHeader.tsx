@@ -14,7 +14,6 @@ export const SECTION_LINKS = [
   { label: 'Experience', href: '/#about' },
   { label: 'Skills', href: '/#skills' },
   { label: 'Research', href: '/#research' },
-  { label: 'Career plan', href: '/#career-plan' },
 ]
 const LINKS: { label: string; href: string; prefixMatch?: string }[] = [...SECTION_LINKS, { label: 'Writing', href: '/blog/', prefixMatch: '/blog' }]
 

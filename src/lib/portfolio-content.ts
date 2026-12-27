@@ -54,6 +54,7 @@ const projectSchema = z.object({
   tags: z.array(shortText).optional(),
   date: shortText.optional(),
   status: z.enum(['completed', 'in-progress', 'planned']).optional(),
+  stage: shortText.optional(),
   problem: text.optional(),
   responsibility: text.optional(),
   evidence: text.optional(),
@@ -83,7 +84,7 @@ const schema = z.object({
     const ids = projects.map((project) => project.id)
     if (new Set(ids).size !== ids.length) context.addIssue({ code: 'custom', message: 'Project IDs must be unique' })
   }),
-  skills: z.array(z.object({ id: shortText, name: shortText, category: z.enum(['frontend','backend','tools','soft-skills','design','testing','devops']), proficiency: z.number().min(0).max(5), icon: shortText.optional(), color: shortText.optional(), description: text.optional(), yearsOfExperience: z.number().optional(), usage: z.enum(['work', 'projects']).optional() })).max(100),
+  skills: z.array(z.object({ id: shortText, name: shortText, category: z.enum(['frontend','backend','tools','soft-skills','design','testing','devops']), proficiency: z.number().min(0).max(5), icon: shortText.optional(), color: shortText.optional(), description: text.optional(), yearsOfExperience: z.number().optional(), usage: z.enum(['work', 'projects']).optional(), usedIn: shortText.optional() })).max(100),
   experiences: z.array(z.object({ id: shortText, role: shortText, company: shortText, period, description: z.union([text, z.array(text)]), achievements: z.array(text).optional(), technologies: z.array(shortText), location: shortText.optional(), type: z.enum(['full-time','part-time','freelance','internship','contract']).optional() })).max(50),
   education: z.array(z.object({ id: shortText, institution: shortText, degree: shortText, field: shortText, period, grade: shortText.optional(), location: shortText.optional(), achievements: z.array(text).optional() })).max(50),
   certifications: z.array(z.object({ id: shortText, name: shortText, issuer: shortText, issued: shortText.optional(), expires: shortText.optional(), credentialId: shortText.optional(), url: optionalWebUrl })).max(50),

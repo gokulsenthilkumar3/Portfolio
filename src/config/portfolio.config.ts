@@ -35,7 +35,7 @@ export const portfolioConfig = {
     projectsHeading: "Selected work.",
     projectsIntro: "Three of my own products, with what works today and what comes next. The code is private, but I am happy to give a demo.",
     skillsHeading: "Skills.",
-    skillsIntro: "Grouped by where I use them.",
+    skillsIntro: "Each one with the job or project where I used it.",
     contactHeading: "Get in touch.",
     contactDesc: "Ask about a project, request a demo or share an idea. I am not looking for a new role right now.",
   },
@@ -124,11 +124,12 @@ export const portfolioConfig = {
   projects: [
     // featured: true = shown first as selected work; false = listed in the archive.
     // Only add links.github for PUBLIC repositories. Without it the site says the code is private.
+    // stage is the short label in the full list at /projects/. That list sorts itself by date.
     {
       id: "evergreen", title: "EverGreen One",
       description: "Business software for yarn and textile companies, joining stock, production, job work, GST invoicing and customer ledgers in one place.",
       technologies: ["TypeScript", "React", "NestJS", "Prisma"],
-      category: "fullstack", featured: true, status: "in-progress" as const,
+      category: "fullstack", featured: true, status: "in-progress" as const, stage: "On trial",
       images: ["/projects/evergreen-screen.webp"], date: "2026-02-08",
       links: {},
       problem: "Yarn and MSME teams need stock, production, billing, and customer records in one workflow.",
@@ -143,7 +144,7 @@ export const portfolioConfig = {
       id: "ultimate", title: "GrowthTrack Ultimate",
       description: "A personal workspace for health, finance, work and family that keeps its data on your own computer.",
       technologies: ["JavaScript", "TypeScript", "React", "Docker"],
-      category: "fullstack", featured: true, status: "in-progress" as const,
+      category: "fullstack", featured: true, status: "in-progress" as const, stage: "Released",
       images: ["/projects/ultimate-screen.webp"], date: "2026-09-14",
       links: {},
       problem: "Personal operations are scattered across separate applications.",
@@ -158,7 +159,7 @@ export const portfolioConfig = {
       id: "nexora", title: "Nexora",
       description: "One employee workspace for HR, finance, assets, help desk and project work. It replaces two of my earlier apps.",
       technologies: ["TypeScript", "Next.js", "NestJS", "PostgreSQL", "Docker"],
-      category: "fullstack", featured: true, status: "in-progress" as const,
+      category: "fullstack", featured: true, status: "in-progress" as const, stage: "In development",
       images: ["/projects/nexora-screen.webp"], date: "2026-05-05",
       links: {},
       problem: "People, workplace, and support processes live in disconnected systems.",
@@ -173,7 +174,7 @@ export const portfolioConfig = {
       id: "lang", title: "Lang",
       description: "A statically typed programming language written in Rust, with its own type checker, bytecode VM and editor support.",
       technologies: ["Rust", "Compilers", "Type Inference", "LSP"],
-      category: "tools", featured: false, status: "in-progress" as const,
+      category: "tools", featured: false, status: "in-progress" as const, stage: "Prototype",
       images: ["/projects/lang-concept.webp"], date: "2026-06-26",
       links: {},
       problem: "I wanted to understand how a language works end to end, from source text to running code, by building one.",
@@ -188,7 +189,7 @@ export const portfolioConfig = {
       id: "agroos", title: "AgroOS",
       description: "An India-focused agriculture platform for farm operations, IoT monitoring, cooperatives, direct sales, and cold-chain capacity.",
       technologies: ["TypeScript", "Next.js", "Prisma", "Playwright"],
-      category: "fullstack", featured: false, status: "in-progress" as const,
+      category: "fullstack", featured: false, status: "in-progress" as const, stage: "In development",
       images: ["/projects/agroos-concept.webp"], date: "2026-09-13",
       links: { github: "https://github.com/gokulsenthilkumar3/AgroOS" },
       problem: "Farm data, sales, and logistics are often managed in separate tools.",
@@ -203,7 +204,7 @@ export const portfolioConfig = {
       id: "forgeos", title: "ForgeOS",
       description: "One evolving browser workspace for 14 developer tools, including VaultIQ and StackForge.",
       technologies: ["TypeScript", "Go", "PostgreSQL", "pnpm"],
-      category: "fullstack", featured: false, status: "in-progress" as const,
+      category: "fullstack", featured: false, status: "in-progress" as const, stage: "In development",
       images: ["/projects/forgeos-concept.webp"], date: "2026-09-13",
       links: {},
       problem: "Separate tools made workspace setup and product navigation fragmented.",
@@ -218,7 +219,7 @@ export const portfolioConfig = {
       id: "verilexai", title: "VeriLex AI",
       description: "A research and productivity workspace for Indian audit, tax, document review, and legal compliance teams.",
       technologies: ["TypeScript", "Next.js", "Prisma"],
-      category: "ai", featured: false, status: "in-progress" as const,
+      category: "ai", featured: false, status: "in-progress" as const, stage: "In development",
       images: ["/projects/verilexai-concept.webp"], date: "2026-05-31",
       links: {},
       problem: "Audit evidence, tax work, documents, and compliance research need reviewable context.",
@@ -233,7 +234,7 @@ export const portfolioConfig = {
       id: "findthemnow", title: "FindThemNow",
       description: "A lightweight missing-person search and safety web app with a modular JavaScript interface and offline-ready features.",
       technologies: ["JavaScript", "HTML", "CSS", "Service Worker"],
-      category: "web", featured: false, status: "in-progress" as const,
+      category: "web", featured: false, status: "in-progress" as const, stage: "Prototype",
       images: ["/projects/findthemnow-concept.webp"], date: "2026-03-31",
       links: {},
       problem: "Search and emergency information need to be quick to find, especially on limited connections.",
@@ -248,7 +249,7 @@ export const portfolioConfig = {
       id: "velo", title: "Velo",
       description: "An EV scooter-sharing concept for India's Tier-2 cities with a browser-based rider discovery and reservation prototype.",
       technologies: ["HTML", "CSS", "JavaScript"],
-      category: "mobile", featured: false, status: "in-progress" as const,
+      category: "mobile", featured: false, status: "in-progress" as const, stage: "Prototype",
       images: ["/projects/velo-screen.png"], date: "2026-09-13",
       links: { github: "https://github.com/gokulsenthilkumar3/Velo" },
       problem: "Local riders and operators need clearer access to scooter availability, reservations, and fleet information.",
@@ -263,7 +264,7 @@ export const portfolioConfig = {
       id: "os", title: "OS",
       description: "Phase-zero research and architecture for a capability-based operating system with a proposed microkernel and live-update model.",
       technologies: ["Systems Research", "Architecture", "RFCs"],
-      category: "tools", featured: false, status: "planned" as const,
+      category: "tools", featured: false, status: "planned" as const, stage: "Research",
       images: ["/projects/os-concept.webp"], date: "2026-06-26",
       links: {},
       problem: "The project explores security, update, and AI-workload constraints in operating-system design.",
@@ -273,6 +274,58 @@ export const portfolioConfig = {
       mediaCaption: "Abstract architecture illustration; this is not a running operating system.",
       mediaType: "concept" as const,
       sourceReviewedAt: "Sep 2026"
+    },
+    {
+      id: "tradebridge", title: "TradeBridge",
+      description: "A trade data platform that helps small exporters compare tariffs, markets and buyers, with its own login and company accounts.",
+      technologies: ["Python", "FastAPI", "PostgreSQL", "Redis", "Next.js"],
+      category: "fullstack", featured: false, status: "in-progress" as const, stage: "In development",
+      images: [], date: "2026-12-18",
+      links: { github: "https://github.com/gokulsenthilkumar3/Trader/tree/version1" },
+      problem: "Tariffs, trade figures and buyer details sit in many separate public sources, which is hard work for a small exporter.",
+      responsibility: "Building the FastAPI backend, the database migrations, the Next.js screens and the tests.",
+      evidence: "Login, separation between companies, trade records and an AI advisor that answers from stored data are working. More than 80 pytest tests run in GitHub Actions against PostgreSQL and Redis.",
+      nextSteps: "Replace the remaining sample data with official figures and test it with a real exporter. It is not in production.",
+      sourceReviewedAt: "Dec 2026"
+    },
+    {
+      id: "idea-vault", title: "Idea Vault",
+      description: "A local workspace that takes an idea through decisions, tasks and a blog post, as a web app or a Windows app.",
+      technologies: ["TypeScript", "React", "Express", "SQLite", "Electron"],
+      category: "tools", featured: false, status: "in-progress" as const, stage: "In development",
+      images: [], date: "2026-10-03",
+      links: { github: "https://github.com/gokulsenthilkumar3/IdeaVault" },
+      problem: "Ideas, the decisions behind them and the work that follows usually end up in different tools.",
+      responsibility: "Building the app, its local database, the offline editing and the automated tests.",
+      evidence: "Capturing ideas, linked tasks, a public blog, backups and offline edits are built. The repository has unit tests and Playwright browser tests.",
+      nextSteps: "Get the automated checks on GitHub passing again, then publish a Windows installer.",
+      sourceReviewedAt: "Dec 2026"
+    },
+    {
+      id: "ecoloop", title: "EcoLoop",
+      description: "A prototype for residents to book waste pickups, report problems and earn recycling points.",
+      technologies: ["JavaScript", "Node.js", "SQLite"],
+      category: "web", featured: false, status: "in-progress" as const, stage: "Prototype",
+      images: [], date: "2026-10-03",
+      links: { github: "https://github.com/gokulsenthilkumar3/EcoLoop" },
+      problem: "Residents need one place to schedule collections, find bins and report waste problems.",
+      responsibility: "Building the browser app, the Node.js API, accounts and the integration tests.",
+      evidence: "Accounts, pickup requests, complaints, nearby bins and rewards work on a local server. Tests check that one account cannot see another's data.",
+      nextSteps: "Photo recognition, notifications and the collector and city portals are planned, not built.",
+      sourceReviewedAt: "Dec 2026"
+    },
+    {
+      id: "portfolio", title: "This portfolio",
+      description: "The site you are reading, with a private editor, version history and automated browser tests.",
+      technologies: ["TypeScript", "Next.js", "React", "Playwright"],
+      category: "web", featured: false, status: "in-progress" as const, stage: "Live",
+      images: [], date: "2024-08-06",
+      links: { github: "https://github.com/gokulsenthilkumar3/Portfolio" },
+      problem: "A portfolio should say plainly what works and what does not, and stay easy to update.",
+      responsibility: "Everything: design, code, content and tests.",
+      evidence: "Playwright tests cover navigation, the contact form, editing, publishing, the resume and phone layouts, and run in GitHub Actions.",
+      nextSteps: "Publish the first articles.",
+      sourceReviewedAt: "Dec 2026"
     },
     {
       id: "forex-prediction", title: "Advancing Forex Prediction with Transformer Based Deep Learning Models",
@@ -306,29 +359,29 @@ export const portfolioConfig = {
   // ─── SKILLS ─────────────────────────────────────────────────────────────────
   skills: [
     // Testing
-    { id: "playwright",  name: "Playwright",    category: "testing",  proficiency: 4, color: "#2EAD33", icon: "🎭", usage: "work" as const },
-    { id: "selenium",    name: "Selenium",      category: "testing",  proficiency: 5, color: "#43B02A", icon: "🧪", usage: "work" as const },
-    { id: "jest",        name: "Jest",          category: "testing",  proficiency: 4, color: "#C21325", icon: "✅", usage: "projects" as const },
-    { id: "csharp",      name: "C# / .NET",     category: "backend",  proficiency: 3, color: "#512BD4", icon: "🔧", usage: "work" as const },
+    { id: "playwright",  name: "Playwright",    category: "testing",  proficiency: 4, color: "#2EAD33", icon: "🎭", usage: "work" as const, usedIn: "Current role, this portfolio" },
+    { id: "selenium",    name: "Selenium",      category: "testing",  proficiency: 5, color: "#43B02A", icon: "🧪", usage: "work" as const, usedIn: "CloudAssert internship and current role" },
+    { id: "jest",        name: "Jest",          category: "testing",  proficiency: 4, color: "#C21325", icon: "✅", usage: "projects" as const, usedIn: "EverGreen One, Nexora" },
+    { id: "csharp",      name: "C# / .NET",     category: "backend",  proficiency: 3, color: "#512BD4", icon: "🔧", usage: "work" as const, usedIn: "Current role" },
     // Frontend
-    { id: "react",       name: "React",         category: "frontend", proficiency: 4, color: "#61DAFB", icon: "⚛️", usage: "projects" as const },
-    { id: "nextjs",      name: "Next.js",       category: "frontend", proficiency: 4, color: "#000000", icon: "▲", usage: "projects" as const },
-    { id: "typescript",  name: "TypeScript",    category: "frontend", proficiency: 4, color: "#3178C6", icon: "🔷", usage: "projects" as const },
-    { id: "tailwind",    name: "Tailwind CSS",  category: "frontend", proficiency: 4, color: "#06B6D4", icon: "💨", usage: "projects" as const },
+    { id: "react",       name: "React",         category: "frontend", proficiency: 4, color: "#61DAFB", icon: "⚛️", usage: "projects" as const, usedIn: "Emglitz internship, EverGreen One, GrowthTrack" },
+    { id: "nextjs",      name: "Next.js",       category: "frontend", proficiency: 4, color: "#000000", icon: "▲", usage: "projects" as const, usedIn: "Nexora, TradeBridge, this portfolio" },
+    { id: "typescript",  name: "TypeScript",    category: "frontend", proficiency: 4, color: "#3178C6", icon: "🔷", usage: "projects" as const, usedIn: "EverGreen One, Nexora, this portfolio" },
+    { id: "tailwind",    name: "Tailwind CSS",  category: "frontend", proficiency: 4, color: "#06B6D4", icon: "💨", usage: "projects" as const, usedIn: "Emglitz internship, Nexora, TradeBridge" },
     // Backend
-    { id: "nodejs",      name: "Node.js",       category: "backend",  proficiency: 4, color: "#339933", icon: "🟢", usage: "projects" as const },
-    { id: "postgresql",  name: "PostgreSQL",    category: "backend",  proficiency: 3, color: "#4169E1", icon: "🐘", usage: "projects" as const },
+    { id: "nodejs",      name: "Node.js",       category: "backend",  proficiency: 4, color: "#339933", icon: "🟢", usage: "projects" as const, usedIn: "Idea Vault, EcoLoop" },
+    { id: "postgresql",  name: "PostgreSQL",    category: "backend",  proficiency: 3, color: "#4169E1", icon: "🐘", usage: "projects" as const, usedIn: "Nexora, TradeBridge" },
     { id: "mongodb",     name: "MongoDB",       category: "backend",  proficiency: 3, color: "#47A248", icon: "🍃", usage: "projects" as const },
-    { id: "python",      name: "Python",        category: "backend",  proficiency: 3, color: "#3776AB", icon: "🐍", usage: "projects" as const },
-    { id: "nestjs",      name: "NestJS",        category: "backend",  proficiency: 3, color: "#E0234E", icon: "🐈", usage: "projects" as const },
-    { id: "prisma",      name: "Prisma",        category: "backend",  proficiency: 3, color: "#2D3748", icon: "🔺", usage: "projects" as const },
+    { id: "python",      name: "Python",        category: "backend",  proficiency: 3, color: "#3776AB", icon: "🐍", usage: "projects" as const, usedIn: "TradeBridge, M.Sc research" },
+    { id: "nestjs",      name: "NestJS",        category: "backend",  proficiency: 3, color: "#E0234E", icon: "🐈", usage: "projects" as const, usedIn: "EverGreen One, Nexora" },
+    { id: "prisma",      name: "Prisma",        category: "backend",  proficiency: 3, color: "#2D3748", icon: "🔺", usage: "projects" as const, usedIn: "EverGreen One, AgroOS" },
     // DevOps
-    { id: "github-actions", name: "GitHub Actions", category: "devops", proficiency: 3, color: "#2088FF", icon: "⚙️", usage: "projects" as const },
-    { id: "azure-devops",name: "Azure DevOps",  category: "devops",   proficiency: 5, color: "#0078D4", icon: "☁️", usage: "work" as const },
-    { id: "git",         name: "Git",           category: "devops",   proficiency: 4, color: "#F05032", icon: "🔀", usage: "work" as const },
-    { id: "docker",      name: "Docker",        category: "devops",   proficiency: 3, color: "#2496ED", icon: "🐳", usage: "projects" as const },
-    { id: "postman",     name: "Postman",       category: "tools",    proficiency: 5, color: "#FF6C37", icon: "🚀", usage: "work" as const },
-    { id: "testcafe",    name: "TestCafe",      category: "testing",  proficiency: 4, color: "#09A8D0", icon: "☕", usage: "work" as const }
+    { id: "github-actions", name: "GitHub Actions", category: "devops", proficiency: 3, color: "#2088FF", icon: "⚙️", usage: "projects" as const, usedIn: "EverGreen One, TradeBridge, this portfolio" },
+    { id: "azure-devops",name: "Azure DevOps",  category: "devops",   proficiency: 5, color: "#0078D4", icon: "☁️", usage: "work" as const, usedIn: "CloudAssert internship and current role" },
+    { id: "git",         name: "Git",           category: "devops",   proficiency: 4, color: "#F05032", icon: "🔀", usage: "work" as const, usedIn: "CloudAssert and all my projects" },
+    { id: "docker",      name: "Docker",        category: "devops",   proficiency: 3, color: "#2496ED", icon: "🐳", usage: "projects" as const, usedIn: "Nexora, TradeBridge" },
+    { id: "postman",     name: "Postman",       category: "tools",    proficiency: 5, color: "#FF6C37", icon: "🚀", usage: "work" as const, usedIn: "CloudAssert" },
+    { id: "testcafe",    name: "TestCafe",      category: "testing",  proficiency: 4, color: "#09A8D0", icon: "☕", usage: "work" as const, usedIn: "CloudAssert" }
   ],
 
   // ─── CERTIFICATIONS ───────────────────────────────────────────────────────
@@ -350,7 +403,7 @@ export const portfolioConfig = {
     { id: "english", name: "English", proficiency: "Professional working proficiency" }
   ],
 
-  // ─── NOW, USES AND CAREER PLAN ────────────────────────────────────────────
+  // ─── NOW PAGE: CURRENT WORK, TOOLS AND CAREER PLAN ────────────────────────────────────────────
   extras: {
     now: [
       "Working across testing and development as an SDET at CloudAssert.",

@@ -9,7 +9,7 @@
 .editorial-page a { color: #e9ca88; text-underline-offset: .3em; }
 .editorial-lead { font-size: 1.4rem; }
 .editorial-page section { margin: 3rem 0; }
-.editorial-list, .resume-page ul { list-style: disc; padding-left: 1.4rem; }
+.resume-page ul { list-style: disc; padding-left: 1.4rem; }
 .resume-entry { margin: 2rem 0; }
 .command-panel input { padding: .75rem; border: 1px solid #69645a; border-radius: .4rem; color: #f0ede8; background: #151515; max-width: 100%; }
 .editorial-page button { padding: .7rem 1rem; border: 1px solid #69645a; border-radius: .4rem; min-height: 44px; }

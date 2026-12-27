@@ -8,14 +8,16 @@ Locally, drafts, published content, history and messages are JSON files in `.por
 
 Admin login requires `JWT_SECRET` and a bcrypt hash in `ADMIN_PIN_HASH`; a plain `ADMIN_PIN` is not used. Set these in the deployment environment, not in source control. To generate a hash locally, run `node -e "console.log(require('bcryptjs').hashSync(process.argv[1], 12))" YOUR_NEW_PIN` and copy only the resulting hash to the environment variable. Choose a private PIN and secret.
 
-After publishing, check the home page, `/projects/<slug>` pages, `/api/portfolio`, and page metadata in a private browser session. Projects marked **Featured** are shown first as selected work (aim for 3–4); the rest appear under "All projects". Only add a GitHub link for a public repository: leave it empty for private code and the site shows "Private code · ask for a demo". Research entries (`kind: research`) are listed separately. Project counts are derived from this curated list, while public repository count comes from GitHub with a labeled fallback.
+After publishing, check the home page, `/projects/<slug>` pages, `/api/portfolio`, and page metadata in a private browser session. Projects marked **Featured** are shown first as selected work (aim for 3–4); every project appears in the full list at `/projects/`. Only add a GitHub link for a public repository: leave it empty for private code and the site shows "Private code · ask for a demo". Research entries (`kind: research`) are listed separately. Project counts are derived from this curated list, while public repository count comes from GitHub with a labeled fallback.
 
 Before pushing local changes, run `npm run type-check`, `npm run lint`, `npm run build`, and `npm run test:e2e -- --workers=1`. The EverGreen Yarn-Management work is a separate Git repository and must be reviewed, committed, and pushed from that checkout independently.
 
 ## Skills, career plan and images
 
-- **Skills:** set `usage` to `work` or `projects`. Leave out anything you are still learning.
-- **Career plan:** edit `extras.learning` (Pages tab in the editor). Move a topic to Skills only when you can build, explain, debug and deploy something with it.
+- **Projects:** set `date` to the start date and `stage` to a short label such as Released or Prototype. The full list at `/projects/` sorts itself.
+- **Experience total:** calculated from the job dates. Gaps are not counted.
+- **Skills:** set `usage` to `work` or `projects`, and `usedIn` to the jobs or projects that prove it. Leave out anything you are still learning.
+- **Career plan:** shown on the Now page (`/now/`), not the home page. Edit `extras.learning` (Pages tab in the editor). Move a topic to Skills only when you can build, explain, debug and deploy something with it.
 - **Research results:** the table comes from `results` on the research project. The numbers come from `summary.json` in the separate Forex-Research folder.
 - **Icon and share image:** edit `public/icon.svg`, start the site, then run `npm run brand` to rebuild every icon size and `public/og.png`. Run it too after changing the headline, job title or photo. If the icon changes, raise the `?v=` number in `src/app/layout.tsx`.
 - **Project screens:** the home page shows `images[0]` for selected projects. Use a 1600 x 1000 WebP in `public/projects/` with sample data only, never real customer or personal data, and set `mediaType` to `screenshot`. Images marked `concept` stay hidden.

@@ -47,6 +47,8 @@ export interface Project {
   tags?: string[]
   date?: string
   status?: 'completed' | 'in-progress' | 'planned'
+  /** Short plain label for the project list, such as Released or Prototype. */
+  stage?: string
   problem?: string
   responsibility?: string
   evidence?: string
@@ -69,6 +71,8 @@ export interface Skill {
   yearsOfExperience?: number
   /** Where the skill is actually used. Topics still being studied belong in extras.learning, not here. */
   usage?: 'work' | 'projects'
+  /** The jobs or projects that show it, in a few words. */
+  usedIn?: string
 }
 
 export interface LearningStage {

@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowUpRight, Github } from 'lucide-react'
 import { getPublishedPortfolio } from '@/lib/server/portfolio'
+import { getProjectStage, sortByNewest } from '@/lib/portfolio-helpers'
 import { ResultsTable } from '@/components/portfolio/ResultsTable'
 import { ReadingProgress } from '@/components/shared/ReadingProgress'
 
@@ -27,19 +28,19 @@ export default async function ProjectCaseStudy({ params }: Props) {
   if (!project) notFound()
 
   const data = await getPublishedPortfolio()
-  const projects = data.projects.filter(p => p.kind !== 'research')
+  const projects = sortByNewest(data.projects).filter(p => p.kind !== 'research')
   const index = projects.findIndex(p => p.id === slug)
   const previous = index > 0 ? projects[index - 1] : undefined
   const next = index >= 0 ? projects[index + 1] : undefined
 
-  const status = project.status === 'planned' ? 'Research / design' : project.status === 'completed' ? 'Completed' : 'In progress'
+  const status = getProjectStage(project)
   const isConcept = project.mediaType === 'concept'
 
   return (
     <article className="case-study">
       <ReadingProgress />
       <div className="case-study__shell">
-        <nav aria-label="Breadcrumb"><Link href="/">Home</Link> / <Link href="/#projects">Projects</Link> / <span aria-current="page">{project.title}</span></nav>
+        <nav aria-label="Breadcrumb"><Link href="/">Home</Link> / <Link href="/projects/">Projects</Link> / <span aria-current="page">{project.title}</span></nav>
         <p className="case-study__eyebrow">{project.kind === 'research' ? 'Research' : 'Project'} / {status}</p>
         <h1>{project.title}</h1>
         <p className="case-study__intro">{project.description}</p>

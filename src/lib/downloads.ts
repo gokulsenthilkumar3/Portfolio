@@ -1,10 +1,10 @@
 export type DownloadAsset = { name: string; url: string; bytes: number; downloads: number; platform: string; checksum: string | null }
 export type ReleaseResult = { state: 'available' | 'not-published' | 'private' | 'unavailable'; version: string | null; releaseUrl: string; assets: DownloadAsset[] }
+/** Real desktop apps only. `version` and `access` show until the repository has a public release. */
 export const downloadableProjects = [
-  { id: 'ultimate', repository: 'Ultimate' },
-  { id: 'evergreen', repository: 'Evergreen' },
-  { id: 'nexora', repository: 'Nexora' },
-  { id: 'findthemnow', repository: 'FindThemNow' },
+  { id: 'ultimate', repository: 'Ultimate', platform: 'Windows', version: 'Version 2.0.2, November 2026.', access: 'The repository is private, so I share the installer on request.' },
+  { id: 'evergreen', repository: 'Evergreen', platform: 'Windows and web', version: 'On trial with one user.', access: 'I can show it with sample data.' },
+  { id: 'idea-vault', repository: 'IdeaVault', platform: 'Windows and web', version: 'No installer published yet.', access: 'The code is public, and its README explains how to run it or build the Windows installer.' },
 ]
 
 export function releaseAssets(repository: string, release: Record<string, unknown>): DownloadAsset[] {

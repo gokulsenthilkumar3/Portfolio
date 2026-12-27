@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { portfolioConfig } from '../src/config/portfolio.config'
-import { formatCertificationDates } from '../src/lib/portfolio-helpers'
+import { countMonths, formatCertificationDates, formatDuration } from '../src/lib/portfolio-helpers'
 
 test('opens on the Editorial theme with a specific hero and no theme switcher', async ({ page }) => {
   await page.goto('/')
@@ -20,7 +20,7 @@ test('the server already sends the Editorial theme, so nothing flashes on load',
 test('primary navigation points to sections in reading order', async ({ page }) => {
   await page.goto('/')
   const nav = page.getByRole('navigation', { name: 'Primary navigation' })
-  const targets = ['projects', 'about', 'skills', 'research', 'career-plan', 'contact']
+  const targets = ['projects', 'about', 'skills', 'research', 'contact']
   for (const id of targets) await expect(nav.locator(`a[href="/#${id}"]`)).toHaveCount(1)
   const tops = await page.evaluate((ids) => ids.map((id) => document.getElementById(id)!.getBoundingClientRect().top), targets)
   expect([...tops].sort((a, b) => a - b)).toEqual(tops)
@@ -49,7 +49,7 @@ for (const { name, width } of [{ name: 'desktop', width: 1440 }, { name: 'phone'
     await work.click(); await expectAt('projects')
     await toTop()
     await work.click(); await expectAt('projects')
-    for (const [label, id] of [['Work', 'projects'], ['Experience', 'about'], ['Skills', 'skills'], ['Research', 'research'], ['Career plan', 'career-plan'], ['Contact', 'contact']]) {
+    for (const [label, id] of [['Work', 'projects'], ['Experience', 'about'], ['Skills', 'skills'], ['Research', 'research'], ['Contact', 'contact']]) {
       for (let click = 0; click < 2; click++) {
         await toTop()
         await openMenu()
@@ -92,18 +92,38 @@ for (const width of [1440, 1024, 768, 390]) {
   test(`header, headings and footer share one left edge at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/')
-    const edges = await page.evaluate(() => ['.ed-brand', '.ed-hero__title', ...['projects', 'about', 'skills', 'research', 'career-plan', 'contact'].map((id) => `#${id} h2`), '.ed-footer__name', '.ed-footer__base p']
+    const edges = await page.evaluate(() => ['.ed-brand', '.ed-hero__title', ...['projects', 'about', 'skills', 'research', 'contact'].map((id) => `#${id} h2`), '.ed-footer__name', '.ed-footer__base p']
       .map((selector) => Math.round(document.querySelector(selector)!.getBoundingClientRect().left)))
     expect(Math.max(...edges) - Math.min(...edges), edges.join(', ')).toBeLessThanOrEqual(1)
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
   })
 }
 
-test('the full project list uses the whole page width', async ({ page }) => {
+test('the full list shows every project once, newest first, with its stage', async ({ page }) => {
   await page.goto('/')
-  await page.getByText('All 10 projects', { exact: true }).click()
-  const [list, row] = await Promise.all(['.ed-archive__list', '.ed-archive__row'].map((selector) => page.locator(selector).first().evaluate((node) => node.getBoundingClientRect().width)))
-  expect(Math.abs(list - row)).toBeLessThanOrEqual(1)
+  await page.getByRole('link', { name: /See all 14 projects/ }).click()
+  await expect(page).toHaveURL(/\/projects\/$/)
+  const rows = page.locator('.ed-timeline li')
+  await expect(rows).toHaveCount(portfolioConfig.projects.length)
+  const expected = [...portfolioConfig.projects].sort((a, b) => b.date.localeCompare(a.date)).map((project) => project.title)
+  await expect(rows.locator('h2')).toHaveText(expected)
+  for (const state of await rows.locator('.ed-timeline__state strong').allTextContents()) expect(state).not.toBe('')
+})
+
+test('total experience skips gaps and counts overlapping jobs once', () => {
+  const now = new Date('2026-12-27T12:00:00Z')
+  const jobs = portfolioConfig.experiences.map((job) => job.period)
+  expect(formatDuration(countMonths(jobs, now))).toBe('2 years 9 months')
+  expect(countMonths([...jobs, { start: '2024-09-01', end: '2025-03-31' }], now)).toBe(countMonths(jobs, now))
+  expect(formatDuration(countMonths([{ start: '2023-06-01', end: '2023-10-31' }], now))).toBe('5 months')
+  expect(formatDuration(countMonths([{ start: '2024-08-01', end: '2025-07-31' }], now))).toBe('1 year')
+  expect(countMonths([{ start: '2027-02-01', present: true }], now)).toBe(0)
+})
+
+test('the experience total and where each skill was used are shown', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('.ed-exp-total')).toContainText(/\d years? .*of work experience at 2 companies, including internships/)
+  await expect(page.locator('#skills li', { hasText: 'Selenium' })).toContainText('CloudAssert internship and current role')
 })
 
 test('the contact letter is addressed, and the email address stays on one line', async ({ page }) => {
@@ -128,10 +148,12 @@ test('the menu marks the section being read', async ({ page }) => {
 })
 
 test('career plan topics are shown as goals and never listed as skills', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/now/')
   await expect(page.locator('#career-plan')).toContainText('goals, not skills I claim today')
   await expect(page.locator('#career-plan li')).toHaveCount(3)
-  const claimed = await page.locator('#skills li').allTextContents()
+  await page.goto('/')
+  await expect(page.locator('#career-plan')).toHaveCount(0)
+  const claimed = await page.locator('#skills li strong').allTextContents()
   const planned = portfolioConfig.extras.learning.stages.flatMap((stage) => stage.topics)
   expect(claimed.length).toBeGreaterThan(10)
   expect(claimed.filter((skill) => planned.includes(skill))).toEqual([])
@@ -139,8 +161,8 @@ test('career plan topics are shown as goals and never listed as skills', async (
 
 test('sections, portrait and resume resolve', async ({ page, request }) => {
   await page.goto('/')
-  for (const id of ['home', 'projects', 'about', 'skills', 'research', 'career-plan', 'contact']) await expect(page.locator(`section#${id}`)).toHaveCount(1)
-  for (const asset of ['/Gokul_S_Resume.pdf', '/profile-portrait.png', ...portfolioConfig.projects.map((project) => project.images[0])]) {
+  for (const id of ['home', 'projects', 'about', 'skills', 'research', 'contact']) await expect(page.locator(`section#${id}`)).toHaveCount(1)
+  for (const asset of ['/Gokul_S_Resume.pdf', '/profile-portrait.png', ...portfolioConfig.projects.flatMap((project) => project.images)]) {
     expect((await request.get(asset)).ok(), `${asset} should load`).toBeTruthy()
   }
 })
@@ -168,7 +190,7 @@ test('each current project has a readable case study and source link', async ({ 
   await expect(page.getByText(/static rider UI prototype/i)).toBeVisible()
   await expect(page.getByRole('link', { name: /View repository/i })).toHaveAttribute('href', 'https://github.com/gokulsenthilkumar3/Velo')
   const data = await (await request.get('/api/portfolio')).json()
-  expect(data.projects.filter((project: { id: string }) => project.id !== 'forex-prediction')).toHaveLength(10)
+  expect(data.projects.filter((project: { id: string }) => project.id !== 'forex-prediction')).toHaveLength(14)
   const unauthorized = await request.post('/api/admin/save', { data })
   expect(unauthorized.status()).toBe(401)
 })
@@ -176,14 +198,14 @@ test('each current project has a readable case study and source link', async ({ 
 test('all gallery projects have rendered case studies with a public repository link or a private note', async ({ request }) => {
   const data = await (await request.get('/api/portfolio')).json()
   const projects = data.projects.filter((project: { kind?: string }) => project.kind !== 'research')
-  expect(projects).toHaveLength(10)
+  expect(projects).toHaveLength(14)
   for (const project of projects) {
     const response = await request.get(`/projects/${project.id}`)
     expect(response.ok(), `${project.id} case study should load`).toBeTruthy()
     const html = await response.text()
     expect(html).toContain(project.title)
     expect(html).toContain(project.links.github || 'Private code')
-    expect(html).toContain(project.mediaCaption)
+    if (project.images.length) expect(html).toContain(project.mediaCaption)
   }
 })
 
