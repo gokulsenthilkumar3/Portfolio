@@ -14,7 +14,7 @@ export const resumeConfig = {
     { group: 'Testing', items: ['Manual testing', 'Smoke testing', 'Regression testing', 'API testing', 'End-to-end testing'] },
     { group: 'Test automation', items: ['Playwright', 'Selenium', 'TestCafe', 'Jest', 'pytest', 'Postman'] },
     { group: 'Languages', items: ['C#', 'Python', 'TypeScript', 'JavaScript', 'SQL', 'Java'] },
-    { group: 'Backend and data', items: ['.NET', 'FastAPI', 'SQLAlchemy', 'NestJS', 'Node.js', 'Prisma', 'REST APIs', 'PostgreSQL', 'MySQL', 'MongoDB', 'Redis'] },
+    { group: 'Backend and data', items: ['.NET', 'FastAPI', 'SQLAlchemy', 'NestJS', 'Node.js', 'Prisma', 'REST APIs', 'PostgreSQL', 'MySQL', 'Redis'] },
     { group: 'Frontend', items: ['React', 'Next.js', 'Tailwind CSS', 'Electron'] },
     { group: 'DevOps', items: ['Azure DevOps', 'GitHub Actions', 'CI/CD', 'Docker', 'Git'] },
     { group: 'AI and machine learning', items: ['PyTorch', 'Time-series forecasting', 'LLM API integration', 'Claude Code'] },

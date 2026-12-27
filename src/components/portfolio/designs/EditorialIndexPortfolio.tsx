@@ -24,7 +24,7 @@ import {
 export function EditorialIndexPortfolio() {
   const { portfolioData, openAdminPanel } = useAdmin()
   const { personal, about, projects, skills, experiences, education, certifications, extras } = portfolioData
-  const { copied, status, statusMessage, copyEmail, submitContactForm } = useContactForm(personal.email)
+  const { copied, status, statusMessage, mailtoHref, copyEmail, submitContactForm } = useContactForm(personal.email)
 
   const availability = getAvailabilityDisplay(personal.availability)
   const headingParts = parseEmphasizedHeading(personal.heroHeading)
@@ -313,6 +313,7 @@ export function EditorialIndexPortfolio() {
                   <span>{status === 'sending' ? 'Sending…' : 'Send message'}</span>
                 </button>
                 <p className={`ed-letter__status is-${status}`} role="status" aria-live="polite">{statusMessage}</p>
+                {mailtoHref && <a href={mailtoHref} className="ed-btn-outline" data-no-transition>Open in my email app</a>}
               </div>
             </form>
           </section>

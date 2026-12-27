@@ -149,7 +149,7 @@ export const portfolioConfig = {
       links: {},
       problem: "Personal operations are scattered across separate applications.",
       responsibility: "Integrating independent products through one private workspace and gateway.",
-      evidence: "Windows desktop versions 2.0.1 and 2.0.2 were released in November 2026. The companion apps are still in progress."
+      evidence: "Windows desktop versions 2.0.1 and 2.0.2 were released in November 2026. My ideas app, Idea Vault, is now part of this project, and its ideas can be imported into Notes. The other companion apps are still in progress."
       ,nextSteps: "Finish the companion apps and connect them to the main workspace. Several planned areas are not built yet.",
       mediaCaption: "The real GrowthTrack interface with sample data.",
       mediaType: "screenshot" as const,
@@ -284,21 +284,8 @@ export const portfolioConfig = {
       links: { github: "https://github.com/gokulsenthilkumar3/Trader/tree/version1" },
       problem: "Tariffs, trade figures and buyer details sit in many separate public sources, which is hard work for a small exporter.",
       responsibility: "Building the FastAPI backend, the database migrations, the Next.js screens and the tests.",
-      evidence: "Login, separation between companies, trade records and an AI advisor that answers from stored data are working. More than 80 pytest tests run in GitHub Actions against PostgreSQL and Redis.",
-      nextSteps: "Replace the remaining sample data with official figures and test it with a real exporter. It is not in production.",
-      sourceReviewedAt: "Dec 2026"
-    },
-    {
-      id: "idea-vault", title: "Idea Vault",
-      description: "A local workspace that takes an idea through decisions, tasks and a blog post, as a web app or a Windows app.",
-      technologies: ["TypeScript", "React", "Express", "SQLite", "Electron"],
-      category: "tools", featured: false, status: "in-progress" as const, stage: "In development",
-      images: [], date: "2026-10-03",
-      links: { github: "https://github.com/gokulsenthilkumar3/IdeaVault" },
-      problem: "Ideas, the decisions behind them and the work that follows usually end up in different tools.",
-      responsibility: "Building the app, its local database, the offline editing and the automated tests.",
-      evidence: "Capturing ideas, linked tasks, a public blog, backups and offline edits are built. The repository has unit tests and Playwright browser tests.",
-      nextSteps: "Get the automated checks on GitHub passing again, then publish a Windows installer.",
+      evidence: "It loads official data: world trade flows for 2022 to 2024, import tariffs and trade agreements. Login, separation between companies, landed cost estimates, tariff alerts and an advisor that answers from stored records are built. More than 80 pytest tests run in GitHub Actions against PostgreSQL and Redis.",
+      nextSteps: "Put it online and test it with a real exporter. It is not in production.",
       sourceReviewedAt: "Dec 2026"
     },
     {
@@ -369,9 +356,8 @@ export const portfolioConfig = {
     { id: "typescript",  name: "TypeScript",    category: "frontend", proficiency: 4, color: "#3178C6", icon: "🔷", usage: "projects" as const, usedIn: "EverGreen One, Nexora, this portfolio" },
     { id: "tailwind",    name: "Tailwind CSS",  category: "frontend", proficiency: 4, color: "#06B6D4", icon: "💨", usage: "projects" as const, usedIn: "Emglitz internship, Nexora, TradeBridge" },
     // Backend
-    { id: "nodejs",      name: "Node.js",       category: "backend",  proficiency: 4, color: "#339933", icon: "🟢", usage: "projects" as const, usedIn: "Idea Vault, EcoLoop" },
+    { id: "nodejs",      name: "Node.js",       category: "backend",  proficiency: 4, color: "#339933", icon: "🟢", usage: "projects" as const, usedIn: "GrowthTrack Ultimate, EcoLoop" },
     { id: "postgresql",  name: "PostgreSQL",    category: "backend",  proficiency: 3, color: "#4169E1", icon: "🐘", usage: "projects" as const, usedIn: "Nexora, TradeBridge" },
-    { id: "mongodb",     name: "MongoDB",       category: "backend",  proficiency: 3, color: "#47A248", icon: "🍃", usage: "projects" as const },
     { id: "python",      name: "Python",        category: "backend",  proficiency: 3, color: "#3776AB", icon: "🐍", usage: "projects" as const, usedIn: "TradeBridge, M.Sc research" },
     { id: "nestjs",      name: "NestJS",        category: "backend",  proficiency: 3, color: "#E0234E", icon: "🐈", usage: "projects" as const, usedIn: "EverGreen One, Nexora" },
     { id: "prisma",      name: "Prisma",        category: "backend",  proficiency: 3, color: "#2D3748", icon: "🔺", usage: "projects" as const, usedIn: "EverGreen One, AgroOS" },

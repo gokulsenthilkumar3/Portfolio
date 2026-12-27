@@ -41,4 +41,4 @@ Unused theme stores, duplicate device-tier hooks, UI wrappers and helper barrels
 
 Direct dependencies removed: @react-three/postprocessing, three-custom-shader-material, class-variance-authority and zustand. Some packages may remain transitively required.
 
-Next.js and the existing Vinext/Sites build configuration are retained because Vite configuration and npm scripts reference them.
+The second build tool (Vinext, Vite and OpenAI Sites) was removed: the live site is built by Vercel with `next build`.

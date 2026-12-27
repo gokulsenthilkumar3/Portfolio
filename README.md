@@ -85,7 +85,7 @@ Unpublished articles are removed on the server from pages, `/api/portfolio`, the
 
 ## Deployment
 
-Run the type check, production build, and end-to-end suite before publishing. The repository is configured for the Sites hosting workflow; keep `.openai/hosting.json` in place so the project is published with its configured project ID.
+Run the type check, production build, and end-to-end suite before publishing. Vercel builds and publishes the site from `main`, and makes a preview for each pull request (`vercel.json`).
 
 See [IMPLEMENTATION-STATUS.md](IMPLEMENTATION-STATUS.md) for what is built and what is still open.
 

@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test'
 test('project browsing and command navigation work on a short mobile screen', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 650 })
   await page.goto('/')
-  await page.getByRole('link', { name: /See all 14 projects/ }).click()
+  await page.getByRole('link', { name: /See all 13 projects/ }).click()
   await page.getByRole('link', { name: 'Velo', exact: true }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Velo' })).toBeVisible()
   await expect(page.getByRole('navigation', { name: 'Table of contents' })).toBeVisible()
@@ -37,6 +37,21 @@ test('contact retains a failed message and clears it after a successful retry', 
   await expect(form.getByRole('textbox', { name: 'Subject', exact: true })).toBeEmpty()
 })
 
+test('a message the site cannot deliver opens in the visitor email app', async ({ page }) => {
+  await page.route('**/api/contact**', route => route.fulfill({ status: 503, json: { ok: false, fallback: true, message: 'Not sent.' } }))
+  await page.goto('/')
+  const form = page.locator('#contact form')
+  await expect(form.getByRole('link', { name: 'Open in my email app' })).toHaveCount(0)
+  for (const [name, value] of [['Name', 'Visitor'], ['Email', 'visitor@example.com'], ['Subject', 'Q&A: a role'], ['Message', 'First line here.\nSecond line & more.']]) await form.getByRole('textbox', { name, exact: true }).fill(value)
+  await form.getByRole('button', { name: 'Send message' }).click()
+  const href = await form.getByRole('link', { name: 'Open in my email app' }).getAttribute('href')
+  const url = new URL(href!)
+  expect(url.protocol).toBe('mailto:')
+  expect(url.searchParams.get('subject')).toBe('Q&A: a role')
+  expect(url.searchParams.get('body')).toBe('First line here.\r\nSecond line & more.\r\n\r\nVisitor\r\nvisitor@example.com')
+  await expect(form.getByRole('textbox', { name: 'Message', exact: true })).toHaveValue(/First line here/)
+})
+
 test('downloads never link to a private releases page', async ({ page, playwright }) => {
   await page.goto('/downloads/')
   const links = await page.locator('#apps a[href^="https://github.com/"]').evaluateAll((items) => items.map((item) => item.getAttribute('href')!))
@@ -53,7 +68,7 @@ test('the old Uses address opens the tools on the Now page', async ({ page }) =>
 
 test('the apps page always offers a way to get each app', async ({ page }) => {
   await page.goto('/downloads/')
-  await expect(page.locator('#apps li')).toHaveCount(3)
+  await expect(page.locator('#apps li')).toHaveCount(2)
   for (const app of await page.locator('#apps li').all()) await expect(app.getByRole('link', { name: /Ask for|Source code|Download/ }).first()).toBeVisible()
 })
 

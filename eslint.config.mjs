@@ -2,7 +2,7 @@ import nextCoreWebVitals from 'eslint-config-next/core-web-vitals'
 import nextTypescript from 'eslint-config-next/typescript'
 
 const config = [
-  { ignores: ['.next/**', 'dist/**', 'out/**', 'node_modules/**', 'test-results/**', '.vinext/**', 'graphify-out/**', '.cleanup-archive/**'] },
+  { ignores: ['.next/**', 'out/**', 'node_modules/**', 'test-results/**', 'graphify-out/**', '.cleanup-archive/**'] },
   ...nextCoreWebVitals,
   ...nextTypescript,
   {

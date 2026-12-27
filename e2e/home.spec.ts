@@ -101,7 +101,7 @@ for (const width of [1440, 1024, 768, 390]) {
 
 test('the full list shows every project once, newest first, with its stage', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('link', { name: /See all 14 projects/ }).click()
+  await page.getByRole('link', { name: /See all 13 projects/ }).click()
   await expect(page).toHaveURL(/\/projects\/$/)
   const rows = page.locator('.ed-timeline li')
   await expect(rows).toHaveCount(portfolioConfig.projects.length)
@@ -190,7 +190,7 @@ test('each current project has a readable case study and source link', async ({ 
   await expect(page.getByText(/static rider UI prototype/i)).toBeVisible()
   await expect(page.getByRole('link', { name: /View repository/i })).toHaveAttribute('href', 'https://github.com/gokulsenthilkumar3/Velo')
   const data = await (await request.get('/api/portfolio')).json()
-  expect(data.projects.filter((project: { id: string }) => project.id !== 'forex-prediction')).toHaveLength(14)
+  expect(data.projects.filter((project: { id: string }) => project.id !== 'forex-prediction')).toHaveLength(13)
   const unauthorized = await request.post('/api/admin/save', { data })
   expect(unauthorized.status()).toBe(401)
 })
@@ -198,7 +198,7 @@ test('each current project has a readable case study and source link', async ({ 
 test('all gallery projects have rendered case studies with a public repository link or a private note', async ({ request }) => {
   const data = await (await request.get('/api/portfolio')).json()
   const projects = data.projects.filter((project: { kind?: string }) => project.kind !== 'research')
-  expect(projects).toHaveLength(14)
+  expect(projects).toHaveLength(13)
   for (const project of projects) {
     const response = await request.get(`/projects/${project.id}`)
     expect(response.ok(), `${project.id} case study should load`).toBeTruthy()

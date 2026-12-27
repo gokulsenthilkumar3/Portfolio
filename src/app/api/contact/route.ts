@@ -122,7 +122,7 @@ export async function POST(req: NextRequest) {
   }
 
   return NextResponse.json(
-    { ok: false, fallback: true, message: `Your message could not be delivered. Please email me at ${personal.email}.` },
+    { ok: false, fallback: true, message: 'This form could not send your message. Your text is still here, so you can send it from your own email instead.' },
     { status: 503 },
   )
 }
