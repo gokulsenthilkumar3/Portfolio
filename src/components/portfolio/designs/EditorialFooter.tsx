@@ -6,7 +6,7 @@ import { useAdmin } from '@/components/admin/AdminProvider'
 import { SECTION_LINKS } from '@/components/portfolio/designs/EditorialIndexHeader'
 import { isPublicPost } from '@/lib/blog'
 
-const MORE = [['All projects', '/projects/'], ['Resume', '/resume/'], ['What I am doing now', '/now/'], ['Get the apps', '/downloads/'], ['Guestbook', '/guestbook/']]
+const MORE = [['All projects', '/projects/'], ['Resume', '/resume/'], ['What I am doing now', '/now/'], ['Get the apps', '/downloads/']]
 
 /** One footer for every Editorial page: who, where to go, how to connect. */
 export function EditorialFooter({ onSearch }: { onSearch: () => void }) {

@@ -10,7 +10,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const data = await getPublishedPortfolio()
   const base = process.env.NEXT_PUBLIC_SITE_URL || data.seo.siteUrl
   return [
-    ...['projects', 'now', 'resume', ...(publicPosts(data.blog).length ? ['blog'] : []), 'guestbook', 'sitemap'].map(path => ({ url: base + '/' + path, changeFrequency: 'monthly' as const, priority: 0.6 })),
+    ...['projects', 'now', 'resume', ...(publicPosts(data.blog).length ? ['blog'] : []), 'sitemap'].map(path => ({ url: base + '/' + path, changeFrequency: 'monthly' as const, priority: 0.6 })),
     ...publicPosts(data.blog).map(post => ({ url: base + '/blog/' + postSlug(post), lastModified: post.updated || post.date || undefined, changeFrequency: 'monthly' as const, priority: 0.6 })),
     { url: `${base}/downloads/`, changeFrequency: 'weekly', priority: 0.8 },
     {

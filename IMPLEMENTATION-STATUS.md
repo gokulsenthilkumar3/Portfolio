@@ -6,7 +6,6 @@ Updated 2026-12-27. This records what is built and what is still open.
 
 - Contact form with validation, honeypot, sending state, error recovery and success feedback.
 - Public blog and Markdown articles, short notes, RSS, sitemap entries.
-- Guestbook with opt-in GitHub comments.
 - Now page (current work, tools and career plan), apps page, full project list and printable Resume.
 - Footer navigation, social links and searchable keyboard command palette.
 - Case-study breadcrumbs, contents, reading progress, previous/next projects and generated social images.

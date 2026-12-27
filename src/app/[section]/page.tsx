@@ -2,14 +2,13 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getPublishedPortfolio } from '@/lib/server/portfolio'
-import { Comments } from '@/components/shared/Comments'
 import { CareerPlan } from '@/components/portfolio/CareerPlan'
 import { EditorialPage, EditorialPageSection } from '@/components/portfolio/designs/EditorialPage'
 import { ResumeDocument } from '@/components/portfolio/ResumeDocument'
 import { getSitePages } from '@/lib/site-pages'
 import { PrintButton } from '@/components/shared/PrintButton'
 
-const titles: Record<string, string> = { now: 'What I am doing now', resume: 'Resume', guestbook: 'Guestbook', sitemap: 'Sitemap' }
+const titles: Record<string, string> = { now: 'What I am doing now', resume: 'Resume', sitemap: 'Sitemap' }
 type Props = { params: Promise<{ section: string }> }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -38,14 +37,6 @@ export default async function ContentPage({ params }: Props) {
           <ul className="ed-link-list">{links.map(({ label, href }) => <li key={href}><Link href={href}>{label}</Link></li>)}</ul>
         </EditorialPageSection>
       ))}
-    </EditorialPage>
-  )
-
-  if (section === 'guestbook') return (
-    <EditorialPage name="Guestbook" title="Guestbook." lead="Visited my portfolio? Leave a short public note: what you liked, what is broken, or just hello.">
-      <EditorialPageSection id="sign" title="Sign it." intro={<>You need a free GitHub account, and your note is public. No account, or something private to say? <Link href="/#contact">Send me a message</Link> instead.</>}>
-        <Comments guestbook />
-      </EditorialPageSection>
     </EditorialPage>
   )
 

@@ -19,7 +19,6 @@ export function getSitePages({ projects, blog }: Pick<PortfolioData, 'projects' 
     { label: 'Tools I use', href: '/now/#tools' },
     { label: 'Career plan', href: '/now/#career-plan' },
     { label: 'Get the apps', href: '/downloads/' },
-    { label: 'Guestbook', href: '/guestbook/' },
     { label: 'Sitemap', href: '/sitemap/' },
   ]
   return [

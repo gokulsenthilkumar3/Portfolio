@@ -73,12 +73,13 @@ test('the apps page always offers a way to get each app', async ({ page }) => {
 })
 
 test('public routes, feed and project social image resolve', async ({ request }) => {
-  for (const path of ['/projects/', '/now/', '/resume/', '/blog/', '/guestbook/', '/feed.xml/', '/projects/velo/opengraph-image/']) {
+  for (const path of ['/projects/', '/now/', '/resume/', '/blog/', '/feed.xml/', '/projects/velo/opengraph-image/']) {
     const response = await request.get(path)
     expect(response.ok(), path + ' should resolve').toBeTruthy()
   }
   const unknown = await request.get('/not-a-real-section/')
   expect(unknown.status()).toBe(404)
+  expect((await request.get('/guestbook/')).status()).toBe(404)
 })
 
 for (const { name, width, height } of [{ name: 'desktop', width: 1440, height: 800 }, { name: 'phone', width: 390, height: 650 }]) {
@@ -127,11 +128,4 @@ test('the facts beside the portrait link to the right places', async ({ page }) 
   await expect(page).toHaveURL(/#about$/)
   await facts.getByRole('link', { name: 'Python backend engineering' }).click()
   await expect(page).toHaveURL(/\/now\/#career-plan$/)
-})
-
-test('the guestbook says it is loading, then shows the comment box without scrolling', async ({ page }) => {
-  await page.goto('/guestbook/')
-  await expect(page.getByRole('status')).toHaveText('Loading the comment box from GitHub…')
-  await expect(page.frameLocator('iframe[title="Comments"]').getByRole('link', { name: /Sign in with GitHub/ })).toBeVisible({ timeout: 20_000 })
-  await expect(page.getByRole('status')).toHaveCount(0)
 })
