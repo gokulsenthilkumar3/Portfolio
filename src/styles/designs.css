@@ -404,23 +404,69 @@ html[data-design="editorial"] :focus-visible {
 .ed-feature__shot {
   display: block;
   align-self: start;
+}
+
+/* A product screen in a paper window on a soft colour. Cards show a closer crop. */
+.shot {
+  --tone: #e4d9bf;
+  display: block;
   overflow: hidden;
-  border: 1px solid #cfc9bc;
-  background: #e6e2d8;
-  transition: border-color 160ms ease;
+  padding: clamp(1rem, 4%, 3rem);
+  background: var(--tone);
 }
 
-.ed-feature__shot:hover {
-  border-color: var(--ed-ink);
+.shot[data-tone="sage"] { --tone: #cbd6c6; }
+.shot[data-tone="clay"] { --tone: #e5cbbb; }
+.shot[data-tone="slate"] { --tone: #cbd3d9; }
+.shot[data-tone="olive"] { --tone: #d8d8ba; }
+.shot[data-tone="rose"] { --tone: #e2cfcb; }
+
+.shot__window {
+  display: block;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  background: #fbf9f4;
+  box-shadow: 0 0 0 1px rgb(25 24 22 / 12%), 0 1.1rem 2.4rem -1rem rgb(25 24 22 / 38%);
+  transition: transform 260ms ease;
 }
 
-.ed-feature__shot img {
+.shot__bar {
+  display: block;
+  padding: 0.45rem 0.9rem;
+  border-bottom: 1px solid #dbd6cb;
+  color: #6b675f;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.shot img {
   display: block;
   width: 100%;
   height: auto;
+}
+
+.shot[data-crop] {
   aspect-ratio: 16 / 10;
-  object-fit: cover;
-  object-position: left top;
+  padding: 7% 0 0 7%;
+}
+
+.shot[data-crop] .shot__window {
+  width: 122%;
+  border-radius: 0.5rem 0 0;
+}
+
+a:hover > .shot[data-crop] .shot__window {
+  transform: translate(-0.35rem, -0.35rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shot__window {
+    transition: none;
+  }
+
+  a:hover > .shot[data-crop] .shot__window {
+    transform: none;
+  }
 }
 
 .ed-feature__title {
@@ -533,6 +579,33 @@ html[data-design="editorial"] :focus-visible {
 .ed-timeline li:first-child {
   padding-top: 0;
   border-top: 0;
+}
+
+@media (min-width: 641px) {
+  .ed-timeline--shots li {
+    grid-template-columns: clamp(11rem, 24%, 17rem) minmax(0, 1fr) 9.5rem;
+    align-items: center;
+    gap: 0.8rem 2.25rem;
+  }
+}
+
+.ed-timeline__shot {
+  display: block;
+}
+
+.ed-timeline__shot .shot__bar {
+  padding: 0.2rem 0.6rem;
+  font-size: 0.65rem;
+}
+
+.ed-timeline__shot--text {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 10;
+  background: #cbd3d9;
+  color: var(--ed-ink);
+  font-family: var(--ed-serif);
+  font-size: 2rem;
 }
 
 .ed-timeline li > div {
@@ -1450,14 +1523,20 @@ html[data-design="editorial"] .case-study__aside {
   outline-offset: -2px;
 }
 
-/* Concept art is not evidence, so the main theme leaves it out. Real screens still show. */
-html[data-design="editorial"] .case-study__media[data-media="concept"] {
-  display: none;
+.case-study__more {
+  display: grid;
+  gap: 2.5rem;
+  margin-bottom: 3rem;
 }
 
-html[data-design="editorial"] .case-study__media img {
-  border-radius: 0;
-  border-color: #cfc9bc;
+.case-study__more figure {
+  margin: 0;
+}
+
+.case-study__more figcaption {
+  margin-top: 0.85rem;
+  color: #6b675f;
+  font-size: 0.94rem;
 }
 
 .case-study__facts {

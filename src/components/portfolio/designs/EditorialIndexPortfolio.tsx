@@ -1,6 +1,7 @@
 'use client'
 
 import Image from 'next/image'
+import { ProjectShot } from '@/components/portfolio/ProjectShot'
 import Link from 'next/link'
 import { useMemo } from 'react'
 import { ArrowRight, ArrowUpRight, Check, Copy, LoaderCircle } from 'lucide-react'
@@ -115,7 +116,7 @@ export function EditorialIndexPortfolio({ companyLinks }: { companyLinks: Record
                 <article key={project.id} className="ed-feature">
                   {project.mediaType !== 'concept' && project.images[0] && (
                     <Link href={`/projects/${project.id}`} className="ed-feature__shot" tabIndex={-1} aria-hidden="true">
-                      <Image src={project.images[0]} alt="" width={1600} height={1000} sizes={index === 0 ? '(max-width: 960px) 92vw, 760px' : '(max-width: 960px) 92vw, 580px'} />
+                      <ProjectShot crop id={project.id} title={project.title} src={project.images[0]} alt="" sizes={index === 0 ? '(max-width: 960px) 110vw, 900px' : '(max-width: 960px) 110vw, 700px'} />
                     </Link>
                   )}
                   <div className="ed-feature__main">

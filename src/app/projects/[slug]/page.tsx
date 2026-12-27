@@ -1,10 +1,10 @@
 import type { Metadata } from 'next'
-import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowUpRight, Github } from 'lucide-react'
 import { getPublishedPortfolio } from '@/lib/server/portfolio'
 import { getProjectStage, sortByNewest } from '@/lib/portfolio-helpers'
+import { ProjectShot } from '@/components/portfolio/ProjectShot'
 import { ResultsTable } from '@/components/portfolio/ResultsTable'
 import { ReadingProgress } from '@/components/shared/ReadingProgress'
 
@@ -61,10 +61,10 @@ export default async function ProjectCaseStudy({ params }: Props) {
           {project.links.live && <a href={project.links.live} target="_blank" rel="noreferrer" data-no-transition>Open live project <ArrowUpRight aria-hidden="true" /></a>}
         </div>
 
-        {project.images[0] && (
-          <figure className="case-study__media" data-media={project.mediaType}>
-            <Image src={project.images[0]} alt={isConcept ? `${project.title} conceptual illustration` : project.mediaType === 'prototype' ? `${project.title} prototype interface` : `${project.title} interface`} width={1600} height={900} sizes="(max-width: 900px) 100vw, 80vw" priority={!isConcept} />
-            <figcaption>{project.mediaCaption || (isConcept ? 'Concept artwork. This is not a screenshot of a finished product.' : project.mediaType === 'prototype' ? `The ${project.title} prototype.` : project.title)}</figcaption>
+        {project.images[0] && !isConcept && (
+          <figure className="case-study__media">
+            <ProjectShot id={project.id} title={project.title} src={project.images[0]} alt={project.mediaCaption || `${project.title} screen`} sizes="(max-width: 900px) 92vw, 1100px" priority />
+            {project.mediaCaption && <figcaption>{project.mediaCaption}</figcaption>}
           </figure>
         )}
 
@@ -73,6 +73,16 @@ export default async function ProjectCaseStudy({ params }: Props) {
             <section id="problem"><h2>The problem</h2><p>{project.problem || project.description}</p></section>
             <section id="contribution"><h2>My contribution</h2><p>{project.responsibility || 'I designed and built it.'}</p></section>
             <section id="evidence"><h2>What works today</h2><p>{project.evidence || project.description}</p>{project.results && <ResultsTable results={project.results} />}</section>
+            {project.moreScreens && project.moreScreens.length > 0 && (
+              <div className="case-study__more">
+                {project.moreScreens.map((screen) => (
+                  <figure key={screen.src}>
+                    <ProjectShot id={project.id} title={project.title} src={screen.src} alt={screen.caption} sizes="(max-width: 900px) 92vw, 720px" />
+                    <figcaption>{screen.caption}</figcaption>
+                  </figure>
+                ))}
+              </div>
+            )}
             {project.nextSteps && <section id="next-steps"><h2>What comes next</h2><p>{project.nextSteps}</p></section>}
           </div>
           <aside className="case-study__aside" aria-label="Project facts">

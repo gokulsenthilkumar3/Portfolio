@@ -251,3 +251,19 @@ test('admin can edit the hero copy in the live preview', async ({ page, baseURL 
   await page.getByRole('button', { name: 'Save Changes' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toContainText('I build reliable systems.')
 })
+
+test('every project in the list has a picture that loads', async ({ page }) => {
+  await page.goto('/projects/')
+  const shots = page.locator('.ed-timeline__shot img')
+  await expect(shots).toHaveCount(13)
+  for (const shot of await shots.all()) {
+    await shot.scrollIntoViewIfNeeded()
+    await expect.poll(() => shot.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
+  }
+})
+
+test('a project page shows its extra screens with captions', async ({ page }) => {
+  await page.goto('/projects/agroos/')
+  await expect(page.locator('.case-study__media img')).toBeVisible()
+  await expect(page.locator('.case-study__more figcaption')).toHaveText('Following each crop batch from planting to harvest.')
+})

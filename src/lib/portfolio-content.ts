@@ -60,6 +60,7 @@ const projectSchema = z.object({
   evidence: text.optional(),
   nextSteps: text.optional(),
   mediaCaption: shortText.optional(),
+  moreScreens: z.array(z.object({ src: mediaPath, caption: shortText })).max(6).optional(),
   mediaType: z.enum(['concept', 'prototype', 'screenshot']).optional(),
   sourceReviewedAt: shortText.optional(),
   results: z.object({ caption: text, columns: z.array(shortText).min(1).max(8), rows: z.array(z.array(shortText).max(8)).max(30) }).optional(),
