@@ -38,6 +38,8 @@ export interface Project {
   images: string[]
   /** Close-up used on cards and in the project list. */
   cardImage?: string
+  /** The same app at phone size, shown on narrow screens so its words stay readable. */
+  phoneImage?: string
   icon?: string
   links: {
     live?: string

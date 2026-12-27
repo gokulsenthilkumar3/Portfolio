@@ -80,8 +80,8 @@ test('selected work shows real screens, and never concept art', async ({ page })
   await page.goto('/')
   const featured = portfolioConfig.projects.filter((project) => project.featured)
   expect(featured.map((project) => project.mediaType)).toEqual(['screenshot', 'screenshot', 'screenshot'])
-  await expect(page.locator('.ed-feature__shot img')).toHaveCount(3)
-  for (const shot of await page.locator('.ed-feature__shot img').all()) {
+  await expect(page.locator('.ed-feature__shot img:visible')).toHaveCount(3)
+  for (const shot of await page.locator('.ed-feature__shot img:visible').all()) {
     await shot.scrollIntoViewIfNeeded()
     await expect.poll(() => shot.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
   }

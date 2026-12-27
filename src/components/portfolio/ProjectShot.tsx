@@ -6,13 +6,14 @@ const CLAY = new Set(['ultimate', 'ecoloop', 'velo', 'os', 'nexora', 'findthemno
 /** EverGreen's own screen is very colourful, so it gets a softer, warmer grade. */
 const SOFT = new Set(['evergreen'])
 
-type Props = { id: string; src: string; alt: string; sizes: string; priority?: boolean }
+type Props = { id: string; src: string; phoneSrc?: string; alt: string; sizes: string; priority?: boolean }
 
-export function ProjectShot({ id, src, alt, sizes, priority }: Props) {
+export function ProjectShot({ id, src, phoneSrc, alt, sizes, priority }: Props) {
   return (
     <span className="shot" data-tone={CLAY.has(id) ? 'clay' : undefined} data-grade={SOFT.has(id) ? 'soft' : undefined}>
       <span className="shot__window">
-        <Image src={src} alt={alt} width={1600} height={1000} sizes={sizes} quality={90} priority={priority} />
+        <Image className={phoneSrc && 'shot__wide'} src={src} alt={alt} width={1600} height={1000} sizes={sizes} quality={90} priority={priority} />
+        {phoneSrc && <Image className="shot__phone" src={phoneSrc} alt={alt} width={960} height={1200} sizes="90vw" quality={90} />}
       </span>
     </span>
   )

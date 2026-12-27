@@ -71,12 +71,12 @@ test('the forex research shows its chart on the home page, list and project page
   }
 })
 
-test('the home page shows the three products as full screens, with the lower two level', async ({ page }) => {
+test('the home page shows the three products as whole screens, large enough to read', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/')
-  const shots = page.locator('.ed-feature__shot img')
-  await expect(shots).toHaveCount(3)
-  for (const src of await shots.evaluateAll((images) => images.map((image) => decodeURIComponent((image as HTMLImageElement).srcset)))) expect(src).toContain('-full.webp')
-  const [left, right] = [await shots.nth(1).boundingBox(), await shots.nth(2).boundingBox()]
-  expect([right!.y, right!.height]).toEqual([left!.y, left!.height])
+  await expect(page.locator('.ed-feature__shot .shot__wide:visible')).toHaveCount(3)
+  for (const image of await page.locator('.ed-feature__shot .shot__wide').all()) expect((await image.boundingBox())!.width).toBeGreaterThan(950)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect(page.locator('.ed-feature__shot .shot__phone:visible')).toHaveCount(3)
+  await expect(page.locator('.ed-feature__shot .shot__wide:visible')).toHaveCount(0)
 })

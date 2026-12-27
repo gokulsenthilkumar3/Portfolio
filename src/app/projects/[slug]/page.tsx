@@ -64,7 +64,7 @@ export default async function ProjectCaseStudy({ params }: Props) {
 
         {project.images[0] && !isConcept && (
           <figure className="case-study__media">
-            <ProjectShot id={project.id} src={project.images[0]} alt={project.mediaCaption || `${project.title} screen`} sizes="(max-width: 900px) 92vw, 1100px" priority />
+            <ProjectShot id={project.id} src={project.images[0]} phoneSrc={project.phoneImage} alt={project.mediaCaption || `${project.title} screen`} sizes="(max-width: 900px) 92vw, 1100px" priority />
             {project.mediaCaption && <figcaption>{project.mediaCaption}</figcaption>}
           </figure>
         )}
