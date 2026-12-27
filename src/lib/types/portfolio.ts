@@ -88,6 +88,8 @@ export interface Experience {
   company: string
   /** Company or product site. Makes the company name a link. */
   url?: string
+  /** Used while `url` is down. */
+  fallbackUrl?: string
   period: {
     start: string
     end?: string

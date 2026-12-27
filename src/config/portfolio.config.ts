@@ -88,7 +88,8 @@ export const portfolioConfig = {
     {
       id: "cloudassert-fte",
       company: "CloudAssert",
-      url: "https://hybr.com/", // Hybr is the CloudAssert product
+      url: "https://www.cloudassert.com/",
+      fallbackUrl: "https://hybr.com/", // CloudAssert's product. Used while the company site is down.
       role: "Software Development Engineer in Test",
       location: "Coimbatore, Tamil Nadu, India",
       period: { start: "2025-08-01", present: true },

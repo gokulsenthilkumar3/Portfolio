@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { isSiteUp, pickCompanyLinks } from '../src/lib/site-status'
 
 test('project browsing and command navigation work on a short mobile screen', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 650 })
@@ -119,13 +120,31 @@ test('the Sitemap page lists every project, and all its links open', async ({ pa
   for (const href of hrefs) expect((await request.get(href)).ok(), href).toBeTruthy()
 })
 
-test('the facts beside the portrait link to the right places', async ({ page }) => {
+test('only CloudAssert is a link beside the portrait', async ({ page }) => {
   await page.goto('/')
-  const facts = page.getByRole('complementary', { name: 'At a glance' })
-  await expect(facts.getByRole('link', { name: 'Software Development Engineer in Test' })).toHaveAttribute('href', /linkedin\.com\/in\//)
-  await expect(facts.getByRole('link', { name: 'CloudAssert' })).toHaveAttribute('href', 'https://hybr.com/')
-  await facts.getByRole('link', { name: /\d years?/ }).click()
-  await expect(page).toHaveURL(/#about$/)
-  await facts.getByRole('link', { name: 'Python backend engineering' }).click()
-  await expect(page).toHaveURL(/\/now\/#career-plan$/)
+  const links = page.getByRole('complementary', { name: 'At a glance' }).getByRole('link')
+  await expect(links).toHaveText(['CloudAssert'])
+  await expect(links).toHaveAttribute('href', /^https:\/\/(www\.cloudassert|hybr)\.com\/$/)
 })
+
+test('the company link uses the company site, and the fallback only while that is down', async () => {
+  const jobs = [{ id: 'a', url: 'https://company.test/', fallbackUrl: 'https://product.test/' }, { id: 'b', url: 'https://only.test/' }, { id: 'c' }]
+  expect(await pickCompanyLinks(jobs, async () => true)).toEqual({ a: 'https://company.test/', b: 'https://only.test/' })
+  expect(await pickCompanyLinks(jobs, async () => false)).toEqual({ a: 'https://product.test/', b: 'https://only.test/' })
+  expect(await isSiteUp('https://company.test/', async () => new Response('', { status: 200 }))).toBe(true)
+  expect(await isSiteUp('https://company.test/', async () => new Response('', { status: 500 }))).toBe(false)
+  expect(await isSiteUp('https://company.test/', async () => { throw new Error('offline') })).toBe(false)
+})
+
+for (const width of [1264, 1440, 1911, 2560]) {
+  test(`the page fills a ${width}px wide screen with small, equal side margins`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 920 })
+    for (const path of ['/', '/projects/', '/projects/nexora/']) {
+      await page.goto(path)
+      const [left, right] = await page.locator('.ed-footer').evaluate((footer) => { const box = footer.getBoundingClientRect(); return [box.left, document.documentElement.clientWidth - box.right] })
+      expect(Math.abs(left - right), path).toBeLessThanOrEqual(1)
+      expect(left / width, path).toBeLessThan(0.1)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), path).toBeLessThanOrEqual(0)
+    }
+  })
+}

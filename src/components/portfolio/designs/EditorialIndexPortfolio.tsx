@@ -21,13 +21,12 @@ import {
   getProjectYear,
   parseEmphasizedHeading,
 } from '@/lib/portfolio-helpers'
-import type { Experience } from '@/lib/types/portfolio'
 
-function CompanyName({ job }: { job: Experience }) {
-  return job.url ? <a href={job.url} target="_blank" rel="noreferrer" data-no-transition>{job.company}</a> : job.company
+function CompanyName({ name, url }: { name: string; url?: string }) {
+  return url ? <a href={url} target="_blank" rel="noreferrer" data-no-transition>{name}</a> : name
 }
 
-export function EditorialIndexPortfolio() {
+export function EditorialIndexPortfolio({ companyLinks }: { companyLinks: Record<string, string> }) {
   const { portfolioData, openAdminPanel } = useAdmin()
   const { personal, about, projects, skills, experiences, education, certifications, extras } = portfolioData
   const { copied, status, statusMessage, mailtoHref, copyEmail, submitContactForm } = useContactForm(personal.email)
@@ -94,11 +93,11 @@ export function EditorialIndexPortfolio() {
                 />
               </div>
               <dl className="ed-spec-table">
-                <div><dt>Role</dt><dd>{personal.linkedin ? <a href={personal.linkedin} target="_blank" rel="noreferrer" data-no-transition>{personal.title}</a> : personal.title}</dd></div>
-                {currentJob && <div><dt>At</dt><dd><CompanyName job={currentJob} /></dd></div>}
-                <div><dt>Experience</dt><dd><Link href="#about">{experience}, with internships</Link></dd></div>
+                <div><dt>Role</dt><dd>{personal.title}</dd></div>
+                {currentJob && <div><dt>At</dt><dd><CompanyName name={currentJob.company} url={companyLinks[currentJob.id]} /></dd></div>}
+                <div><dt>Experience</dt><dd>{experience}, with internships</dd></div>
                 <div><dt>Based in</dt><dd>{personal.location}</dd></div>
-                {learning.stages[0] && <div><dt>Next goal</dt><dd><Link href="/now/#career-plan">{learning.stages[0].title}</Link></dd></div>}
+                {learning.stages[0] && <div><dt>Next goal</dt><dd>{learning.stages[0].title}</dd></div>}
               </dl>
             </aside>
           </section>
@@ -176,7 +175,7 @@ export function EditorialIndexPortfolio() {
                         <div>
                           <h3>{exp.role}</h3>
                           <p className="ed-exp-item__org">
-                            <CompanyName job={exp} /> · {exp.location}
+                            <CompanyName name={exp.company} url={companyLinks[exp.id]} /> · {exp.location}
                           </p>
                         </div>
                         <span className="ed-exp-item__period">

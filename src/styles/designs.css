@@ -7,6 +7,13 @@ html[data-design="editorial"] body {
   color: #191816;
 }
 
+/* Up to 1440px the page keeps its normal size. On wider monitors it widens with the
+   screen and the text grows a little, so both views have similar side margins. */
+html[data-design="editorial"] {
+  --ed-w: clamp(78rem, 86.5vw, 104rem);
+  font-size: clamp(100%, calc(100% + (100vw - 1440px) * 0.006), 125%);
+}
+
 html[data-design="editorial"] :focus-visible {
   outline: 2px solid #b0421f;
   outline-offset: 3px;
@@ -23,7 +30,7 @@ html[data-design="editorial"] :focus-visible {
 }
 
 .ed-header {
-  max-width: calc(78rem + 2 * clamp(0.75rem, 3vw, 2rem));
+  max-width: calc(var(--ed-w) + 2 * clamp(0.75rem, 3vw, 2rem));
   margin: 0 auto;
   display: grid;
   grid-template-columns: 1fr auto;
@@ -43,6 +50,8 @@ html[data-design="editorial"] :focus-visible {
 }
 
 .ed-brand__mark {
+  width: 2.625rem;
+  height: 2.625rem;
   flex: none;
 }
 
@@ -144,7 +153,7 @@ html[data-design="editorial"] :focus-visible {
 }
 
 .ed-frame {
-  max-width: 78rem;
+  max-width: var(--ed-w);
   margin: 0 auto;
   border-left: 1px solid #dbd6cb;
   border-right: 1px solid #dbd6cb;
@@ -1151,7 +1160,7 @@ html[data-design="editorial"] .ed-letter :is(input, textarea):focus {
 
 /* Footer: shares the page frame and left edge */
 .ed-footer {
-  width: min(calc(100% - 2 * clamp(0.75rem, 3vw, 2rem)), 78rem);
+  width: min(calc(100% - 2 * clamp(0.75rem, 3vw, 2rem)), var(--ed-w));
   margin: 0 auto;
   padding: 0 clamp(1.15rem, 4vw, 3rem);
   border: 1px solid #dbd6cb;
@@ -1305,7 +1314,7 @@ html[data-design="editorial"] .case-study {
 
 html[data-design="editorial"] .case-study__shell,
 html[data-design="editorial"] .editorial-page {
-  width: min(100%, 78rem);
+  width: min(100%, var(--ed-w));
   margin: 0 auto;
   border-left: 1px solid #dbd6cb;
   border-right: 1px solid #dbd6cb;
@@ -1505,7 +1514,7 @@ html[data-design="editorial"] .reading-progress span {
 }
 
 html[data-design="editorial"] .editorial-page {
-  width: min(calc(100% - 2 * clamp(0.75rem, 3vw, 2rem)), 78rem);
+  width: min(calc(100% - 2 * clamp(0.75rem, 3vw, 2rem)), var(--ed-w));
 }
 
 html[data-design="editorial"] .resume-page section {
