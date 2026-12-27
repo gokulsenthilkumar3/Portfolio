@@ -35,8 +35,8 @@ export function EditorialIndexPortfolio() {
   const { learning } = extras
   const currentJob = experiences.find((job) => job.period.present)
   const skillColumns = [
-    { label: 'At work', note: 'Used in my job as an SDET.', items: skills.filter((skill) => skill.usage === 'work') },
-    { label: 'In my own projects', note: 'Used in side projects, research and college work.', items: skills.filter((skill) => skill.usage !== 'work') },
+    { label: 'At work', note: 'Used in my role at CloudAssert.', items: skills.filter((skill) => skill.usage === 'work') },
+    { label: 'In my own projects', note: 'Used in my own products, research and college work.', items: skills.filter((skill) => skill.usage !== 'work') },
   ].filter((column) => column.items.length)
 
   return (
@@ -81,7 +81,7 @@ export function EditorialIndexPortfolio() {
                 <div><dt>Role</dt><dd>{personal.title}</dd></div>
                 {currentJob && <div><dt>At</dt><dd>{currentJob.company}</dd></div>}
                 <div><dt>Based in</dt><dd>{personal.location}</dd></div>
-                {learning.stages[0] && <div><dt>Next up</dt><dd>{learning.stages[0].title}, {learning.stages[0].period}</dd></div>}
+                {learning.stages[0] && <div><dt>Next goal</dt><dd>{learning.stages[0].title}</dd></div>}
               </dl>
             </aside>
           </section>
@@ -141,61 +141,7 @@ export function EditorialIndexPortfolio() {
             </details>
           </section>
 
-          {research && (
-            <section id="research" className="ed-section" aria-labelledby="ed-research-heading">
-              <header className="ed-section__head">
-                <h2 id="ed-research-heading" className="ed-section__title">{research.title}</h2>
-                <p className="ed-section__intro">{research.description}</p>
-                <p className="ed-section__intro"><Link href={`/projects/${research.id}`}>How it was tested</Link></p>
-              </header>
-              <div className="ed-research">
-                {research.evidence && <p className="ed-research__finding">{research.evidence}</p>}
-                {research.results && <ResultsTable results={research.results} />}
-              </div>
-            </section>
-          )}
         </EditableSection>
-
-        <EditableSection label="Skills" onEdit={() => openAdminPanel('skills')}>
-          <section id="skills" className="ed-section" aria-labelledby="ed-skills-heading">
-            <header className="ed-section__head">
-              <h2 id="ed-skills-heading" className="ed-section__title">{about.skillsHeading}</h2>
-              <p className="ed-section__intro">{about.skillsIntro}</p>
-            </header>
-            <div className="ed-skills">
-              {skillColumns.map((column) => (
-                <div key={column.label}>
-                  <h3>{column.label}</h3>
-                  <p className="ed-skills__note">{column.note}</p>
-                  <ul>{column.items.map((skill) => <li key={skill.id}>{skill.name}</li>)}</ul>
-                </div>
-              ))}
-            </div>
-          </section>
-        </EditableSection>
-
-        {learning.stages.length > 0 && (
-          <EditableSection label="Study plan" onEdit={() => openAdminPanel('extras')}>
-            <section id="learning" className="ed-section" aria-labelledby="ed-learning-heading">
-              <header className="ed-section__head">
-                <h2 id="ed-learning-heading" className="ed-section__title">What I am learning next.</h2>
-                <p className="ed-section__intro">{learning.intro}</p>
-              </header>
-              <ol className="ed-stages">
-                {learning.stages.map((stage) => (
-                  <li key={stage.period}>
-                    <p className="ed-stages__period">{stage.period}</p>
-                    <div>
-                      <h3>{stage.title}</h3>
-                      <p>{stage.topics.join(', ')}.</p>
-                      <p><strong>To build:</strong> {stage.outcome}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </section>
-          </EditableSection>
-        )}
 
         <EditableSection label="About & Experience" onEdit={() => openAdminPanel('personal')}>
           <section id="about" className="ed-section" aria-labelledby="ed-about-heading">
@@ -275,6 +221,63 @@ export function EditorialIndexPortfolio() {
             </div>
           </section>
         </EditableSection>
+
+        <EditableSection label="Skills" onEdit={() => openAdminPanel('skills')}>
+          <section id="skills" className="ed-section" aria-labelledby="ed-skills-heading">
+            <header className="ed-section__head">
+              <h2 id="ed-skills-heading" className="ed-section__title">{about.skillsHeading}</h2>
+              <p className="ed-section__intro">{about.skillsIntro}</p>
+            </header>
+            <div className="ed-skills">
+              {skillColumns.map((column) => (
+                <div key={column.label}>
+                  <h3>{column.label}</h3>
+                  <p className="ed-skills__note">{column.note}</p>
+                  <ul>{column.items.map((skill) => <li key={skill.id}>{skill.name}</li>)}</ul>
+                </div>
+              ))}
+            </div>
+          </section>
+        </EditableSection>
+
+        <EditableSection label="Research" onEdit={() => openAdminPanel('projects')}>
+          {research && (
+            <section id="research" className="ed-section" aria-labelledby="ed-research-heading">
+              <header className="ed-section__head">
+                <h2 id="ed-research-heading" className="ed-section__title">{research.title}</h2>
+                <p className="ed-section__intro">{research.description}</p>
+                <p className="ed-section__intro"><Link href={`/projects/${research.id}`}>How it was tested</Link></p>
+              </header>
+              <div className="ed-research">
+                {research.evidence && <p className="ed-research__finding">{research.evidence}</p>}
+                {research.results && <ResultsTable results={research.results} />}
+              </div>
+            </section>
+          )}
+        </EditableSection>
+
+        {learning.stages.length > 0 && (
+          <EditableSection label="Career plan" onEdit={() => openAdminPanel('extras')}>
+            <section id="career-plan" className="ed-section" aria-labelledby="ed-plan-heading">
+              <header className="ed-section__head">
+                <h2 id="ed-plan-heading" className="ed-section__title">Career plan.</h2>
+                <p className="ed-section__intro">{learning.intro}</p>
+              </header>
+              <ol className="ed-stages">
+                {learning.stages.map((stage) => (
+                  <li key={stage.period}>
+                    <p className="ed-stages__period">{stage.period}</p>
+                    <div>
+                      <h3>{stage.title}</h3>
+                      <p>{stage.topics.join(', ')}.</p>
+                      <p><strong>Goal:</strong> {stage.outcome}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          </EditableSection>
+        )}
 
         <EditableSection label="Contact" onEdit={() => openAdminPanel('personal')}>
           <section id="contact" className="ed-contact" aria-labelledby="ed-contact-heading">

@@ -18,9 +18,9 @@ export const portfolioConfig = {
     name: "Gokul Senthilkumar",
     title: "Software Development Engineer in Test",
     heroHeading: "I test the seams. <em>Then I build.</em>",
-    aboutManifesto: "My day job is finding the places software breaks. My side projects are where I try to make those places harder to miss.",
-    tagline: "SDET at CloudAssert: test automation, load testing and CI quality gates. Outside work I build full-stack products. In January 2027 I start a study plan in Python backend and applied AI.",
-    bio: "I started in frontend development and moved into quality engineering. At CloudAssert I work on test automation, performance checks, and release confidence. Outside work, I build and document products that stretch from business operations to developer tooling. Some are working applications; others are honest prototypes or research. I want the distinction to be clear.",
+    aboutManifesto: "At work I test releases and help fix what breaks. In my own time I build the kind of software I would want to test.",
+    tagline: "SDET at CloudAssert, working across testing and development. Outside work, I design and build full-stack products. Next, I am moving into Python backend engineering and applied AI.",
+    bio: "I started in frontend development and moved into quality engineering. At CloudAssert I do manual and smoke testing, automate some of the checks, fix bugs and design parts of the interface. My projects range from business software to developer tools, and each one says which parts work today and which are still planned.",
     email: "gokulsenthilkumar3@gmail.com",
     emailZoho: "gokulsenthilkumar3@zohomail.in",
     location: "Sivanmalai, Tamil Nadu, India",
@@ -42,19 +42,19 @@ export const portfolioConfig = {
 
   // ─── ABOUT SECTION ──────────────────────────────────────────────────────────
   about: {
-    title: "How I work",
+    title: "Experience.",
     subtitle: "Quality engineering and product building are part of the same practice.",
     projectsHeading: "Selected work.",
-    projectsIntro: "The three projects I would walk you through first, with what works today and what does not yet. Their code is private; ask and I will show you.",
-    skillsHeading: "What I work with.",
-    skillsIntro: "Sorted by where I use it, not by self-rated percentages.",
+    projectsIntro: "Three of my own products, with what works today and what comes next. The code is private, but I am happy to give a demo.",
+    skillsHeading: "Skills.",
+    skillsIntro: "Grouped by where I use them.",
     featuredTitle: "Quality Engineering",
-    featuredDesc: "Automated testing, load testing, CI/CD quality gates",
-    featuredLong: "At CloudAssert I design automated test frameworks, run performance tests with K6, and integrate quality gates into Azure DevOps pipelines — making sure software ships without surprises.",
+    featuredDesc: "Manual, smoke and automated testing",
+    featuredLong: "At CloudAssert I test releases by hand and with smoke tests, automate some of the checks, run K6 performance tests, and work on bug fixes and interface design.",
     secondaryTitle: "Full-Stack Dev",
     secondarySkills: ["React", "Next.js", "PERN", "Node.js"],
-    contactHeading: "Keep the conversation going.",
-    contactDesc: "I'm focused on my current work, not looking for a new role. If a project here sparked a question or an idea, you're welcome to write.",
+    contactHeading: "Get in touch.",
+    contactDesc: "I am settled in my current role and not looking for a new one. If a project here raises a question or an idea, I would be glad to hear from you.",
   },
 
   // ─── THEME & APPEARANCE ─────────────────────────────────────────────────────
@@ -159,8 +159,8 @@ export const portfolioConfig = {
       role: "Software Development Engineer in Test",
       location: "Coimbatore, Tamil Nadu, India",
       period: { start: "2025-08-01", present: true },
-      description: "Full-time SDET ensuring robust quality gates and test automation frameworks.",
-      achievements: ["Write automated regression tests in Playwright, Selenium and C# for release workflows", "Run K6 performance tests and integrate quality gates into Azure DevOps pipelines"],
+      description: "SDET working across testing and development.",
+      achievements: ["Test product releases with manual, smoke and regression testing, and automate selected checks in Playwright, Selenium and C#", "Fix product bugs and design user interface changes alongside testing", "Run K6 performance tests and work with quality gates in Azure DevOps pipelines"],
       technologies: ["Playwright", "C#", "Selenium", "TestCafe", "K6", "Azure DevOps"],
       type: "full-time" as const,
     },
@@ -171,7 +171,7 @@ export const portfolioConfig = {
       location: "Coimbatore, Tamil Nadu, India",
       period: { start: "2024-08-01", end: "2025-07-31", present: false },
       description: "Worked on Selenium automation, K6 performance checks, and Azure DevOps quality gates.",
-      achievements: ["Built Selenium test automation and K6 performance-checking workflows as part of the quality team"],
+      achievements: ["Worked on Selenium automation and K6 performance checks as part of the quality team"],
       technologies: ["K6", "Azure DevOps", "Selenium"],
       type: "internship" as const,
     },
@@ -194,7 +194,7 @@ export const portfolioConfig = {
     // Only add links.github for PUBLIC repositories. Without it the site says the code is private.
     {
       id: "evergreen", title: "EverGreen One",
-      description: "A connected business workspace merging yarn operations, noolstitch job work, invoicing, GST, and customer ledgers.",
+      description: "Business software for yarn and textile companies, joining stock, production, job work, GST invoicing and customer ledgers in one place.",
       technologies: ["TypeScript", "React", "NestJS", "Prisma"],
       category: "fullstack", featured: true, status: "in-progress" as const,
       images: ["/projects/evergreen-screen.webp"], date: "2026-02-08",
@@ -209,7 +209,7 @@ export const portfolioConfig = {
     },
     {
       id: "ultimate", title: "GrowthTrack Ultimate",
-      description: "A local-first personal workspace that brings health, finance, work, family, and companion products into one control center.",
+      description: "A personal workspace for health, finance, work and family that keeps its data on your own computer.",
       technologies: ["JavaScript", "TypeScript", "React", "Docker"],
       category: "fullstack", featured: true, status: "in-progress" as const,
       images: ["/projects/ultimate-screen.webp"], date: "2026-09-14",
@@ -224,7 +224,7 @@ export const portfolioConfig = {
     },
     {
       id: "nexora", title: "Nexora",
-      description: "One employee workspace for HR, finance, assets, helpdesk and project work, replacing two earlier apps of mine.",
+      description: "One employee workspace for HR, finance, assets, help desk and project work. It replaces two of my earlier apps.",
       technologies: ["TypeScript", "Next.js", "NestJS", "PostgreSQL", "Docker"],
       category: "fullstack", featured: true, status: "in-progress" as const,
       images: ["/projects/nexora-screen.webp"], date: "2026-05-05",
@@ -419,12 +419,12 @@ export const portfolioConfig = {
     { id: "english", name: "English", proficiency: "Professional working proficiency" }
   ],
 
-  // ─── NOW, USES AND STUDY PLAN ─────────────────────────────────────────────
+  // ─── NOW, USES AND CAREER PLAN ────────────────────────────────────────────
   extras: {
     now: [
-      "Working as an SDET at CloudAssert.",
-      "Hardening EverGreen One for a first pilot with one business.",
-      "Starting a Python backend study plan on 1 January 2027.",
+      "Working across testing and development as an SDET at CloudAssert.",
+      "Preparing EverGreen One for a first pilot with one business.",
+      "Beginning the first stage of my career plan, Python backend engineering, in January 2027.",
     ],
     uses: [
       "Testing: Playwright, Selenium, TestCafe, K6 and Postman.",
@@ -438,25 +438,25 @@ export const portfolioConfig = {
     // Only planned or in-progress study belongs here. Move a topic to `skills`
     // once you can build, explain, debug and deploy something with it.
     learning: {
-      intro: "A plan, not a list of skills. A topic moves up to the lists above once I can build, explain, debug and deploy something with it.",
+      intro: "Where I am heading: from testing into backend and applied AI engineering. These are goals, not skills I claim today. Each stage ends with something built and tested.",
       stages: [
         {
           period: "Jan – Mar 2027",
-          title: "Python backend",
-          topics: ["Python in depth", "SQL and PostgreSQL", "FastAPI", "SQLAlchemy and Alembic", "Authentication", "pytest", "Docker and CI/CD", "LLM basics"],
-          outcome: "A public pytest and Playwright repository, then a multi-tenant SaaS billing backend, load-tested with K6.",
+          title: "Python backend engineering",
+          topics: ["Advanced Python", "SQL and PostgreSQL", "FastAPI", "SQLAlchemy and Alembic", "Authentication", "pytest", "Docker and CI/CD", "LLM fundamentals"],
+          outcome: "Publish a pytest and Playwright test suite, then build a multi-tenant billing backend and load-test it with K6.",
         },
         {
           period: "Apr – Jun 2027",
-          title: "Applied AI and cloud",
-          topics: ["RAG and vector search", "Agents and MCP", "AI evaluation and safety", "AWS", "TypeScript and Next.js refresh"],
-          outcome: "A knowledge assistant that cites its sources and is tested for wrong answers, and a full-stack AI product.",
+          title: "Applied AI and cloud engineering",
+          topics: ["RAG and vector search", "Agents and MCP", "AI evaluation and safety", "AWS", "Full-stack TypeScript"],
+          outcome: "Build a knowledge assistant that cites its sources and is tested for wrong answers, then a full-stack AI product.",
         },
         {
           period: "From Jul 2027",
-          title: "Data and platform",
+          title: "Data and platform engineering",
           topics: ["Data pipelines", "Machine learning", "Kubernetes", "Observability", "System design"],
-          outcome: "A data and analytics platform, with priorities reviewed after the first two stages.",
+          outcome: "Build a data and analytics platform. I will review this stage after the first two.",
         },
       ],
     },

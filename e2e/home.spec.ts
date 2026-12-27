@@ -20,13 +20,52 @@ test('the server already sends the Editorial theme, so nothing flashes on load',
 test('primary navigation points to sections in reading order', async ({ page }) => {
   await page.goto('/')
   const nav = page.getByRole('navigation', { name: 'Primary navigation' })
-  const targets = ['projects', 'research', 'skills', 'about', 'contact']
+  const targets = ['projects', 'about', 'skills', 'research', 'career-plan', 'contact']
   for (const id of targets) await expect(nav.locator(`a[href="/#${id}"]`)).toHaveCount(1)
   const tops = await page.evaluate((ids) => ids.map((id) => document.getElementById(id)!.getBoundingClientRect().top), targets)
   expect([...tops].sort((a, b) => a - b)).toEqual(tops)
   await nav.getByRole('link', { name: 'Work' }).click()
   await expect(page).toHaveURL(/#projects$/)
 })
+
+for (const { name, width } of [{ name: 'desktop', width: 1440 }, { name: 'phone', width: 390 }]) {
+  test(`every section link works on every click on ${name}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 850 })
+    const phone = width < 960
+    const openMenu = async () => { if (phone) await page.getByRole('button', { name: 'Open navigation' }).click() }
+    const nav = page.getByRole('navigation', { name: phone ? 'Mobile sections' : 'Primary navigation' })
+    // The section must land right below the header, with nothing of the previous one showing.
+    const expectAt = async (id: string) => {
+      await expect(page).toHaveURL(new RegExp(`/#${id}$`))
+      await expect.poll(() => page.evaluate((target) => {
+        const gap = Math.abs(document.getElementById(target)!.getBoundingClientRect().top - document.querySelector('.ed-header-wrap')!.getBoundingClientRect().bottom)
+        const atPageEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1
+        return gap <= 2 || (atPageEnd && gap < 60)
+      }, id), { message: `${id} should be right below the header` }).toBe(true)
+    }
+    const toTop = () => page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+    await page.goto('/')
+    const work = page.getByRole('link', { name: 'See the work' })
+    await work.click(); await expectAt('projects')
+    await toTop()
+    await work.click(); await expectAt('projects')
+    for (const [label, id] of [['Work', 'projects'], ['Experience', 'about'], ['Skills', 'skills'], ['Research', 'research'], ['Career plan', 'career-plan'], ['Contact', 'contact']]) {
+      for (let click = 0; click < 2; click++) {
+        await toTop()
+        await openMenu()
+        await nav.getByRole('link', { name: label, exact: true }).click()
+        await expectAt(id)
+      }
+    }
+    // After a refresh the address already has the section in it.
+    await page.reload(); await toTop()
+    await openMenu(); await nav.getByRole('link', { name: 'Contact', exact: true }).click(); await expectAt('contact')
+    // From another page.
+    await page.goto('/resume/')
+    await openMenu(); await nav.getByRole('link', { name: 'Skills', exact: true }).click(); await expectAt('skills')
+    await page.goBack(); await expect(page).toHaveURL(/\/resume\/?$/)
+  })
+}
 
 test('selected work, research and credentials are shown', async ({ page }) => {
   await page.goto('/')
@@ -53,7 +92,7 @@ for (const width of [1440, 1024, 768, 390]) {
   test(`header, headings and footer share one left edge at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/')
-    const edges = await page.evaluate(() => ['.ed-brand', '.ed-hero__title', ...['projects', 'research', 'skills', 'learning', 'about', 'contact'].map((id) => `#${id} h2`), '.ed-colophon > span', '.explore-footer nav']
+    const edges = await page.evaluate(() => ['.ed-brand', '.ed-hero__title', ...['projects', 'about', 'skills', 'research', 'career-plan', 'contact'].map((id) => `#${id} h2`), '.ed-colophon > span', '.explore-footer nav']
       .map((selector) => Math.round(document.querySelector(selector)!.getBoundingClientRect().left)))
     expect(Math.max(...edges) - Math.min(...edges), edges.join(', ')).toBeLessThanOrEqual(1)
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
@@ -74,10 +113,10 @@ test('the menu marks the section being read', async ({ page }) => {
   await expect(page.getByRole('navigation', { name: 'Primary navigation' }).getByRole('link', { name: 'Skills' })).toHaveAttribute('aria-current', 'location')
 })
 
-test('study topics are presented as a plan and never listed as skills', async ({ page }) => {
+test('career plan topics are shown as goals and never listed as skills', async ({ page }) => {
   await page.goto('/')
-  await expect(page.locator('#learning')).toContainText('A plan, not a list of skills')
-  await expect(page.locator('#learning li')).toHaveCount(3)
+  await expect(page.locator('#career-plan')).toContainText('goals, not skills I claim today')
+  await expect(page.locator('#career-plan li')).toHaveCount(3)
   const claimed = await page.locator('#skills li').allTextContents()
   const planned = portfolioConfig.extras.learning.stages.flatMap((stage) => stage.topics)
   expect(claimed.length).toBeGreaterThan(10)
@@ -86,7 +125,7 @@ test('study topics are presented as a plan and never listed as skills', async ({
 
 test('sections, portrait and resume resolve', async ({ page, request }) => {
   await page.goto('/')
-  for (const id of ['home', 'projects', 'research', 'skills', 'learning', 'about', 'contact']) await expect(page.locator(`section#${id}`)).toHaveCount(1)
+  for (const id of ['home', 'projects', 'about', 'skills', 'research', 'career-plan', 'contact']) await expect(page.locator(`section#${id}`)).toHaveCount(1)
   for (const asset of ['/Gokul_S_Resume.pdf', '/profile-portrait.png', ...portfolioConfig.projects.map((project) => project.images[0])]) {
     expect((await request.get(asset)).ok(), `${asset} should load`).toBeTruthy()
   }

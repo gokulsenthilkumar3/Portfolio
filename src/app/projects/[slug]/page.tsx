@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { ArrowLeft, ArrowUpRight, Github } from 'lucide-react'
+import { ArrowUpRight, Github } from 'lucide-react'
 import { getPublishedPortfolio } from '@/lib/server/portfolio'
 import { ResultsTable } from '@/components/portfolio/ResultsTable'
 import { ReadingProgress } from '@/components/shared/ReadingProgress'
@@ -40,8 +40,7 @@ export default async function ProjectCaseStudy({ params }: Props) {
       <ReadingProgress />
       <div className="case-study__shell">
         <nav aria-label="Breadcrumb"><Link href="/">Home</Link> / <Link href="/#projects">Projects</Link> / <span aria-current="page">{project.title}</span></nav>
-        <Link href="/#projects" className="case-study__back" data-no-transition><ArrowLeft aria-hidden="true" /> All projects</Link>
-        <p className="case-study__eyebrow">{project.kind === 'research' ? 'Research' : 'Project note'} / {status}</p>
+        <p className="case-study__eyebrow">{project.kind === 'research' ? 'Research' : 'Project'} / {status}</p>
         <h1>{project.title}</h1>
         <p className="case-study__intro">{project.description}</p>
         <div className="case-study__links">
@@ -59,17 +58,17 @@ export default async function ProjectCaseStudy({ params }: Props) {
 
         <div className="case-study__grid">
           <div className="case-study__body">
-            <section id="problem"><p className="case-study__label">The problem</p><h2>Why this exists</h2><p>{project.problem || project.description}</p></section>
-            <section id="contribution"><p className="case-study__label">My contribution</p><h2>What I worked on</h2><p>{project.responsibility || 'See the repository for the current implementation and project history.'}</p></section>
-            <section id="evidence"><p className="case-study__label">Current evidence</p><h2>What is there today</h2><p>{project.evidence || 'The linked repository is the source of truth for the current state of this project.'}</p>{project.results && <ResultsTable results={project.results} />}</section>
-            {project.nextSteps && <section id="next-steps"><p className="case-study__label">Still to do</p><h2>Where it goes next</h2><p>{project.nextSteps}</p></section>}
+            <section id="problem"><h2>The problem</h2><p>{project.problem || project.description}</p></section>
+            <section id="contribution"><h2>My contribution</h2><p>{project.responsibility || 'See the repository for the current implementation and project history.'}</p></section>
+            <section id="evidence"><h2>What works today</h2><p>{project.evidence || 'The linked repository is the source of truth for the current state of this project.'}</p>{project.results && <ResultsTable results={project.results} />}</section>
+            {project.nextSteps && <section id="next-steps"><h2>What comes next</h2><p>{project.nextSteps}</p></section>}
           </div>
           <aside className="case-study__aside" aria-label="Project facts">
-            <nav aria-label="Table of contents"><a href="#problem">The problem</a><a href="#contribution">My contribution</a><a href="#evidence">Current evidence</a>{project.nextSteps && <a href="#next-steps">Next steps</a>}</nav>
+            <nav aria-label="Table of contents"><a href="#problem">The problem</a><a href="#contribution">My contribution</a><a href="#evidence">What works today</a>{project.nextSteps && <a href="#next-steps">What comes next</a>}</nav>
             <div><span>Status</span><strong>{status}</strong></div>
-            {project.sourceReviewedAt && <div><span>Source reviewed</span><strong>{project.sourceReviewedAt}</strong></div>}
+            {project.sourceReviewedAt && <div><span>Last checked</span><strong>{project.sourceReviewedAt}</strong></div>}
             <div><span>Stack and methods</span><div className="case-study__tags">{(project.technologies || project.tech || []).map((item) => <span key={item}>{item}</span>)}</div></div>
-            <p>Descriptions reflect the repository state at the review date. Roadmap items are not presented as shipped features.</p>
+            <p>I checked this page against the code on the date above. Planned features are described as planned.</p>
           </aside>
         </div>
         <nav className="case-study__links" aria-label="More projects">{previous && <Link href={'/projects/' + previous.id}>← {previous.title}</Link>}{next && <Link href={'/projects/' + next.id}>{next.title} →</Link>}</nav>

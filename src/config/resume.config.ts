@@ -9,10 +9,10 @@ export const resumeConfig = {
   headline: 'Software Development Engineer in Test (SDET)',
   phone: '+91 6369671252',
   summary:
-    'SDET who writes test automation in Playwright, Selenium and C#, runs K6 load tests and builds quality gates in Azure DevOps. Builds full-stack and backend products outside work with Python (FastAPI), TypeScript and PostgreSQL. Growing towards backend and applied AI engineering, with testing as the foundation.',
+    'SDET working across testing and development: manual and smoke testing, automated checks in Playwright, Selenium and C#, K6 performance tests, bug fixes and interface design. Builds full-stack and backend products outside work with Python (FastAPI), TypeScript and PostgreSQL. Growing towards backend and applied AI engineering.',
   skills: [
-    { group: 'Test automation', items: ['Playwright', 'Selenium', 'TestCafe', 'Jest', 'pytest', 'Postman', 'API testing', 'End-to-end testing', 'Regression testing'] },
-    { group: 'Performance testing', items: ['K6', 'Load testing'] },
+    { group: 'Testing', items: ['Manual testing', 'Smoke testing', 'Regression testing', 'API testing', 'End-to-end testing', 'Load testing'] },
+    { group: 'Test automation', items: ['Playwright', 'Selenium', 'TestCafe', 'Jest', 'pytest', 'Postman', 'K6'] },
     { group: 'Languages', items: ['C#', 'Python', 'TypeScript', 'JavaScript', 'SQL', 'Java'] },
     { group: 'Backend and data', items: ['.NET', 'FastAPI', 'SQLAlchemy', 'NestJS', 'Node.js', 'Prisma', 'REST APIs', 'PostgreSQL', 'MySQL', 'MongoDB', 'Redis'] },
     { group: 'Frontend', items: ['React', 'Next.js', 'Tailwind CSS', 'Electron'] },
@@ -41,11 +41,17 @@ export const resumeConfig = {
       url: 'https://github.com/gokulsenthilkumar3/Trader/tree/version1',
       points: ['Trade data platform with JWT login, tenant isolation, Alembic migrations and an LLM advisor that answers from stored trade records. Over 80 pytest tests run in GitHub Actions against PostgreSQL and Redis.'],
     },
+    {
+      name: 'Portfolio Website',
+      stack: ['TypeScript', 'Next.js', 'Playwright', 'GitHub Actions'],
+      url: 'https://github.com/gokulsenthilkumar3/Portfolio',
+      points: ['Playwright tests cover navigation, forms, editing and phone layouts, and run in GitHub Actions.'],
+    },
   ],
   research: {
     title: 'Advancing Forex Prediction with Transformer Based Deep Learning Models',
     label: 'M.Sc project',
-    text: 'Compared GRU, Informer and Temporal Fusion Transformer models in PyTorch. Re-tested them in 2026 on five unseen years (6,474 forecasts) and found that none beat a simple "no change" forecast.',
+    text: 'Compared GRU, Informer and Temporal Fusion Transformer models in PyTorch. A 2026 re-test on 6,474 unseen forecasts found that none beat a "no change" forecast.',
   },
   /** Shown beside the degree. */
   grade: 'CGPA 7.82/10',

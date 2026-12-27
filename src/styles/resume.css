@@ -21,7 +21,7 @@
   #resume#resume :is(p, h3, section, div, ul) { margin: 0 !important; padding: 0 !important; border: 0 !important; }
   #resume#resume h1 { font-size: 18pt !important; line-height: 1.15 !important; font-weight: 700 !important; margin: 0 !important; }
   #resume#resume .resume-headline { font-size: 10.5pt !important; margin: 1pt 0 2pt !important; }
-  #resume#resume h2 { font-size: 10pt !important; font-weight: 700 !important; margin: 6pt 0 2.5pt !important; padding: 0 0 1pt !important; border: 0 !important; border-bottom: 0.75pt solid #888 !important; break-after: avoid; }
+  #resume#resume h2 { font-size: 10pt !important; font-weight: 700 !important; margin: 4.5pt 0 2pt !important; padding: 0 0 1pt !important; border: 0 !important; border-bottom: 0.75pt solid #888 !important; break-after: avoid; }
   #resume#resume h3 { font-weight: 700 !important; break-after: avoid; }
   #resume#resume .resume-meta { color: #444 !important; }
   #resume#resume a { text-decoration: none !important; }
@@ -29,5 +29,5 @@
   #resume#resume li { display: list-item !important; margin: 0 !important; padding: 0 !important; border: 0 !important; }
   #resume#resume li::before { content: none !important; }
   #resume#resume .resume-entry { break-inside: avoid; }
-  #resume#resume .resume-entry + .resume-entry { margin-top: 3pt !important; }
+  #resume#resume .resume-entry + .resume-entry { margin-top: 2pt !important; }
 }

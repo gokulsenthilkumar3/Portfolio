@@ -6,12 +6,14 @@ import { Menu, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useAdmin } from '@/components/admin/AdminProvider'
 import { isPublicPost } from '@/lib/blog'
+import { useSectionLinks } from '@/lib/hooks/use-section-links'
 
 const LINKS = [
   { label: 'Work', href: '/#projects', prefixMatch: '/projects' },
-  { label: 'Research', href: '/#research' },
+  { label: 'Experience', href: '/#about' },
   { label: 'Skills', href: '/#skills' },
-  { label: 'About', href: '/#about' },
+  { label: 'Research', href: '/#research' },
+  { label: 'Career plan', href: '/#career-plan' },
   { label: 'Writing', href: '/blog/', prefixMatch: '/blog' },
 ]
 
@@ -23,6 +25,7 @@ export function EditorialIndexHeader() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [reading, setReading] = useState('')
   const isHome = pathname === '/'
+  useSectionLinks()
 
   useEffect(() => {
     if (!isHome) return
@@ -33,6 +36,13 @@ export function EditorialIndexHeader() {
     sections.forEach((section) => observer.observe(section))
     return () => observer.disconnect()
   }, [isHome])
+
+  useEffect(() => {
+    if (!mobileOpen) return
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') setMobileOpen(false) }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [mobileOpen])
 
   const currentLink = (link: typeof LINKS[number]) => {
     if (link.prefixMatch && pathname?.startsWith(link.prefixMatch)) return 'page' as const

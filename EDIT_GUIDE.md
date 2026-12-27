@@ -12,11 +12,11 @@ After publishing, check the home page, `/projects/<slug>` pages, `/api/portfolio
 
 Before pushing local changes, run `npm run type-check`, `npm run lint`, `npm run build`, and `npm run test:e2e -- --workers=1`. The EverGreen Yarn-Management work is a separate Git repository and must be reviewed, committed, and pushed from that checkout independently.
 
-## Theme, skills and study plan
+## Theme, skills and career plan
 
 - **Theme:** visitors always see Editorial. The older themes only open as a preview for the current browser tab: `/?design=cinematic` (Obsidian) or `/?design=grid`.
 - **Skills:** set `usage` to `work` or `projects`. Leave out anything you are still learning.
-- **Study plan:** edit `extras.learning` (Pages tab in the editor). Move a topic to Skills only when you can build, explain, debug and deploy something with it.
+- **Career plan:** edit `extras.learning` (Pages tab in the editor). Move a topic to Skills only when you can build, explain, debug and deploy something with it.
 - **Research results:** the table comes from `results` on the research project. The numbers come from `summary.json` in the separate Forex-Research folder.
 - **Project screens:** the home page shows `images[0]` for selected projects. Use a 1600 x 1000 WebP in `public/projects/` with sample data only, never real customer or personal data, and set `mediaType` to `screenshot`. Images marked `concept` stay hidden in Editorial.
 

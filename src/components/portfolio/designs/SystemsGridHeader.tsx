@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { FileText, Menu, X } from 'lucide-react'
 import { useState } from 'react'
+import { useSectionLinks } from '@/lib/hooks/use-section-links'
 import { useAdmin } from '@/components/admin/AdminProvider'
 import { getAvailabilityDisplay, getShortIdentity } from '@/lib/portfolio-helpers'
 
@@ -17,6 +18,7 @@ const GRID_LINKS = [
 
 export function SystemsGridHeader() {
   const pathname = usePathname()
+  useSectionLinks()
   const { portfolioData } = useAdmin()
   const { personal } = portfolioData
   const [mobileOpen, setMobileOpen] = useState(false)
