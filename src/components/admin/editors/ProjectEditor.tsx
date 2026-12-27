@@ -217,8 +217,8 @@ function ProjectForm({
             { key: 'responsibility', label: 'My contribution', textarea: true },
             { key: 'evidence', label: 'What is implemented today', textarea: true },
             { key: 'nextSteps', label: 'What remains to do', textarea: true },
-            { key: 'mediaCaption', label: 'Image provenance / caption', textarea: true },
-            { key: 'sourceReviewedAt', label: 'Source reviewed (month and year)', textarea: false },
+            { key: 'mediaCaption', label: 'Image caption', textarea: true },
+            { key: 'sourceReviewedAt', label: 'Last updated (month and year)', textarea: false },
           ] as const).map(f => (
             <div key={f.key}>
               <label htmlFor={`proj-${f.key}`} className="block text-[11px] text-gray-400 mb-1">{f.label}</label>

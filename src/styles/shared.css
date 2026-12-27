@@ -51,12 +51,6 @@ body {
 .case-study__body h2 { margin-bottom: 1.25rem; font-size: clamp(1.7rem, 3vw, 2.8rem); font-weight: 400; letter-spacing: -.04em; }
 .case-study__body p:last-child { max-width: 64ch; color: #aaa69f; font-size: 1rem; line-height: 1.8; }
 .case-study__aside { align-self: start; position: sticky; top: 7rem; padding: 1.5rem; border: 1px solid rgba(255,255,255,.12); background: #111; }
-.case-study__aside > div { display: grid; gap: .5rem; margin-bottom: 1.6rem; }
-.case-study__aside > div > span { color: #96928a; font-size: .7rem; text-transform: uppercase; letter-spacing: .1em; }
-.case-study__aside strong { font-weight: 400; }
-.case-study__aside > p { color: #96928a; font-size: .75rem; line-height: 1.6; }
-.case-study__tags { display: flex; flex-wrap: wrap; gap: .4rem; }
-.case-study__tags span { border: 1px solid rgba(212,168,83,.25); color: #d4a853; border-radius: 2rem; padding: .35rem .6rem; font-size: .7rem; }
 @media (max-width: 800px) {
   .case-study__grid { grid-template-columns: 1fr; }
   .case-study__aside { position: static; }

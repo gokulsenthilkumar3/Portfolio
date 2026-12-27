@@ -16,7 +16,7 @@ export const portfolioConfig = {
     heroHeading: "I test the seams. <em>Then I build.</em>",
     aboutManifesto: "At work I test releases and help fix what breaks. In my own time I build the kind of software I would want to test.",
     tagline: "SDET at CloudAssert, working across testing and development. Outside work, I design and build full-stack products. Next, I am moving into Python backend engineering and applied AI.",
-    bio: "I started in frontend development and moved into quality engineering. At CloudAssert I do manual and smoke testing, automate some of the checks, fix bugs and design parts of the interface. My projects range from business software to developer tools, and each one says which parts work today and which are still planned.",
+    bio: "I started in frontend development and moved into quality engineering. At CloudAssert I do manual and smoke testing, automate some of the checks, fix bugs and design parts of the interface. My projects range from business software to developer tools.",
     email: "gokulsenthilkumar3@gmail.com",
     emailZoho: "gokulsenthilkumar3@zohomail.in",
     location: "Sivanmalai, Tamil Nadu, India",
@@ -130,32 +130,32 @@ export const portfolioConfig = {
     {
       id: "evergreen", title: "EverGreen One",
       description: "Business software for yarn and textile companies, joining stock, production, job work, GST invoicing and customer ledgers in one place.",
-      technologies: ["TypeScript", "React", "NestJS", "Prisma"],
+      technologies: ["TypeScript", "React", "NestJS", "Prisma", "PostgreSQL", "Electron"],
       category: "fullstack", featured: true, status: "in-progress" as const, stage: "On trial",
       images: ["/projects/evergreen-screen.webp"], date: "2026-02-08",
       links: {},
-      problem: "Yarn and MSME teams need stock, production, billing, and customer records in one workflow.",
-      responsibility: "Integrating operations and billing workspaces.",
-      evidence: "The core system is built: a NestJS API, a React web app and a packaged Windows desktop app, in English and Tamil. One trial user has access today."
-      ,nextSteps: "Finish hardening the system during the trial.",
-      mediaCaption: "The real EverGreen interface with sample data.",
+      problem: "A yarn mill weighs cotton at the gate, tests it, stores it, spins it, sends some out for job work and bills the customer. When each step has its own notebook or spreadsheet, stock and accounts stop matching, and nobody can say where a lot went.",
+      responsibility: "I designed and built the whole product: the database, the NestJS API, the React web app, the Windows desktop app and the tests. I also built the separate admin portal I use to manage customers and licences.",
+      evidence: "A mill can record cotton coming in, follow each lot through production and job work, track stock, raise GST invoices and see what each customer owes. It runs in the browser or offline on Windows, in English and Tamil. One trial user has access today.",
+      nextSteps: "Prove the full path from the gate to the accounts in a real mill, connect the weighbridge and test the Tally export with an accountant. Support for rice, oil and textile mills is being built.",
+      mediaCaption: "The EverGreen One dashboard in a demo workspace.",
       mediaType: "screenshot" as const,
-      sourceReviewedAt: "Sep 2026"
+      sourceReviewedAt: "Dec 2026"
     },
     {
       id: "ultimate", title: "GrowthTrack Ultimate",
       description: "A personal workspace for health, finance, work and family that keeps its data on your own computer.",
-      technologies: ["JavaScript", "TypeScript", "React", "Docker"],
+      technologies: ["TypeScript", "React", "Express", "SQLite", "Electron"],
       category: "fullstack", featured: true, status: "in-progress" as const, stage: "Released",
       images: ["/projects/ultimate-screen.webp"], date: "2026-09-14",
       links: {},
-      problem: "Personal operations are scattered across separate applications.",
-      responsibility: "Integrating independent products through one private workspace and gateway.",
-      evidence: "Windows desktop versions 2.0.1 and 2.0.2 were released in November 2026. My ideas app, Idea Vault, is now part of this project, and its ideas can be imported into Notes. The other companion apps are still in progress."
-      ,nextSteps: "Finish the companion apps and connect them to the main workspace. Several planned areas are not built yet.",
-      mediaCaption: "The real GrowthTrack interface with sample data.",
+      problem: "Health, money, work and family details usually sit in many separate apps, each with its own login and its own copy of your data. I wanted one place for all of it, on my own computer.",
+      responsibility: "I designed and built the main app, its API and database, the Windows version and the gateway that connects the companion apps. I also moved my earlier ideas app, Idea Vault, into it.",
+      evidence: "Goals, habits, tasks, notes, health, training and finance work in one app, along with a 3D body model that follows your measurements. Windows versions 2.0.1 and 2.0.2 came out in November 2026.",
+      nextSteps: "Release version 2.0.6 with the fixes made since then, then finish the family, shares and forex companion apps so they feel like one product.",
+      mediaCaption: "The GrowthTrack skills page in a demo workspace.",
       mediaType: "screenshot" as const,
-      sourceReviewedAt: "Sep 2026"
+      sourceReviewedAt: "Dec 2026"
     },
     {
       id: "nexora", title: "Nexora",
@@ -164,11 +164,11 @@ export const portfolioConfig = {
       category: "fullstack", featured: true, status: "in-progress" as const, stage: "In development",
       images: ["/projects/nexora-screen.webp"], date: "2026-05-05",
       links: {},
-      problem: "People, workplace, and support processes live in disconnected systems.",
-      responsibility: "Combining the former applications around one identity, one permission model and one PostgreSQL database, and building the test suite that guards the merge.",
-      evidence: "The main modules have working screens, APIs and row-level tenant security. In the last full test run, 1,473 tests passed and 25 failed. CI adds secret scanning, code analysis and dynamic security checks.",
-      nextSteps: "Get the failing tests to zero, then migrate real HR data. It is not in production.",
-      mediaCaption: "The real Nexora interface with sample data.",
+      problem: "In a small company, leave, payroll, laptops, support tickets and project work often live in different tools. People enter the same details again and again, and approvals get lost between them.",
+      responsibility: "I merged two of my earlier apps into one, with a single login, one set of permissions and one PostgreSQL database. I built the services and screens, and the tests that protect the merge.",
+      evidence: "Staff records, leave, payroll records, expenses, assets, help desk, projects and a wiki work in one app, and each company's data is kept apart inside the database.",
+      nextSteps: "Finish testing it for every type of user, then move real HR data across and go live with a first company. Sending salary payments through a bank comes later.",
+      mediaCaption: "A Nexora project board in a demo workspace.",
       mediaType: "screenshot" as const,
       sourceReviewedAt: "Dec 2026"
     },
@@ -179,10 +179,10 @@ export const portfolioConfig = {
       category: "tools", featured: false, status: "in-progress" as const, stage: "Prototype",
       images: [], date: "2026-06-26",
       links: {},
-      problem: "I wanted to understand how a language works end to end, from source text to running code, by building one.",
-      responsibility: "Designing the language and writing the parser, type checker, VM, command line tool and language server.",
-      evidence: "A working prototype: about 10,000 lines of Rust with a parser, Hindley-Milner type inference, a bytecode VM, a VS Code extension and 166 tests.",
-      nextSteps: "The memory model, effect system and package manager are designed but not built yet.",
+      problem: "I use programming languages every day but did not know what happens between typing code and seeing it run. Building one was the most direct way to learn, and I wanted its error messages to be in plain English.",
+      responsibility: "I designed the language and built each part in Rust: the parser, the type checker, the virtual machine that runs the code, the command line tool and the editor support.",
+      evidence: "You can write, check, format and run small programs with functions, loops, structs and arrays. The type checker works out most types by itself, and a VS Code extension shows errors as you type. It is about 10,000 lines of Rust.",
+      nextSteps: "Build the parts that exist only as designs: the memory safety model, effect tracking and the package manager. It runs on a virtual machine today and does not produce native programs.",
       sourceReviewedAt: "Dec 2026"
     },
     {
@@ -192,50 +192,50 @@ export const portfolioConfig = {
       category: "fullstack", featured: false, status: "in-progress" as const, stage: "In development",
       images: [], date: "2026-09-13",
       links: { github: "https://github.com/gokulsenthilkumar3/AgroOS" },
-      problem: "Farm data, sales, and logistics are often managed in separate tools.",
-      responsibility: "Building the shared platform and module foundations.",
-      evidence: "The repository contains a Next.js app, Prisma schema, and automated test setup; the roadmap marks further modules as MVP work."
-      ,nextSteps: "Turn roadmap modules into verified user flows, especially where field operations, sales, and logistics need to share data.",
-      sourceReviewedAt: "Sep 2026"
+      problem: "A farm business may track crops in a notebook, sales on the phone and cold storage through a middleman. With nothing joined up, it is hard to see problems early or know what the farm really earns.",
+      responsibility: "I designed the platform and built the Next.js app, the database model, the roles and permissions for each organisation, the farm screens and the tests.",
+      evidence: "With a demo account you can manage farms, crops, livestock, eggs, finance and alerts, and see weather, market prices and simple advice for the crop.",
+      nextSteps: "Connect real sensors and online payments, then try one complete journey with a real farmer, from harvest to cold storage to sale.",
+      sourceReviewedAt: "Dec 2026"
     },
     {
       id: "forgeos", title: "ForgeOS",
-      description: "One evolving browser workspace for 14 developer tools, including VaultIQ and StackForge.",
-      technologies: ["TypeScript", "Go", "PostgreSQL", "pnpm"],
+      description: "One browser workspace for 15 developer tools, including VaultIQ and StackForge.",
+      technologies: ["TypeScript", "Next.js", "NestJS", "PostgreSQL", "Docker"],
       category: "fullstack", featured: false, status: "in-progress" as const, stage: "In development",
       images: [], date: "2026-09-13",
       links: {},
-      problem: "Separate tools made workspace setup and product navigation fragmented.",
-      responsibility: "Unifying modules, shared navigation, and workspace configuration.",
-      evidence: "VaultIQ and StackForge have working entry points in the shared UI; the migration checklist still lists unfinished parity work."
-      ,nextSteps: "Finish module parity, simplify the shared workspace experience, and document which of the former standalone tools are fully integrated.",
-      sourceReviewedAt: "Sep 2026"
+      problem: "Developers jump between many small tools for commits, screenshots, regular expressions, load tests and AI prompts. Each one has its own setup and login, and none of them share anything.",
+      responsibility: "I brought my separate tools into one app with a shared login, workspaces, navigation and database. I also built the background runner that lets a tool keep working after you close the page.",
+      evidence: "15 tools open inside one workspace, and you can switch off the ones you do not need. For example, you can compare text, folders and screenshots, test regular expressions, generate starter projects and watch whether a site is up. Each covers the everyday basics.",
+      nextSteps: "Bring over the missing features tool by tool, starting with running load tests in the background. Today that tool only writes the script.",
+      sourceReviewedAt: "Dec 2026"
     },
     {
       id: "verilexai", title: "VeriLex AI",
-      description: "A research and productivity workspace for Indian audit, tax, document review, and legal compliance teams.",
-      technologies: ["TypeScript", "Next.js", "Prisma"],
+      description: "A workspace that keeps audit, wealth and legal records together for people with ties to more than one country.",
+      technologies: ["TypeScript", "Next.js", "Prisma", "Supabase"],
       category: "ai", featured: false, status: "in-progress" as const, stage: "In development",
       images: [], date: "2026-05-31",
       links: {},
-      problem: "Audit evidence, tax work, documents, and compliance research need reviewable context.",
-      responsibility: "Combining those workflows in a single application.",
-      evidence: "The repository includes a Next.js app and Prisma data model. AI output is explicitly a draft for professional review."
-      ,nextSteps: "Build reviewable evidence trails around the draft-generation workflow and keep professional sign-off explicit.",
-      sourceReviewedAt: "Sep 2026"
+      problem: "Someone who lives in one country and owns assets in another has audit papers, asset records and legal questions in different places. Mixing up which country's rules apply is an easy and costly mistake.",
+      responsibility: "I designed and built the app: the data model that keeps people, countries and cases separate, private file uploads, the screens and the tests.",
+      evidence: "You can add people and their countries, track assets in each currency, organise audits and legal matters, and store private evidence files. A public page links to official legal sources for India, the US, the EU and Singapore. It does not calculate tax or give legal advice.",
+      nextSteps: "Move to a hosted PostgreSQL database and private storage, then have qualified tax and legal reviewers check it before anyone relies on it.",
+      sourceReviewedAt: "Dec 2026"
     },
     {
       id: "findthemnow", title: "FindThemNow",
-      description: "A lightweight missing-person search and safety web app with a modular JavaScript interface and offline-ready features.",
-      technologies: ["JavaScript", "HTML", "CSS", "Service Worker"],
+      description: "A web app for reporting missing people, where a reviewer checks every case before the public can see it.",
+      technologies: ["JavaScript", "Supabase", "PostgreSQL", "Playwright"],
       category: "web", featured: false, status: "in-progress" as const, stage: "Prototype",
       images: [], date: "2026-03-31",
       links: {},
-      problem: "Search and emergency information need to be quick to find, especially on limited connections.",
-      responsibility: "Building the client-side interface, accessibility, and offline-friendly structure.",
-      evidence: "The repository contains a working static web app, JavaScript modules, a manifest, and a service worker; its broader AI and law-enforcement ambitions are not represented here as shipped features."
-      ,nextSteps: "Validate the emergency-information flow with real users before treating the more ambitious matching and coordination ideas as product capabilities.",
-      sourceReviewedAt: "Sep 2026"
+      problem: "When someone goes missing, reports spread quickly without checks, and wrong or old details can cause harm. Families need one clear page, and the public needs a safe way to share what they saw.",
+      responsibility: "I designed and built the web app, the database rules that keep private reports private, the review process and the tests.",
+      evidence: "A family can sign in by email, save a private report with photos and send it for review. Once approved, the case can be searched and shared, and people can report sightings, which are reviewed too.",
+      nextSteps: "Put it online, then improve the process with people who handle these cases. It does not contact the police, so a family should always do that first.",
+      sourceReviewedAt: "Dec 2026"
     },
     {
       id: "velo", title: "Velo",
@@ -244,26 +244,26 @@ export const portfolioConfig = {
       category: "mobile", featured: false, status: "in-progress" as const, stage: "Prototype",
       images: ["/projects/velo-screen.png"], date: "2026-09-13",
       links: { github: "https://github.com/gokulsenthilkumar3/Velo" },
-      problem: "Local riders and operators need clearer access to scooter availability, reservations, and fleet information.",
-      responsibility: "Designing the product and implementing the static rider-facing prototype.",
-      evidence: "The repository includes a responsive rider UI prototype and product specifications; the planned Android app and backend are not yet implemented."
-      ,nextSteps: "Test the rider discovery and reservation flow with operators; backend, fleet operations, and a native app remain proposed work.",
-      mediaCaption: "Captured from the repository's static rider UI prototype. Scooter markers and availability are sample interface data, not a live fleet.",
+      problem: "In smaller Indian cities, short trips often depend on finding an auto or owning a bike. Shared scooters could help, but only if riders can see what is nearby, how much charge it has and where they may park.",
+      responsibility: "I wrote the product plan and system design, then designed and built the rider screens in plain HTML, CSS and JavaScript.",
+      evidence: "In the prototype you can search and filter scooters, see them on a map, check battery, price and parking rules, and hold one for 10 minutes with a live countdown.",
+      nextSteps: "Show the booking flow to riders and a local operator first. If it holds up, build the server and the Android app.",
+      mediaCaption: "The rider screen in the Velo prototype.",
       mediaType: "prototype" as const,
-      sourceReviewedAt: "Sep 2026"
+      sourceReviewedAt: "Dec 2026"
     },
     {
       id: "os", title: "OS",
-      description: "Phase-zero research and architecture for a capability-based operating system with a proposed microkernel and live-update model.",
-      technologies: ["Systems Research", "Architecture", "RFCs"],
-      category: "tools", featured: false, status: "planned" as const, stage: "Research",
+      description: "Research and early Rust code for an operating system where every program gets only the permissions it is given.",
+      technologies: ["Rust", "Operating systems", "Design documents"],
+      category: "tools", featured: false, status: "planned" as const, stage: "Early prototype",
       images: [], date: "2026-06-26",
       links: {},
-      problem: "The project explores security, update, and AI-workload constraints in operating-system design.",
-      responsibility: "Documenting architecture, research questions, roadmap gates, and prototype directions.",
-      evidence: "The repository describes phase zero as research and architecture, not a completed operating system."
-      ,nextSteps: "Use the research questions and architecture gates to scope a first measurable prototype.",
-      sourceReviewedAt: "Sep 2026"
+      problem: "On most systems, a program you run can reach far more than it needs, and many updates need a restart. I wanted to study whether a small kernel with strict permissions could avoid both.",
+      responsibility: "I wrote the design documents, the roadmap and the research questions, and built the first Rust experiments.",
+      evidence: "Five design proposals are written. A small Rust prototype can hand out permissions, limit them and take them back, and the first kernel parts exist as code with unit tests. It does not start on a computer yet.",
+      nextSteps: "Measure existing systems for a fair comparison, finish the live update experiment, then get the kernel to start in an emulator.",
+      sourceReviewedAt: "Dec 2026"
     },
     {
       id: "tradebridge", title: "TradeBridge",
@@ -272,10 +272,10 @@ export const portfolioConfig = {
       category: "fullstack", featured: false, status: "in-progress" as const, stage: "In development",
       images: [], date: "2026-12-18",
       links: { github: "https://github.com/gokulsenthilkumar3/Trader/tree/version1" },
-      problem: "Tariffs, trade figures and buyer details sit in many separate public sources, which is hard work for a small exporter.",
-      responsibility: "Building the FastAPI backend, the database migrations, the Next.js screens and the tests.",
-      evidence: "It loads official data: world trade flows for 2022 to 2024, import tariffs and trade agreements. Login, separation between companies, landed cost estimates, tariff alerts and an advisor that answers from stored records are built. More than 80 pytest tests run in GitHub Actions against PostgreSQL and Redis.",
-      nextSteps: "Put it online and test it with a real exporter. It is not in production.",
+      problem: "A small exporter has to work out which country to sell to, what duty applies, what shipping will cost and whether a buyer is safe to deal with. The answers sit in many separate public sources that are hard to read.",
+      responsibility: "I built the FastAPI backend, the programs that load official data, the Next.js screens, the company accounts and permissions, and the tests.",
+      evidence: "It compares markets using official trade figures for 2022 to 2024 and estimates the full cost of a shipment, including duty, tax and freight. It checks company names against sanctions lists and sends an alert when a duty changes. Companies can also request quotes and place orders.",
+      nextSteps: "Put it online and test it with a real exporter. Some rates are averages or a few years old, so a customs broker should confirm them.",
       sourceReviewedAt: "Dec 2026"
     },
     {
@@ -285,22 +285,22 @@ export const portfolioConfig = {
       category: "web", featured: false, status: "in-progress" as const, stage: "Prototype",
       images: [], date: "2026-10-03",
       links: { github: "https://github.com/gokulsenthilkumar3/EcoLoop" },
-      problem: "Residents need one place to schedule collections, find bins and report waste problems.",
-      responsibility: "Building the browser app, the Node.js API, accounts and the integration tests.",
-      evidence: "Accounts, pickup requests, complaints, nearby bins and rewards work on a local server. Tests check that one account cannot see another's data.",
-      nextSteps: "Photo recognition, notifications and the collector and city portals are planned, not built.",
+      problem: "Residents often do not know when waste will be collected, where the nearest bin is or whether anyone read their complaint. That makes recycling harder than it should be.",
+      responsibility: "I designed and built the browser app, the Node.js server, the accounts and the test that checks them.",
+      evidence: "You can create an account, book a pickup, send a complaint, find nearby bins and spend reward points. Each account sees only its own data.",
+      nextSteps: "Build the screens for collectors and city staff, so that a request reaches someone who can act on it. Waste photo recognition and notifications come after that.",
       sourceReviewedAt: "Dec 2026"
     },
     {
       id: "portfolio", title: "This portfolio",
-      description: "The site you are reading, with a private editor, version history and automated browser tests.",
+      description: "The site you are reading, with its own editor and version history.",
       technologies: ["TypeScript", "Next.js", "React", "Playwright"],
       category: "web", featured: false, status: "in-progress" as const, stage: "Live",
       images: [], date: "2024-08-06",
       links: { github: "https://github.com/gokulsenthilkumar3/Portfolio" },
-      problem: "A portfolio should say plainly what works and what does not, and stay easy to update.",
-      responsibility: "Everything: design, code, content and tests.",
-      evidence: "Playwright tests cover navigation, the contact form, editing, publishing, the resume and phone layouts, and run in GitHub Actions.",
+      problem: "My old site was slow to update, so it was always behind my work. I wanted one that shows what I am building now and takes minutes to change.",
+      responsibility: "I did all of it: the design, the code, the writing, the private editor and the tests.",
+      evidence: "I can edit any section, preview it, publish it and go back to an earlier version without touching code. It also builds my resume, and it works well on a phone, a laptop and a large monitor.",
       nextSteps: "Publish the first articles.",
       sourceReviewedAt: "Dec 2026"
     },
@@ -313,8 +313,8 @@ export const portfolioConfig = {
       images: [], date: "2025-04-01",
       links: {},
       problem: "Can these models forecast tomorrow's exchange rate better than simply assuming it will not change? The original project did not make that comparison clearly enough, so in December 2026 I tested it again.",
-      responsibility: "I rebuilt the pipeline so that each input window holds one currency and only uses prices known on that day. The models train on past years and are tested on a later year they have not seen, five times over. Automated tests check for look-ahead errors, and that each model can learn a pattern when one exists. I also replayed the newer version of the app, with its simpler tree-based models, over 6,604 forecasts from January 2021 to April 2026. Its safety check kept the \"no change\" forecast in 318 of 320 monthly tests, and every model used alone did slightly worse.",
-      evidence: "In the re-test, none of the models beat a \"no change\" forecast, and they picked the right direction about half the time. With daily prices alone, the more complex models added nothing.",
+      responsibility: "I rebuilt the pipeline so that each input window holds one currency and only uses prices known on that day. The models train on past years and are tested on a later year they have not seen, five times over. Automated tests check for look-ahead errors, and that each model can learn a pattern when one exists. I then replayed the newer version of the app, with its simpler tree-based models, over prices from 2021 to April 2026.",
+      evidence: "In the re-test, none of the models beat a \"no change\" forecast, and they picked the right direction about half the time. With daily prices alone, the more complex models added nothing. The newer app gave the same answer over 6,604 forecasts from January 2021 to April 2026: its safety check kept the \"no change\" forecast in 318 of 320 monthly tests.",
       results: {
         caption: "6,474 next-day forecasts for five US dollar pairs, 2021 to 2025. One basis point (bps) is 0.01%. Theil's U below 1 would mean better than \"no change\"; every 95% interval includes 1. Neural models are averaged over three runs.",
         columns: ["Model", "Average error (bps)", "Theil's U", "Direction right"],
@@ -397,7 +397,7 @@ export const portfolioConfig = {
     // Only planned or in-progress study belongs here. Move a topic to `skills`
     // once you can build, explain, debug and deploy something with it.
     learning: {
-      intro: "Where I am heading: from testing into backend and applied AI engineering. These are goals, not skills I claim today. Each stage ends with something built and tested.",
+      intro: "Where I am heading: from testing into backend and applied AI engineering. Each stage ends with something built and tested.",
       stages: [
         {
           period: "Jan – Mar 2027",
@@ -415,7 +415,7 @@ export const portfolioConfig = {
           period: "From Jul 2027",
           title: "Data and platform engineering",
           topics: ["Data pipelines", "Machine learning", "Kubernetes", "Observability", "System design"],
-          outcome: "Build a data and analytics platform. I will review this stage after the first two.",
+          outcome: "Build a data and analytics platform.",
         },
       ],
     },

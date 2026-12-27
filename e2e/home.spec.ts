@@ -81,7 +81,6 @@ test('selected work shows real screens, and never concept art', async ({ page })
   const featured = portfolioConfig.projects.filter((project) => project.featured)
   expect(featured.map((project) => project.mediaType)).toEqual(['screenshot', 'screenshot', 'screenshot'])
   await expect(page.locator('.ed-feature__shot img')).toHaveCount(3)
-  await expect(page.getByText('The screens are the real apps, filled with sample data.')).toBeVisible()
   for (const shot of await page.locator('.ed-feature__shot img').all()) {
     await shot.scrollIntoViewIfNeeded()
     await expect.poll(() => shot.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
@@ -149,7 +148,7 @@ test('the menu marks the section being read', async ({ page }) => {
 
 test('career plan topics are shown as goals and never listed as skills', async ({ page }) => {
   await page.goto('/now/')
-  await expect(page.locator('#career-plan')).toContainText('goals, not skills I claim today')
+  await expect(page.locator('#career-plan')).toContainText('Where I am heading')
   await expect(page.locator('#career-plan li')).toHaveCount(3)
   await page.goto('/')
   await expect(page.locator('#career-plan')).toHaveCount(0)
@@ -186,8 +185,11 @@ test('mobile menu opens, navigates and does not overflow', async ({ page }) => {
 test('each current project has a readable case study and source link', async ({ page, request }) => {
   await page.goto('/projects/velo')
   await expect(page.getByRole('heading', { level: 1, name: 'Velo' })).toBeVisible()
-  await expect(page.getByText(/planned Android app and backend are not yet implemented/i)).toBeVisible()
-  await expect(page.getByText(/static rider UI prototype/i)).toBeVisible()
+  await expect(page.getByText(/build the server and the Android app/i)).toBeVisible()
+  const facts = page.getByRole('complementary', { name: 'Project facts' })
+  await expect(facts.getByText('Prototype', { exact: true })).toBeVisible()
+  await expect(facts.getByText('Public on GitHub')).toBeVisible()
+  await expect(page.getByText(/I checked this page|Last checked/i)).toHaveCount(0)
   await expect(page.getByRole('link', { name: /View repository/i })).toHaveAttribute('href', 'https://github.com/gokulsenthilkumar3/Velo')
   const data = await (await request.get('/api/portfolio')).json()
   expect(data.projects.filter((project: { id: string }) => project.id !== 'forex-prediction')).toHaveLength(13)
@@ -231,7 +233,7 @@ test('Writing stays out of navigation until an article is published', async ({ p
 test('certification dates say when a credential has expired', () => {
   const cert = { id: 'x', name: 'X', issuer: 'Y', issued: 'Oct 2025', expires: 'Oct 2026' }
   expect(formatCertificationDates(cert, new Date('2026-10-31T12:00:00Z'))).toBe('Oct 2025 · Valid until Oct 2026')
-  expect(formatCertificationDates(cert, new Date('2026-11-01T00:00:00Z'))).toBe('Oct 2025 · Expired Oct 2026')
+  expect(formatCertificationDates(cert, new Date('2026-11-01T00:00:00Z'))).toBe('Issued Oct 2025')
   expect(formatCertificationDates({ id: 'x', name: 'X', issuer: 'Y' })).toBe('')
 })
 

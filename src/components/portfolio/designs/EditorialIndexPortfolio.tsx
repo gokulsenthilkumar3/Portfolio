@@ -136,7 +136,6 @@ export function EditorialIndexPortfolio({ companyLinks }: { companyLinks: Record
                 </article>
               ))}
             </div>
-            {selected.some((project) => project.mediaType === 'screenshot') && <p className="ed-features__note">The screens are the real apps, filled with sample data.</p>}
 
             <Link href="/projects/" className="ed-all-link">
               <strong>See all {allProjects.length} projects</strong>

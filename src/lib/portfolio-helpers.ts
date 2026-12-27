@@ -65,13 +65,14 @@ export function getFeaturedProjects(projects: Project[]): Project[] {
   return featured.length ? featured : current.slice(0, 4)
 }
 
-/** Issue and expiry text, e.g. "Oct 2025 · Expired Oct 2026". Valid through the end of the expiry month. */
+/** e.g. "Oct 2025 · Valid until Oct 2026". After the expiry month only "Issued Oct 2025" is shown. */
 export function formatCertificationDates(cert: Certification, now = new Date()): string {
   const parts = cert.issued ? [cert.issued] : []
   if (cert.expires) {
     const expiry = new Date(`1 ${cert.expires} UTC`)
     const expired = !Number.isNaN(expiry.getTime()) && now.getTime() >= Date.UTC(expiry.getUTCFullYear(), expiry.getUTCMonth() + 1, 1)
-    parts.push(`${expired ? 'Expired' : 'Valid until'} ${cert.expires}`)
+    if (expired) return cert.issued ? `Issued ${cert.issued}` : ''
+    parts.push(`Valid until ${cert.expires}`)
   }
   return parts.join(' · ')
 }

@@ -487,11 +487,6 @@ html[data-design="editorial"] :focus-visible {
   font-size: 0.96rem;
 }
 
-.ed-features__note {
-  color: #6b675f;
-  font-size: 0.9rem;
-}
-
 /* All projects */
 .ed-all-link {
   display: flex;
@@ -1465,14 +1460,70 @@ html[data-design="editorial"] .case-study__media img {
   border-color: #cfc9bc;
 }
 
-html[data-design="editorial"] .case-study__tags span {
-  border-radius: 0;
-  border-color: #cfc9bc;
-  color: #b0421f;
+.case-study__facts {
+  display: grid;
+  margin: 0;
+  padding-top: 0.4rem;
+  border-top: 1px solid #dbd6cb;
+}
+
+.case-study__facts > div {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 0.7rem 0;
+  font-size: 0.96rem;
+  line-height: 1.5;
+}
+
+.case-study__facts dt,
+.case-study__facts dd span {
+  color: #6b675f;
+}
+
+.case-study__facts dd {
+  margin: 0;
+  color: #191816;
+}
+
+.case-study__facts dd strong,
+.case-study__built h2 {
+  font-weight: 600;
+}
+
+.case-study__facts dd span {
+  display: block;
+  font-size: 0.9rem;
+}
+
+.case-study__built {
+  margin-top: 0.4rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid #dbd6cb;
+}
+
+html[data-design="editorial"] .case-study .case-study__built h2 {
+  margin: 0 0 0.7rem;
   font-family: inherit;
-  font-size: 0.94rem;
-  text-transform: none;
+  font-size: 0.96rem;
+  line-height: 1.5;
   letter-spacing: 0;
+}
+
+.case-study__built ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.case-study__built li {
+  padding: 0.2rem 0.6rem;
+  background: #efeae0;
+  color: #3f3b36;
+  font-size: 0.9rem;
 }
 
 html[data-design="editorial"] .case-study__links a {
@@ -1484,8 +1535,6 @@ html[data-design="editorial"] .case-study__links a {
 }
 
 html[data-design="editorial"] .case-study__eyebrow,
-html[data-design="editorial"] .case-study__aside > div > span,
-html[data-design="editorial"] .case-study__aside > p,
 html[data-design="editorial"] .case-study__media figcaption {
   color: #6b675f;
   font-family: inherit;

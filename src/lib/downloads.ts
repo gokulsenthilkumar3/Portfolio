@@ -3,7 +3,7 @@ export type ReleaseResult = { state: 'available' | 'not-published' | 'private' |
 /** Real desktop apps only. `version` and `access` show until the repository has a public release. */
 export const downloadableProjects = [
   { id: 'ultimate', repository: 'Ultimate', platform: 'Windows', version: 'Version 2.0.2, November 2026.', access: 'The repository is private, so I share the installer on request.' },
-  { id: 'evergreen', repository: 'Evergreen', platform: 'Windows and web', version: 'On trial with one user.', access: 'I can show it with sample data.' },
+  { id: 'evergreen', repository: 'Evergreen', platform: 'Windows and web', version: 'On trial with one user.', access: 'Ask me for a demo.' },
 ]
 
 export function releaseAssets(repository: string, release: Record<string, unknown>): DownloadAsset[] {
