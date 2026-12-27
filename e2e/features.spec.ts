@@ -16,7 +16,8 @@ test('project browsing and command navigation work on a short mobile screen', as
   await dialog.getByRole('link', { name: 'Resume', exact: true }).click()
   await page.waitForURL('**/resume/')
   await expect(page.locator('.resume-page')).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Print / save PDF' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Download PDF' })).toHaveAttribute('href', '/Gokul_S_Resume.pdf')
+  await expect(page.getByRole('button', { name: 'Print', exact: true })).toBeVisible()
 })
 
 test('contact retains a failed message and clears it after a successful retry', async ({ page }) => {

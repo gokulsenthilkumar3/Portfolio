@@ -32,7 +32,7 @@ test('selected work, research and credentials are shown', async ({ page }) => {
   await page.goto('/')
   await expect(page.locator('.ed-feature h3')).toHaveText(['EverGreen One', 'GrowthTrack Ultimate', 'Nexora'])
   await expect(page.locator('#research').getByRole('heading', { level: 2 })).toContainText('Advancing Forex Prediction')
-  await expect(page.locator('#research').getByText(/Presented at the IEEE CIFEr conference/)).toBeVisible()
+  await expect(page.locator('body')).not.toContainText(/IEEE|CIFEr/)
   await expect(page.locator('#research table tbody tr').first()).toContainText('No change')
   await expect(page.getByText('Microsoft Certified: Azure Data Scientist Associate')).toBeVisible()
 })

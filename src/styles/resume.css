@@ -1,0 +1,33 @@
+/* Screen: each theme keeps its own look. */
+.resume-page .resume-headline { font-size: 1.15rem; }
+.resume-page :is(.resume-contact, .resume-meta) { overflow-wrap: anywhere; }
+.resume-page .resume-actions { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; align-items: center; margin: 1.5rem 0 0; }
+.resume-page .resume-actions a[download] { border: 1px solid currentColor; padding: 0.55rem 1rem; font-weight: 600; }
+
+/* Print and PDF: one plain resume, whatever theme is open. #resume outranks the theme rules. */
+@media print {
+  @page { size: A4; margin: 10mm 14mm; }
+  html:has(#resume), html:has(#resume) body { background: #fff !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; }
+  html:has(#resume) body * { visibility: visible; }
+  html:has(#resume) :is(header, footer, .no-print, .explore-footer, .site-footer, [data-sonner-toaster]) { display: none !important; }
+  html:has(#resume) #main-content { margin: 0 !important; padding: 0 !important; min-height: 0 !important; }
+  #resume#resume { display: block !important; width: 100% !important; max-width: none !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; background: #fff !important; }
+  #resume#resume, #resume#resume * {
+    color: #111 !important; background: none !important; font-family: Arial, Helvetica, sans-serif !important;
+    font-size: 8.8pt !important; line-height: 1.32 !important; letter-spacing: 0 !important; text-transform: none !important;
+    font-variant-ligatures: none !important; font-style: normal !important; box-shadow: none !important; border-radius: 0 !important;
+    max-width: none !important; opacity: 1 !important; transform: none !important; animation: none !important;
+  }
+  #resume#resume :is(p, h3, section, div, ul) { margin: 0 !important; padding: 0 !important; border: 0 !important; }
+  #resume#resume h1 { font-size: 18pt !important; line-height: 1.15 !important; font-weight: 700 !important; margin: 0 !important; }
+  #resume#resume .resume-headline { font-size: 10.5pt !important; margin: 1pt 0 2pt !important; }
+  #resume#resume h2 { font-size: 10pt !important; font-weight: 700 !important; margin: 6pt 0 2.5pt !important; padding: 0 0 1pt !important; border: 0 !important; border-bottom: 0.75pt solid #888 !important; break-after: avoid; }
+  #resume#resume h3 { font-weight: 700 !important; break-after: avoid; }
+  #resume#resume .resume-meta { color: #444 !important; }
+  #resume#resume a { text-decoration: none !important; }
+  #resume#resume ul { list-style: disc !important; padding-left: 11pt !important; }
+  #resume#resume li { display: list-item !important; margin: 0 !important; padding: 0 !important; border: 0 !important; }
+  #resume#resume li::before { content: none !important; }
+  #resume#resume .resume-entry { break-inside: avoid; }
+  #resume#resume .resume-entry + .resume-entry { margin-top: 3pt !important; }
+}

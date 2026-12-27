@@ -160,8 +160,8 @@ export const portfolioConfig = {
       location: "Coimbatore, Tamil Nadu, India",
       period: { start: "2025-08-01", present: true },
       description: "Full-time SDET ensuring robust quality gates and test automation frameworks.",
-      achievements: ["Developing automated regression coverage and performance checks for release workflows"],
-      technologies: ["K6", "Azure DevOps", "Selenium", "TestCafe"],
+      achievements: ["Write automated regression tests in Playwright, Selenium and C# for release workflows", "Run K6 performance tests and integrate quality gates into Azure DevOps pipelines"],
+      technologies: ["Playwright", "C#", "Selenium", "TestCafe", "K6", "Azure DevOps"],
       type: "full-time" as const,
     },
     {
@@ -171,7 +171,7 @@ export const portfolioConfig = {
       location: "Coimbatore, Tamil Nadu, India",
       period: { start: "2024-08-01", end: "2025-07-31", present: false },
       description: "Worked on Selenium automation, K6 performance checks, and Azure DevOps quality gates.",
-      achievements: ["Built test automation and performance-checking workflows as part of the quality team"],
+      achievements: ["Built Selenium test automation and K6 performance-checking workflows as part of the quality team"],
       technologies: ["K6", "Azure DevOps", "Selenium"],
       type: "internship" as const,
     },
@@ -345,7 +345,7 @@ export const portfolioConfig = {
     {
       id: "forex-prediction", title: "Advancing Forex Prediction with Transformer Based Deep Learning Models",
       kind: "research" as const,
-      description: "My M.Sc project compared GRU, Informer and Temporal Fusion Transformer models for forecasting exchange rates. Presented at the IEEE CIFEr conference.",
+      description: "My M.Sc project compared GRU, Informer and Temporal Fusion Transformer models for forecasting exchange rates.",
       technologies: ["Python", "PyTorch", "Time series", "pytest"], category: "ai",
       featured: false, status: "completed" as const,
       images: ["/projects/forex-prediction.webp"], date: "2025-04-01",

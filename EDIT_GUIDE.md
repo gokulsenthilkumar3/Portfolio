@@ -19,3 +19,10 @@ Before pushing local changes, run `npm run type-check`, `npm run lint`, `npm run
 - **Study plan:** edit `extras.learning` (Pages tab in the editor). Move a topic to Skills only when you can build, explain, debug and deploy something with it.
 - **Research results:** the table comes from `results` on the research project. The numbers come from `summary.json` in the separate Forex-Research folder.
 - **Concept art:** hidden on project pages in Editorial. Set `mediaType` to `screenshot` once you add a real screen.
+
+## Resume
+
+- The resume page, its print view and `public/Gokul_S_Resume.pdf` share one layout, whichever theme is open. It is a single plain column so resume scanners can read it.
+- Jobs, education and certificates come from `src/config/portfolio.config.ts`. The phone number, summary, skills and project points are in `src/config/resume.config.ts`.
+- After a change run `npm run resume`. It rebuilds the PDF, reads it back, and stops if text is missing or it no longer fits one page. If a dev server is already running, set `RESUME_URL=http://localhost:3000` first.
+- Changes published from the admin editor update the page but not the PDF. Make them in the config file too, then rebuild.
