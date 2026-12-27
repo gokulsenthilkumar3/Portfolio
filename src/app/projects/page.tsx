@@ -24,7 +24,7 @@ export default async function ProjectsPage() {
             <li key={project.id}>
               {project.images[0] && project.mediaType !== 'concept' ? (
                 <Link href={`/projects/${project.id}/`} className="ed-timeline__shot" tabIndex={-1} aria-hidden="true">
-                  <ProjectShot crop id={project.id} title={project.title} src={project.images[0]} alt="" sizes="(max-width: 640px) 110vw, 340px" />
+                  <ProjectShot id={project.id} src={project.cardImage || project.images[0]} alt="" sizes="(max-width: 640px) 90vw, 400px" />
                 </Link>
               ) : <span className="ed-timeline__shot ed-timeline__shot--text" aria-hidden="true">{project.kind === 'research' ? 'M.Sc' : project.title}</span>}
               <div>

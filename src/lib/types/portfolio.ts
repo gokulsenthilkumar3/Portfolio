@@ -36,6 +36,8 @@ export interface Project {
   tech?: string[]
   technologies?: string[]
   images: string[]
+  /** Close-up used on cards and in the project list. */
+  cardImage?: string
   icon?: string
   links: {
     live?: string

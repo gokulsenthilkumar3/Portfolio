@@ -116,7 +116,7 @@ export function EditorialIndexPortfolio({ companyLinks }: { companyLinks: Record
                 <article key={project.id} className="ed-feature">
                   {project.mediaType !== 'concept' && project.images[0] && (
                     <Link href={`/projects/${project.id}`} className="ed-feature__shot" tabIndex={-1} aria-hidden="true">
-                      <ProjectShot crop id={project.id} title={project.title} src={project.images[0]} alt="" sizes={index === 0 ? '(max-width: 960px) 110vw, 900px' : '(max-width: 960px) 110vw, 700px'} />
+                      <ProjectShot id={project.id} src={project.cardImage || project.images[0]} alt="" sizes={index === 0 ? '(max-width: 960px) 90vw, 760px' : '(max-width: 960px) 90vw, 620px'} />
                     </Link>
                   )}
                   <div className="ed-feature__main">

@@ -406,67 +406,32 @@ html[data-design="editorial"] :focus-visible {
   align-self: start;
 }
 
-/* A product screen in a paper window on a soft colour. Cards show a closer crop. */
+/* A product screen on a mat in the site's own colours. Multiply turns pure white into paper. */
 .shot {
-  --tone: #e4d9bf;
   display: block;
-  overflow: hidden;
-  padding: clamp(1rem, 4%, 3rem);
-  background: var(--tone);
+  padding: 5.5%;
+  background: #e6dfd1;
 }
 
-.shot[data-tone="sage"] { --tone: #cbd6c6; }
-.shot[data-tone="clay"] { --tone: #e5cbbb; }
-.shot[data-tone="slate"] { --tone: #cbd3d9; }
-.shot[data-tone="olive"] { --tone: #d8d8ba; }
-.shot[data-tone="rose"] { --tone: #e2cfcb; }
+.shot[data-tone="clay"] {
+  background: #ead5c9;
+}
 
 .shot__window {
   display: block;
   overflow: hidden;
-  border-radius: 0.5rem;
-  background: #fbf9f4;
-  box-shadow: 0 0 0 1px rgb(25 24 22 / 12%), 0 1.1rem 2.4rem -1rem rgb(25 24 22 / 38%);
-  transition: transform 260ms ease;
-}
-
-.shot__bar {
-  display: block;
-  padding: 0.45rem 0.9rem;
-  border-bottom: 1px solid #dbd6cb;
-  color: #6b675f;
-  font-size: 0.8rem;
-  line-height: 1.4;
+  isolation: isolate;
+  border-radius: 0.3rem;
+  background: #fcf9f3;
+  box-shadow: 0 0 0 1px rgb(25 24 22 / 14%), 0 0.9rem 1.8rem -0.9rem rgb(25 24 22 / 35%);
 }
 
 .shot img {
   display: block;
   width: 100%;
   height: auto;
-}
-
-.shot[data-crop] {
-  aspect-ratio: 16 / 10;
-  padding: 7% 0 0 7%;
-}
-
-.shot[data-crop] .shot__window {
-  width: 122%;
-  border-radius: 0.5rem 0 0;
-}
-
-a:hover > .shot[data-crop] .shot__window {
-  transform: translate(-0.35rem, -0.35rem);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .shot__window {
-    transition: none;
-  }
-
-  a:hover > .shot[data-crop] .shot__window {
-    transform: none;
-  }
+  filter: saturate(0.82) sepia(0.03);
+  mix-blend-mode: multiply;
 }
 
 .ed-feature__title {
@@ -583,7 +548,7 @@ a:hover > .shot[data-crop] .shot__window {
 
 @media (min-width: 641px) {
   .ed-timeline--shots li {
-    grid-template-columns: clamp(11rem, 24%, 17rem) minmax(0, 1fr) 9.5rem;
+    grid-template-columns: clamp(12rem, 32%, 23rem) minmax(0, 1fr) 9.5rem;
     align-items: center;
     gap: 0.8rem 2.25rem;
   }
@@ -593,16 +558,11 @@ a:hover > .shot[data-crop] .shot__window {
   display: block;
 }
 
-.ed-timeline__shot .shot__bar {
-  padding: 0.2rem 0.6rem;
-  font-size: 0.65rem;
-}
-
 .ed-timeline__shot--text {
   display: grid;
   place-items: center;
   aspect-ratio: 16 / 10;
-  background: #cbd3d9;
+  background: #e6dfd1;
   color: var(--ed-ink);
   font-family: var(--ed-serif);
   font-size: 2rem;

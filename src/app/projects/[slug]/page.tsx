@@ -63,7 +63,7 @@ export default async function ProjectCaseStudy({ params }: Props) {
 
         {project.images[0] && !isConcept && (
           <figure className="case-study__media">
-            <ProjectShot id={project.id} title={project.title} src={project.images[0]} alt={project.mediaCaption || `${project.title} screen`} sizes="(max-width: 900px) 92vw, 1100px" priority />
+            <ProjectShot id={project.id} src={project.images[0]} alt={project.mediaCaption || `${project.title} screen`} sizes="(max-width: 900px) 92vw, 1100px" priority />
             {project.mediaCaption && <figcaption>{project.mediaCaption}</figcaption>}
           </figure>
         )}
@@ -77,7 +77,7 @@ export default async function ProjectCaseStudy({ params }: Props) {
               <div className="case-study__more">
                 {project.moreScreens.map((screen) => (
                   <figure key={screen.src}>
-                    <ProjectShot id={project.id} title={project.title} src={screen.src} alt={screen.caption} sizes="(max-width: 900px) 92vw, 720px" />
+                    <ProjectShot id={project.id} src={screen.src} alt={screen.caption} sizes="(max-width: 900px) 92vw, 720px" />
                     <figcaption>{screen.caption}</figcaption>
                   </figure>
                 ))}

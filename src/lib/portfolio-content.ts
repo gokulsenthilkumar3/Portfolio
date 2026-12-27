@@ -47,6 +47,7 @@ const projectSchema = z.object({
   tech: z.array(shortText).optional(),
   technologies: z.array(shortText).optional(),
   images: z.array(mediaPath).max(8),
+  cardImage: mediaPath.optional(),
   icon: shortText.optional(),
   links: z.object({ github: optionalWebUrl, live: optionalWebUrl, demo: optionalWebUrl }),
   featured: z.boolean(),
