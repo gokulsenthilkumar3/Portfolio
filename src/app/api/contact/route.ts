@@ -114,15 +114,15 @@ export async function POST(req: NextRequest) {
       ok: true,
       message: record.autoReply === 'sent'
         ? 'Message sent! A confirmation is on its way to your inbox.'
-        : 'Message sent! I\'ll reply within 24h.',
+        : 'Message sent. I will reply by email.',
     })
   }
   if (stored) {
-    return NextResponse.json({ ok: true, message: 'Message received! I\'ll reply within 24h.' })
+    return NextResponse.json({ ok: true, message: 'Message received. I will reply by email.' })
   }
 
   return NextResponse.json(
-    { ok: false, fallback: true, message: 'The message could not be delivered. Please email me directly using the address below.' },
+    { ok: false, fallback: true, message: `Your message could not be delivered. Please email me at ${personal.email}.` },
     { status: 503 },
   )
 }

@@ -106,6 +106,20 @@ test('the full project list uses the whole page width', async ({ page }) => {
   expect(Math.abs(list - row)).toBeLessThanOrEqual(1)
 })
 
+test('the contact letter is addressed, and the email address stays on one line', async ({ page }) => {
+  await page.goto('/')
+  const letter = page.locator('#contact form')
+  await expect(letter).toContainText(portfolioConfig.personal.name)
+  for (const width of [1440, 1024, 768, 390, 360]) {
+    await page.setViewportSize({ width, height: 850 })
+    const lines = await page.locator('#contact').getByRole('link', { name: portfolioConfig.personal.email }).evaluate((link) => link.getClientRects().length)
+    expect(lines, `${width}px`).toBe(1)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), `${width}px`).toBeLessThanOrEqual(0)
+  }
+  await letter.getByRole('button', { name: 'Send message' }).click()
+  await expect(letter.getByRole('textbox', { name: 'Name', exact: true })).toBeFocused()
+})
+
 test('the menu marks the section being read', async ({ page }) => {
   await page.goto('/')
   await page.locator('#skills').scrollIntoViewIfNeeded()

@@ -52,7 +52,7 @@ export function useContactForm(email: string) {
 
       form.reset()
       setStatus('success')
-      setStatusMessage(result.message || 'Message sent! I’ll reply within 24h.')
+      setStatusMessage(result.message || 'Message sent. I will reply by email.')
     } catch {
       setStatus('error')
       setStatusMessage('Unable to send right now. Please email me directly.')

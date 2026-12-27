@@ -54,7 +54,7 @@ export const portfolioConfig = {
     secondaryTitle: "Full-Stack Dev",
     secondarySkills: ["React", "Next.js", "PERN", "Node.js"],
     contactHeading: "Get in touch.",
-    contactDesc: "I am settled in my current role and not looking for a new one. If a project here raises a question or an idea, I would be glad to hear from you.",
+    contactDesc: "Ask about a project, request a demo or share an idea. I am not looking for a new role right now.",
   },
 
   // ─── THEME & APPEARANCE ─────────────────────────────────────────────────────

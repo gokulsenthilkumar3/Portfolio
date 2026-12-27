@@ -33,6 +33,11 @@ export function EditorialIndexPortfolio() {
   const categories = Array.from(new Set(allProjects.map((project) => project.category)))
   const listed = category === 'all' ? allProjects : allProjects.filter((project) => project.category === category)
   const { learning } = extras
+  const profileLinks = [
+    { label: 'GitHub', url: personal.github },
+    { label: 'LinkedIn', url: personal.linkedin },
+    { label: 'X', url: personal.twitter },
+  ].filter((link): link is { label: string; url: string } => Boolean(link.url))
   const currentJob = experiences.find((job) => job.period.present)
   const skillColumns = [
     { label: 'At work', note: 'Used in my role at CloudAssert.', items: skills.filter((skill) => skill.usage === 'work') },
@@ -282,85 +287,59 @@ export function EditorialIndexPortfolio() {
         <EditableSection label="Contact" onEdit={() => openAdminPanel('personal')}>
           <section id="contact" className="ed-contact" aria-labelledby="ed-contact-heading">
             <div className="ed-contact__info">
-              <h2 id="ed-contact-heading" className="ed-section__title">
-                {about.contactHeading}
-              </h2>
-              <p className="ed-section__intro">{about.contactDesc}</p>
-
-              <div className="ed-direct-email">
-                                <div className="ed-direct-email__row">
-                  <a href={`mailto:${personal.email}`} data-no-transition>
-                    {personal.email}
-                  </a>
-                  <button
-                    type="button"
-                    onClick={copyEmail}
-                    aria-label={copied ? 'Email copied' : 'Copy email address'}
-                    className="ed-btn-outline"
-                  >
-                    {copied ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
-                    <span>{copied ? 'Copied' : 'Copy'}</span>
-                  </button>
+              <div>
+                <h2 id="ed-contact-heading" className="ed-section__title">{about.contactHeading}</h2>
+                <p className="ed-section__intro">{about.contactDesc}</p>
+              </div>
+              <dl className="ed-contact__list">
+                <div className="ed-contact__email">
+                  <dt>Email</dt>
+                  <dd>
+                    <a href={`mailto:${personal.email}`} data-no-transition>{personal.email}</a>
+                    <button type="button" onClick={copyEmail} aria-label={copied ? 'Email copied' : 'Copy email address'}>
+                      {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+                      <span>{copied ? 'Copied' : 'Copy'}</span>
+                    </button>
+                  </dd>
                 </div>
-              </div>
-
-              <div className="ed-social-links">
-                {personal.github && (
-                  <a href={personal.github} target="_blank" rel="noreferrer" data-no-transition>
-                    GitHub
-                  </a>
-                )}
-                {personal.linkedin && (
-                  <a href={personal.linkedin} target="_blank" rel="noreferrer" data-no-transition>
-                    LinkedIn
-                  </a>
-                )}
-                {personal.twitter && (
-                  <a href={personal.twitter} target="_blank" rel="noreferrer" data-no-transition>
-                    X / Twitter
-                  </a>
-                )}
-              </div>
+                {profileLinks.map(({ label, url }) => (
+                  <div key={label}>
+                    <dt>{label}</dt>
+                    <dd><a href={url} target="_blank" rel="noreferrer" data-no-transition>{url.replace(/\/$/, '').split('/').pop()}</a></dd>
+                  </div>
+                ))}
+                <div><dt>Based in</dt><dd>{personal.location}</dd></div>
+              </dl>
             </div>
 
-            <form className="ed-form" onSubmit={submitContactForm}>
-              <div className="ed-form__row">
-                <label>
-                  <span>Name</span>
-                  <input name="name" type="text" autoComplete="name" placeholder="Your name" maxLength={120} required />
-                </label>
-                <label>
-                  <span>Email</span>
-                  <input name="email" type="email" autoComplete="email" placeholder="you@example.com" maxLength={254} required />
-                </label>
-              </div>
-              <label>
-                <span>Subject</span>
-                <input name="subject" type="text" placeholder="Topic or inquiry" maxLength={180} required />
+            <form className="ed-letter" onSubmit={submitContactForm} aria-labelledby="ed-contact-heading">
+              <p className="ed-letter__row"><span>To</span><strong>{personal.name}</strong></p>
+              <label className="ed-letter__row">
+                <span>Name</span>
+                <input name="name" type="text" autoComplete="name" maxLength={120} required />
               </label>
-              <label>
+              <label className="ed-letter__row">
+                <span>Email</span>
+                <input name="email" type="email" autoComplete="email" placeholder="So I can reply" maxLength={254} required />
+              </label>
+              <label className="ed-letter__row">
+                <span>Subject</span>
+                <input name="subject" type="text" placeholder="A project, a demo, an idea" maxLength={180} required />
+              </label>
+              <label className="ed-letter__message">
                 <span>Message</span>
-                <textarea
-                  name="message"
-                  rows={4}
-                  placeholder="Write a note..."
-                  minLength={10}
-                  maxLength={5000}
-                  required
-                />
+                <textarea name="message" rows={5} minLength={10} maxLength={5000} required />
               </label>
               <label className="ed-honeypot" aria-hidden="true">
                 <span>Website</span>
                 <input name="website" type="text" tabIndex={-1} autoComplete="off" />
               </label>
-              <div className="ed-form__actions">
+              <div className="ed-letter__actions">
                 <button type="submit" disabled={status === 'sending'} className="ed-btn-solid">
-                  {status === 'sending' && <LoaderCircle size={13} aria-hidden="true" className="is-spinning" />}
+                  {status === 'sending' && <LoaderCircle size={14} aria-hidden="true" className="is-spinning" />}
                   <span>{status === 'sending' ? 'Sending…' : 'Send message'}</span>
                 </button>
-                <p className={`ed-form__status is-${status}`} role="status" aria-live="polite">
-                  {statusMessage}
-                </p>
+                <p className={`ed-letter__status is-${status}`} role="status" aria-live="polite">{statusMessage}</p>
               </div>
             </form>
           </section>
