@@ -374,8 +374,8 @@ export const portfolioConfig = {
   // ─── SKILLS ─────────────────────────────────────────────────────────────────
   skills: [
     // Testing
-    { id: "selenium",    name: "Selenium",      category: "testing",  proficiency: 5, color: "#43B02A", icon: "🧪", usage: "work" as const },
     { id: "playwright",  name: "Playwright",    category: "testing",  proficiency: 4, color: "#2EAD33", icon: "🎭", usage: "work" as const },
+    { id: "selenium",    name: "Selenium",      category: "testing",  proficiency: 5, color: "#43B02A", icon: "🧪", usage: "work" as const },
     { id: "jest",        name: "Jest",          category: "testing",  proficiency: 4, color: "#C21325", icon: "✅", usage: "projects" as const },
     { id: "csharp",      name: "C# / .NET",     category: "backend",  proficiency: 3, color: "#512BD4", icon: "🔧", usage: "work" as const },
     // Frontend
@@ -426,7 +426,7 @@ export const portfolioConfig = {
       "Beginning the first stage of my career plan, Python backend engineering, in January 2027.",
     ],
     uses: [
-      "Testing: Playwright, Selenium, TestCafe and Postman.",
+      "Testing: Playwright is my current tool. I have also worked with Selenium, TestCafe and Postman.",
       "Development: TypeScript, React, Next.js, NestJS and Python.",
       "Data: PostgreSQL and Prisma.",
       "Delivery: Azure DevOps, GitHub Actions and Docker.",
