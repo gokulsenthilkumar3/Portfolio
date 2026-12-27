@@ -50,7 +50,7 @@ export const portfolioConfig = {
     skillsIntro: "Grouped by where I use them.",
     featuredTitle: "Quality Engineering",
     featuredDesc: "Manual, smoke and automated testing",
-    featuredLong: "At CloudAssert I test releases by hand and with smoke tests, automate some of the checks, run K6 performance tests, and work on bug fixes and interface design.",
+    featuredLong: "At CloudAssert I test releases by hand and with smoke tests, automate some of the checks, fix bugs, and improve features and the interface.",
     secondaryTitle: "Full-Stack Dev",
     secondarySkills: ["React", "Next.js", "PERN", "Node.js"],
     contactHeading: "Get in touch.",
@@ -160,8 +160,8 @@ export const portfolioConfig = {
       location: "Coimbatore, Tamil Nadu, India",
       period: { start: "2025-08-01", present: true },
       description: "SDET working across testing and development.",
-      achievements: ["Test product releases with manual, smoke and regression testing, and automate selected checks in Playwright, Selenium and C#", "Fix product bugs and design user interface changes alongside testing", "Run K6 performance tests and work with quality gates in Azure DevOps pipelines"],
-      technologies: ["Playwright", "C#", "Selenium", "TestCafe", "K6", "Azure DevOps"],
+      achievements: ["Test product releases with manual, smoke and regression testing, and automate selected checks in Playwright, Selenium and C#", "Fixed 20 product bugs and improved features and UI/UX", "Work with the team in Azure DevOps"],
+      technologies: ["Playwright", "C#", "Selenium", "TestCafe", "Azure DevOps"],
       type: "full-time" as const,
     },
     {
@@ -170,9 +170,9 @@ export const portfolioConfig = {
       role: "Software Development Engineer in Test (Internship)",
       location: "Coimbatore, Tamil Nadu, India",
       period: { start: "2024-08-01", end: "2025-07-31", present: false },
-      description: "Worked on Selenium automation, K6 performance checks, and Azure DevOps quality gates.",
-      achievements: ["Worked on Selenium automation and K6 performance checks as part of the quality team"],
-      technologies: ["K6", "Azure DevOps", "Selenium"],
+      description: "Worked on Selenium test automation as part of the quality team.",
+      achievements: ["Worked on Selenium test automation as part of the quality team"],
+      technologies: ["Selenium", "Azure DevOps"],
       type: "internship" as const,
     },
     {
@@ -201,8 +201,8 @@ export const portfolioConfig = {
       links: {},
       problem: "Yarn and MSME teams need stock, production, billing, and customer records in one workflow.",
       responsibility: "Integrating operations and billing workspaces.",
-      evidence: "The core system is built: a NestJS API, a React web app and a packaged Windows desktop app, in English and Tamil. It is not live with a customer yet."
-      ,nextSteps: "Finish hardening the system, then pilot it with one business.",
+      evidence: "The core system is built: a NestJS API, a React web app and a packaged Windows desktop app, in English and Tamil. One trial user has access today."
+      ,nextSteps: "Finish hardening the system during the trial.",
       mediaCaption: "The real EverGreen interface with sample data.",
       mediaType: "screenshot" as const,
       sourceReviewedAt: "Sep 2026"
@@ -376,7 +376,6 @@ export const portfolioConfig = {
     // Testing
     { id: "selenium",    name: "Selenium",      category: "testing",  proficiency: 5, color: "#43B02A", icon: "🧪", usage: "work" as const },
     { id: "playwright",  name: "Playwright",    category: "testing",  proficiency: 4, color: "#2EAD33", icon: "🎭", usage: "work" as const },
-    { id: "k6",          name: "K6",            category: "testing",  proficiency: 5, color: "#7D64FF", icon: "⚡", usage: "work" as const },
     { id: "jest",        name: "Jest",          category: "testing",  proficiency: 4, color: "#C21325", icon: "✅", usage: "projects" as const },
     { id: "csharp",      name: "C# / .NET",     category: "backend",  proficiency: 3, color: "#512BD4", icon: "🔧", usage: "work" as const },
     // Frontend
@@ -423,11 +422,11 @@ export const portfolioConfig = {
   extras: {
     now: [
       "Working across testing and development as an SDET at CloudAssert.",
-      "Preparing EverGreen One for a first pilot with one business.",
+      "Improving EverGreen One during its first trial.",
       "Beginning the first stage of my career plan, Python backend engineering, in January 2027.",
     ],
     uses: [
-      "Testing: Playwright, Selenium, TestCafe, K6 and Postman.",
+      "Testing: Playwright, Selenium, TestCafe and Postman.",
       "Development: TypeScript, React, Next.js, NestJS and Python.",
       "Data: PostgreSQL and Prisma.",
       "Delivery: Azure DevOps, GitHub Actions and Docker.",

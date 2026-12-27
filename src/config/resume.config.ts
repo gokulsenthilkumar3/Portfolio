@@ -9,10 +9,10 @@ export const resumeConfig = {
   headline: 'Software Development Engineer in Test (SDET)',
   phone: '+91 6369671252',
   summary:
-    'SDET working across testing and development: manual and smoke testing, automated checks in Playwright, Selenium and C#, K6 performance tests, bug fixes and interface design. Builds full-stack and backend products outside work with Python (FastAPI), TypeScript and PostgreSQL. Growing towards backend and applied AI engineering.',
+    'SDET working across testing and development: manual and smoke testing, automated checks in Playwright, Selenium and C#, bug fixes and UI/UX improvements. Builds full-stack and backend products outside work with Python (FastAPI), TypeScript and PostgreSQL. Growing towards backend and applied AI engineering.',
   skills: [
-    { group: 'Testing', items: ['Manual testing', 'Smoke testing', 'Regression testing', 'API testing', 'End-to-end testing', 'Load testing'] },
-    { group: 'Test automation', items: ['Playwright', 'Selenium', 'TestCafe', 'Jest', 'pytest', 'Postman', 'K6'] },
+    { group: 'Testing', items: ['Manual testing', 'Smoke testing', 'Regression testing', 'API testing', 'End-to-end testing'] },
+    { group: 'Test automation', items: ['Playwright', 'Selenium', 'TestCafe', 'Jest', 'pytest', 'Postman'] },
     { group: 'Languages', items: ['C#', 'Python', 'TypeScript', 'JavaScript', 'SQL', 'Java'] },
     { group: 'Backend and data', items: ['.NET', 'FastAPI', 'SQLAlchemy', 'NestJS', 'Node.js', 'Prisma', 'REST APIs', 'PostgreSQL', 'MySQL', 'MongoDB', 'Redis'] },
     { group: 'Frontend', items: ['React', 'Next.js', 'Tailwind CSS', 'Electron'] },
@@ -23,7 +23,7 @@ export const resumeConfig = {
     {
       name: 'EverGreen One',
       stack: ['TypeScript', 'React', 'NestJS', 'Prisma', 'Electron'],
-      points: ['ERP for textile and yarn businesses covering stock, job work, GST invoicing and ledgers, as web and Windows apps in English and Tamil. Tested with Jest, Vitest and Playwright; preparing for a first pilot.'],
+      points: ['ERP for textile and yarn businesses covering stock, job work, GST invoicing and ledgers, as web and Windows apps in English and Tamil. Tested with Jest, Vitest and Playwright; one trial user has access.'],
     },
     {
       name: 'GrowthTrack Ultimate',

@@ -6,6 +6,11 @@ import { readPdf } from '../scripts/read-pdf.mjs'
 
 const flat = (value: string) => value.replace(/\s+/g, '')
 
+test('nothing claims K6 or load testing as experience', () => {
+  const { extras, experiences, skills, about } = portfolioConfig
+  expect(JSON.stringify([resumeConfig, extras.uses, experiences, skills, about])).not.toMatch(/\bk6\b|load test|performance test/i)
+})
+
 test('the published PDF is current and a resume scanner can read it', async () => {
   const { pages, text } = await readPdf(await readFile('public/Gokul_S_Resume.pdf'))
   expect(pages).toBe(1)

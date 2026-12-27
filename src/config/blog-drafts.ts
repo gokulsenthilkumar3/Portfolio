@@ -174,7 +174,7 @@ The code is on GitHub at [gokulsenthilkumar3/lang](https://github.com/gokulsenth
     excerpt: 'A load test that nobody trusts is worse than none. The habits that make k6 scripts readable, repeatable and worth keeping in a release pipeline.',
     content: `Most load tests are written once, for one release, and then quietly rot. The script still runs, but nobody remembers what "good" looked like, the test data has expired, and a red result gets re-run until it turns green.
 
-Working as an SDET, I have come to think of performance tests as code that needs the same care as the product. These are the habits that have helped me most with k6.
+Performance tests are code, and they need the same care as the product. These habits keep k6 scripts useful.
 
 ## 1. Write the pass/fail rule into the script
 
