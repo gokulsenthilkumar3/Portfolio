@@ -30,7 +30,14 @@ html.dark {
 .browse-controls button, .editorial-page button, .explore-footer button { padding: .7rem 1rem; border: 1px solid #69645a; border-radius: .4rem; min-height: 44px; }
 .browse-controls button[aria-pressed=true] { background: #d4a853; color: #080808; }
 .content-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,18rem),1fr)); gap: 1.5rem; margin: 2rem 0; }
+.content-grid--selected { grid-template-columns: repeat(auto-fit,minmax(min(100%,26rem),1fr)); }
+.project-browser__modes { display: flex; flex-wrap: wrap; gap: .75rem; margin: 0 0 2rem; }
+.project-browser__modes button { padding: .7rem 1rem; border: 1px solid #69645a; border-radius: .4rem; min-height: 44px; color: #f0ede8; }
+.project-browser__modes button[aria-pressed=true] { background: #d4a853; color: #080808; }
+.project-browser__filters { padding-inline: 0; }
+.project-browser__research { max-width: 46rem; color: #c9c5bd; line-height: 1.7; }
 .content-card { border: 1px solid #49453e; border-radius: .6rem; padding: 1.5rem; color: #c9c5bd; line-height: 1.7; overflow-wrap: anywhere; }
+.content-card > p + p { margin-top: .75rem; }
 .content-card img { width: 100%; height: auto; border-radius: .3rem; }
 .content-card small { display: block; color: #b5b1aa; margin-top: .75rem; }
 .credibility { line-height: 1.8; color: #c9c5bd; }

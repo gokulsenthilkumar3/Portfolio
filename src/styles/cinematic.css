@@ -433,7 +433,10 @@ body {
   display: flex;
   justify-content: space-between;
   gap: 1rem;
-  color: rgba(240, 237, 232, 0.74);
+  padding: 0.55rem 0.75rem;
+  border-radius: 0.3rem;
+  background: rgba(8, 8, 8, 0.78);
+  color: #f0ede8;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.58rem;
   letter-spacing: 0.12em;
@@ -616,7 +619,6 @@ body {
 }
 
 .projects-gallery__header .section-heading { margin-bottom: clamp(2.8rem, 5vw, 4.5rem); }
-.projects-gallery__publication { color: #d4a853; font-size: 0.85rem; letter-spacing: 0.02em; margin: -1.5rem 0 2rem; }
 
 .projects-gallery__controls {
   display: flex;

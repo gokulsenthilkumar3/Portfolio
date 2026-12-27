@@ -24,8 +24,10 @@ import { useAdmin } from '@/components/admin/AdminProvider'
 import { portfolioConfig } from '@/config/portfolio.config'
 import { useContactForm } from '@/lib/hooks/use-contact-form'
 import {
+  formatCertificationDates,
   formatExperiencePeriod,
   getAvailabilityDisplay,
+  getFeaturedProjects,
   getProjectTechnologies,
   getProjectYear,
   type StatMetric,
@@ -127,7 +129,7 @@ export function SystemsGridPortfolio({ displayStats }: { displayStats: StatMetri
     [canonicalProjects]
   )
 
-  const featuredTop = useMemo(() => canonicalProjects.slice(0, 4), [canonicalProjects])
+  const featuredTop = useMemo(() => getFeaturedProjects(projects).slice(0, 4), [projects])
   const isFiltering = category !== 'all' || query.trim().length > 0 || showAllProjects
   const filteredProjects = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -177,7 +179,7 @@ export function SystemsGridPortfolio({ displayStats }: { displayStats: StatMetri
               <ArrowDown size={15} aria-hidden="true" />
             </Link>
             <Link
-              href={canonicalProjects[0] ? `/projects/${canonicalProjects[0].id}` : '#projects'}
+              href={featuredTop[0] ? `/projects/${featuredTop[0].id}` : '#projects'}
               className="sg-btn sg-btn--ghost"
             >
               Read Case Studies
@@ -263,40 +265,6 @@ export function SystemsGridPortfolio({ displayStats }: { displayStats: StatMetri
                 ))}
               </div>
 
-              {canonicalProjects.length > 4 && (
-                <div className="sg-subgrid">
-                  {canonicalProjects.slice(4).map((project) => (
-                    <article key={project.id} className="sg-compact-card">
-                      <div className="sg-compact-card__top">
-                        <span className="sg-compact-card__cat">
-                          {project.category} · {getProjectYear(project)}
-                        </span>
-                        {project.links.github && (
-                          <a
-                            href={project.links.github}
-                            target="_blank"
-                            rel="noreferrer"
-                            aria-label={`${project.title} repository`}
-                            data-no-transition
-                          >
-                            <Github size={14} aria-hidden="true" />
-                          </a>
-                        )}
-                      </div>
-                      <h3>
-                        <Link href={`/projects/${project.id}`}>{project.title}</Link>
-                      </h3>
-                      <p>{project.description}</p>
-                      <div className="sg-compact-card__foot">
-                        <span>{getProjectTechnologies(project).slice(0, 3).join(' · ')}</span>
-                        <Link href={`/projects/${project.id}`} className="sg-case-link">
-                          Inspect <ArrowUpRight size={13} aria-hidden="true" />
-                        </Link>
-                      </div>
-                    </article>
-                  ))}
-                </div>
-              )}
             </>
           ) : (
             <div className="sg-archive-view">
@@ -522,7 +490,7 @@ export function SystemsGridPortfolio({ displayStats }: { displayStats: StatMetri
                         </strong>
                         <span>
                           {cert.issuer}
-                          {cert.issued ? ` · ${cert.issued}` : ''}
+                          {formatCertificationDates(cert) && ` · ${formatCertificationDates(cert)}`}
                         </span>
                       </div>
                     </div>

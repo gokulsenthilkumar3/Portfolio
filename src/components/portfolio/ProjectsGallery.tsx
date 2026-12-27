@@ -10,6 +10,7 @@ import { useGSAP } from '@gsap/react'
 import type { Project } from '@/lib/types/portfolio'
 import { SectionHeading } from './SectionHeading'
 import { useFocusTrap } from '@/lib/hooks/use-focus-trap'
+import { getFeaturedProjects } from '@/lib/portfolio-helpers'
 
 function projectYear(project: Project) {
   if (!project.date) return '—'
@@ -192,6 +193,7 @@ function ExpandedProject({ project, onClose, closeRef }: ExpandedProjectProps) {
                 Source <Github aria-hidden="true" />
               </a>
             )}
+            {!project.links?.github && <a href="#contact" onClick={onClose}>Private code · ask for a demo</a>}
             {project.links?.live && (
               <a href={project.links.live} target="_blank" rel="noreferrer" data-no-transition>
                 Live project <ArrowUpRight aria-hidden="true" />
@@ -204,7 +206,7 @@ function ExpandedProject({ project, onClose, closeRef }: ExpandedProjectProps) {
   )
 }
 
-export function ProjectsGallery({ projects, heading, intro }: { projects: Project[]; heading: string; intro: string }) {
+export function ProjectsGallery({ projects, heading, intro, controls }: { projects: Project[]; heading: string; intro: string; controls?: React.ReactNode }) {
   const root = useRef<HTMLElement>(null)
   const stage = useRef<HTMLDivElement>(null)
   const track = useRef<HTMLDivElement>(null)
@@ -220,11 +222,8 @@ export function ProjectsGallery({ projects, heading, intro }: { projects: Projec
   const pendingFlip = useRef<{ state: ReturnType<typeof Flip.getState>; id: string; closing: boolean } | null>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
   const lastTrigger = useRef<HTMLButtonElement | null>(null)
-  const research = projects.find((project) => project.kind === 'research')
 
-  const displayedProjects = useMemo(() => {
-    return projects.filter((project) => project.kind !== 'research')
-  }, [projects])
+  const displayedProjects = useMemo(() => getFeaturedProjects(projects), [projects])
   const isPlaying = !manualPaused && isInView && !isInteracting && !isHidden && !reducedMotion && !selected && displayedProjects.length > 1
 
   const pauseTemporarily = () => {
@@ -373,18 +372,12 @@ export function ProjectsGallery({ projects, heading, intro }: { projects: Projec
       <div className="projects-gallery__header">
         <SectionHeading
           id="projects-title"
-          index="01"
-          eyebrow="All projects"
+          index="02"
+          eyebrow="Work"
           title={heading}
           description={intro}
         />
-        {research && (
-          <p className="projects-gallery__publication">
-            <span aria-hidden="true">★</span> Research archive · {research.links?.github
-              ? <a href={research.links.github} target="_blank" rel="noreferrer">{research.title}</a>
-              : research.title}
-          </p>
-        )}
+        {controls}
         <a href="#skills" className="projects-gallery__skip" data-cursor="link">
           Skip to skills <ArrowDownRight aria-hidden="true" />
         </a>

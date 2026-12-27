@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useAdmin } from '@/components/admin/AdminProvider'
 import { DesignSwitcher } from '@/components/shared/DesignSwitcher'
 import { portfolioConfig } from '@/config/portfolio.config'
+import { isPublicPost } from '@/lib/blog'
 import { useFocusTrap } from '@/lib/hooks/use-focus-trap'
 
 const links = portfolioConfig.navigation
@@ -21,6 +22,7 @@ export function Navigation() {
     .map((part, index) => index === 0 ? part : part[0])
     .join(' ')
   const resumeHref = personal.resume
+  const hasPosts = portfolioData.blog.some(isPublicPost)
 
   // Keep the primary wayfinding visible at the top of the page. Once the
   // reader moves beyond the hero it follows the original quiet interaction:
@@ -130,7 +132,7 @@ export function Navigation() {
         {/* Center links */}
         <div className="minimal-nav__links">
           <Link href="/downloads/" data-cursor="link">Apps & downloads</Link>
-          <Link href="/blog/" data-cursor="link">Writing</Link>
+          {hasPosts && <Link href="/blog/" data-cursor="link">Writing</Link>}
           {links.map((link) => (
             <Link
               key={link.id}
@@ -207,7 +209,7 @@ export function Navigation() {
               </motion.div>
             ))}
             <Link href="/downloads/" onClick={closeMenu}>Apps & downloads</Link>
-            <Link href="/blog/" onClick={closeMenu}>Writing</Link>
+            {hasPosts && <Link href="/blog/" onClick={closeMenu}>Writing</Link>}
             <div style={{ marginTop: '1.25rem' }}>
               <DesignSwitcher variant="cinematic" compact />
             </div>

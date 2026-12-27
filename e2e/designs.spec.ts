@@ -8,8 +8,8 @@ test('switches cleanly between Obsidian, Systems Grid, and Editorial Index desig
   await expect(page.locator('html')).toHaveAttribute('data-design', 'cinematic')
   await expect(page.getByRole('heading', { name: /I test the seams. Then I build./i })).toBeVisible()
 
-  // Obsidian sub-tabs: Tour / Browse all & skills filter
-  await page.getByRole('button', { name: 'Browse all', exact: true }).click()
+  // Obsidian sub-tabs: All projects / Tour & skills filter
+  await page.getByRole('button', { name: 'All 10 projects', exact: true }).click()
   await expect(page.locator('#projects .content-card')).toHaveCount(10)
   await page.getByRole('button', { name: 'Tour', exact: true }).click()
   await page.getByRole('button', { name: 'Test engineering', exact: true }).click()
@@ -22,7 +22,7 @@ test('switches cleanly between Obsidian, Systems Grid, and Editorial Index desig
   await expect(page.getByRole('heading', { level: 1, name: 'Gokul Senthilkumar' })).toBeVisible()
   await expect(page.getByText('FEATURED WORK')).toBeVisible()
   await expect(page.getByText('ENGINEERING IMPACT')).toBeVisible()
-  await expect(page.getByRole('link', { name: 'ForgeOS', exact: true })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'EverGreen One', exact: true })).toBeVisible()
 
   // Systems Grid sub-tabs: Browse all / Bento & Skills tabs
   await page.getByRole('button', { name: /Browse all 10 projects/i }).click()
@@ -56,7 +56,7 @@ test('switches cleanly between Obsidian, Systems Grid, and Editorial Index desig
 
   // Subpage inherits selected design
   await firstRow.getByRole('link', { name: '[VIEW CASE STUDY]' }).click()
-  await page.waitForURL('**/projects/forgeos/**')
+  await page.waitForURL('**/projects/evergreen/**')
   await expect(page.locator('html')).toHaveAttribute('data-design', 'editorial')
   await expect(page.locator('.ed-header')).toBeVisible()
 

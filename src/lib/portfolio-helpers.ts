@@ -1,4 +1,4 @@
-import type { Project, SiteConfig, Skill } from '@/lib/types/portfolio'
+import type { Certification, Project, SiteConfig, Skill } from '@/lib/types/portfolio'
 
 export interface StatMetric {
   label: string
@@ -64,6 +64,24 @@ export function getProjectYear(project: Project): string {
 
 export function getProjectTechnologies(project: Project): string[] {
   return project.technologies || project.tech || []
+}
+
+/** Projects shown first as selected work. Falls back to the first four if none are marked. */
+export function getFeaturedProjects(projects: Project[]): Project[] {
+  const current = projects.filter((project) => project.kind !== 'research')
+  const featured = current.filter((project) => project.featured)
+  return featured.length ? featured : current.slice(0, 4)
+}
+
+/** Issue and expiry text, e.g. "Oct 2025 · Expired Oct 2026". Valid through the end of the expiry month. */
+export function formatCertificationDates(cert: Certification, now = new Date()): string {
+  const parts = cert.issued ? [cert.issued] : []
+  if (cert.expires) {
+    const expiry = new Date(`1 ${cert.expires} UTC`)
+    const expired = !Number.isNaN(expiry.getTime()) && now.getTime() >= Date.UTC(expiry.getUTCFullYear(), expiry.getUTCMonth() + 1, 1)
+    parts.push(`${expired ? 'Expired' : 'Valid until'} ${cert.expires}`)
+  }
+  return parts.join(' · ')
 }
 
 export function getShortIdentity(name: string): string {

@@ -98,7 +98,7 @@ export function AboutStory({ bio, portrait, name, location, stats, projectCount,
   const githubRepos = Number(stats.find((stat) => stat.label === 'GitHub Repos')?.value ?? 14)
 
   const statItems = [
-    { value: yearsExp > 0 ? yearsExp : 3, suffix: stats.find((stat) => stat.label === 'Years Experience')?.suffix ?? '', label: 'Years engineering quality' },
+    { value: yearsExp > 0 ? yearsExp : 3, suffix: stats.find((stat) => stat.label === 'Years Experience')?.suffix ?? '', label: 'Years since first role' },
     { value: projectCount, suffix: '', label: 'Projects' },
     { value: githubRepos > 0 ? githubRepos : 14, suffix: stats.find((stat) => stat.label === 'GitHub Repos')?.suffix ?? '', label: 'Public repositories' },
   ]
@@ -171,7 +171,7 @@ export function AboutStory({ bio, portrait, name, location, stats, projectCount,
 
   return (
     <section ref={root} id="about" className="portfolio-section about-story" aria-labelledby="about-title">
-      <SectionHeading id="about-title" index="02" eyebrow="About" title={title} description={subtitle} />
+      <SectionHeading id="about-title" index="01" eyebrow="About" title={title} description={subtitle} />
 
       <div className="about-story__grid">
         <div className="about-story__copy">

@@ -1,5 +1,5 @@
 export type DownloadAsset = { name: string; url: string; bytes: number; downloads: number; platform: string; checksum: string | null }
-export type ReleaseResult = { state: 'available' | 'not-published' | 'unavailable'; version: string | null; releaseUrl: string; assets: DownloadAsset[] }
+export type ReleaseResult = { state: 'available' | 'not-published' | 'private' | 'unavailable'; version: string | null; releaseUrl: string; assets: DownloadAsset[] }
 export const downloadableProjects = [
   { id: 'ultimate', repository: 'Ultimate' },
   { id: 'evergreen', repository: 'Evergreen' },
@@ -33,6 +33,8 @@ export async function readPublicRelease(repository: string, fetchImpl: typeof fe
       headers: { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' },
       redirect: 'error', signal: AbortSignal.timeout(8000), next: { revalidate: 1800 },
     } as RequestInit)
+    // GitHub answers 404 for private repositories, so visitors could not open the releases page either.
+    if (response.status === 404) return { ...empty, state: 'private' }
     if (!response.ok) return { ...empty, state: 'unavailable' }
     const list: unknown = await response.json()
     if (!Array.isArray(list)) return { ...empty, state: 'unavailable' }

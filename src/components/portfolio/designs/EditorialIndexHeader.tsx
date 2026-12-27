@@ -6,6 +6,7 @@ import { Menu, X } from 'lucide-react'
 import { useState } from 'react'
 import { useAdmin } from '@/components/admin/AdminProvider'
 import { DesignSwitcher } from '@/components/shared/DesignSwitcher'
+import { isPublicPost } from '@/lib/blog'
 import { getCareerStartYear, getShortLocation } from '@/lib/portfolio-helpers'
 
 const INDEX_LINKS = [
@@ -20,6 +21,8 @@ export function EditorialIndexHeader() {
   const pathname = usePathname()
   const { portfolioData } = useAdmin()
   const { personal } = portfolioData
+  const indexLinks = INDEX_LINKS.filter((link) => link.href !== '/blog/' || portfolioData.blog.some(isPublicPost))
+    .map((link, index) => ({ ...link, num: String(index + 1).padStart(2, '0') }))
   const [mobileOpen, setMobileOpen] = useState(false)
   const careerYear = getCareerStartYear(personal.careerStart)
   const shortLocation = getShortLocation(personal.location).toUpperCase()
@@ -33,7 +36,7 @@ export function EditorialIndexHeader() {
         </Link>
 
         <nav className="ed-nav" aria-label="Primary navigation">
-          {INDEX_LINKS.map((link) => {
+          {indexLinks.map((link) => {
             const isCurrent = Boolean(
               (link.exactMatch && pathname === link.exactMatch) ||
               (link.prefixMatch && pathname?.startsWith(link.prefixMatch))
@@ -55,7 +58,7 @@ export function EditorialIndexHeader() {
             <div className="ed-header__meta-links">
               {personal.resume && (
                 <Link href="/resume/" aria-current={pathname?.startsWith('/resume') ? 'page' : undefined}>
-                  [RESUME.PDF]
+                  [RESUME]
                 </Link>
               )}
               <Link href="/#contact">CONTACT</Link>
@@ -82,18 +85,18 @@ export function EditorialIndexHeader() {
             <DesignSwitcher variant="editorial" compact />
           </div>
           <nav className="ed-mobile-drawer__links" aria-label="Mobile sections">
-            {INDEX_LINKS.map((link) => (
+            {indexLinks.map((link) => (
               <Link key={link.num} href={link.href} onClick={() => setMobileOpen(false)}>
                 <span>{link.num}/</span> {link.label}
               </Link>
             ))}
             {personal.resume && (
               <Link href="/resume/" onClick={() => setMobileOpen(false)}>
-                <span>06/</span> RESUME
+                <span>{String(indexLinks.length + 1).padStart(2, '0')}/</span> RESUME
               </Link>
             )}
             <Link href="/#contact" onClick={() => setMobileOpen(false)}>
-              <span>07/</span> CONTACT
+              <span>{String(indexLinks.length + 2).padStart(2, '0')}/</span> CONTACT
             </Link>
           </nav>
         </div>

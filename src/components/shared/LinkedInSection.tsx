@@ -2,6 +2,7 @@
 
 import { GraduationCap, Award } from 'lucide-react'
 import type { Certification, Education, Experience } from '@/lib/types/portfolio'
+import { formatCertificationDates } from '@/lib/portfolio-helpers'
 
 interface LinkedInSectionProps {
   experiences: Experience[]
@@ -80,7 +81,7 @@ export function LinkedInSection({ experiences, education, certifications = [] }:
             <p className="linkedin-profile__label">Snapshot</p>
             <div className="linkedin-profile__metrics">
               <div><strong>{experiences.length}</strong><span>roles</span></div>
-              <div><strong>{education.length}</strong><span>education entries</span></div>
+              <div><strong>{certifications.length}</strong><span>{certifications.length === 1 ? 'certification' : 'certifications'}</span></div>
               <div><strong>{careerStartYear || '—'}</strong><span>career start</span></div>
             </div>
 
@@ -102,7 +103,7 @@ export function LinkedInSection({ experiences, education, certifications = [] }:
                     <Award aria-hidden="true" style={{ width: '18px', height: '18px', marginTop: '2px', flexShrink: 0 }} />
                     <span>
                       <strong>{cert.name}</strong>
-                      <small>{cert.issuer}</small>
+                      <small>{[cert.issuer, formatCertificationDates(cert)].filter(Boolean).join(' · ')}</small>
                     </span>
                   </p>
                 ))}

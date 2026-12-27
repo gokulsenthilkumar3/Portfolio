@@ -45,6 +45,7 @@ export default async function ProjectCaseStudy({ params }: Props) {
         <p className="case-study__intro">{project.description}</p>
         <div className="case-study__links">
           {project.links.github && <a href={project.links.github} target="_blank" rel="noreferrer" data-no-transition><Github aria-hidden="true" /> View repository <ArrowUpRight aria-hidden="true" /></a>}
+          {!project.links.github && <Link href="/#contact" data-no-transition>Private code · ask for a demo <ArrowUpRight aria-hidden="true" /></Link>}
           {project.links.live && <a href={project.links.live} target="_blank" rel="noreferrer" data-no-transition>Open live project <ArrowUpRight aria-hidden="true" /></a>}
         </div>
 

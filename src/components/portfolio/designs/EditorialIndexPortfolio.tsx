@@ -9,8 +9,10 @@ import { useAdmin } from '@/components/admin/AdminProvider'
 import { portfolioConfig } from '@/config/portfolio.config'
 import { useContactForm } from '@/lib/hooks/use-contact-form'
 import {
+  formatCertificationDates,
   formatExperiencePeriod,
   getAvailabilityDisplay,
+  getFeaturedProjects,
   getProjectTechnologies,
   getProjectYear,
   groupSkillsByDomain,
@@ -24,7 +26,7 @@ export function EditorialIndexPortfolio({ displayStats }: { displayStats: StatMe
   const { personal, about, projects, skills, experiences, education, certifications, extras } = portfolioData
   const { copied, status, statusMessage, copyEmail, backToTop, submitContactForm } = useContactForm(personal.email)
 
-  const [category, setCategory] = useState('all')
+  const [category, setCategory] = useState('selected')
   const [hoveredProject, setHoveredProject] = useState<Project | null>(null)
 
   const availability = getAvailabilityDisplay(personal.availability)
@@ -37,10 +39,12 @@ export function EditorialIndexPortfolio({ displayStats }: { displayStats: StatMe
   )
   const visibleProjects = useMemo(
     () =>
-      category === 'all'
-        ? canonicalProjects
-        : canonicalProjects.filter((project) => project.category === category),
-    [canonicalProjects, category]
+      category === 'selected'
+        ? getFeaturedProjects(projects)
+        : category === 'all'
+          ? canonicalProjects
+          : canonicalProjects.filter((project) => project.category === category),
+    [projects, canonicalProjects, category]
   )
   const skillGroups = useMemo(() => groupSkillsByDomain(skills), [skills])
 
@@ -117,6 +121,13 @@ export function EditorialIndexPortfolio({ displayStats }: { displayStats: StatMe
                 01 / SELECTED WORK (INDEX) — [{String(visibleProjects.length).padStart(2, '0')} ENTRIES]
               </h2>
               <div className="ed-filter-pills" role="group" aria-label="Filter projects by category">
+                <button
+                  type="button"
+                  aria-pressed={category === 'selected'}
+                  onClick={() => setCategory('selected')}
+                >
+                  SELECTED
+                </button>
                 <button
                   type="button"
                   aria-pressed={category === 'all'}
@@ -199,15 +210,7 @@ export function EditorialIndexPortfolio({ displayStats }: { displayStats: StatMe
               <p className="ed-mono-label">04 / FOCUS AREAS</p>
               <p className="ed-pillar__body">
                 {about.subtitle}{' '}
-                {researchProject?.links.github && (
-                  <>
-                    Research archive:{' '}
-                    <a href={researchProject.links.github} target="_blank" rel="noreferrer" data-no-transition>
-                      {researchProject.title}
-                    </a>
-                    .
-                  </>
-                )}
+                {researchProject && <>Research: {researchProject.title}. {researchProject.description}</>}
               </p>
             </div>
           </section>
@@ -318,7 +321,7 @@ export function EditorialIndexPortfolio({ displayStats }: { displayStats: StatMe
                         </strong>
                         <span>
                           {cert.issuer}
-                          {cert.issued ? ` · ${cert.issued}` : ''}
+                          {formatCertificationDates(cert) && ` · ${formatCertificationDates(cert)}`}
                         </span>
                       </p>
                     ))}

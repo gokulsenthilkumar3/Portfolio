@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test'
 test('project browsing and command navigation work on a short mobile screen', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 650 })
   await page.goto('/')
-  await page.getByRole('button', { name: 'Browse all', exact: true }).click()
+  await page.getByRole('button', { name: 'All 10 projects', exact: true }).click()
   await page.getByRole('searchbox', { name: 'Search projects' }).fill('Velo')
   await page.getByRole('combobox', { name: 'Category' }).selectOption('mobile')
   await expect(page.locator('#projects .content-card')).toHaveCount(1)
@@ -37,6 +37,14 @@ test('contact retains a failed message and clears it after a successful retry', 
   await form.getByRole('button', { name: 'Send message' }).click()
   await expect(form.getByRole('status')).toHaveText('Message received.')
   await expect(form.getByRole('textbox', { name: 'Subject', exact: true })).toBeEmpty()
+})
+
+test('downloads never link to a private releases page', async ({ page, playwright }) => {
+  await page.goto('/downloads/')
+  const links = await page.locator('#apps a[href^="https://github.com/"]').evaluateAll((items) => items.map((item) => item.getAttribute('href')!))
+  const visitor = await playwright.request.newContext()
+  for (const link of links) expect((await visitor.get(link)).status(), link).not.toBe(404)
+  await visitor.dispose()
 })
 
 test('public routes, feed and project social image resolve', async ({ request }) => {

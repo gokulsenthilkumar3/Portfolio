@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { portfolioConfig } from '../src/config/portfolio.config'
+import { formatCertificationDates } from '../src/lib/portfolio-helpers'
 
 test('renders a specific, navigable hero', async ({ page }) => {
   await page.goto('/')
@@ -25,14 +26,15 @@ test('primary navigation points to the sections in reading order', async ({ page
 
 test('project details open as a focus-managed dialog', async ({ page }) => {
   await page.goto('/')
+  await page.getByRole('button', { name: 'Tour', exact: true }).click()
   await page.locator('.projects-gallery__stage').scrollIntoViewIfNeeded()
   const bounds = await page.locator('.projects-gallery__track').boundingBox()
   if (bounds) await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2)
 
-  const trigger = page.getByRole('button', { name: /View details for ForgeOS/i })
+  const trigger = page.getByRole('button', { name: /View details for EverGreen One/i })
   await trigger.click()
 
-  const dialog = page.getByRole('dialog', { name: 'ForgeOS' })
+  const dialog = page.getByRole('dialog', { name: 'EverGreen One' })
   await expect(dialog).toBeVisible()
   await expect(page.getByRole('button', { name: 'Close project details' })).toBeFocused()
 
@@ -42,12 +44,13 @@ test('project details open as a focus-managed dialog', async ({ page }) => {
 
 test('projects scroll inside their container without pinning the page', async ({ page }) => {
   await page.goto('/')
+  await page.getByRole('button', { name: 'Tour', exact: true }).click()
   const gallery = page.locator('.projects-gallery__track')
   await page.locator('.projects-gallery__stage').scrollIntoViewIfNeeded()
   expect(await gallery.evaluate((element) => element.scrollWidth > element.clientWidth)).toBeTruthy()
 
   await page.getByRole('button', { name: 'Next project' }).click()
-  await expect(page.locator('.projects-gallery__position')).toContainText('02 / 10')
+  await expect(page.locator('.projects-gallery__position')).toContainText('02 / 04')
   const horizontalPosition = await gallery.evaluate((element) => element.scrollLeft)
   expect(horizontalPosition).toBeGreaterThan(0)
 
@@ -56,37 +59,40 @@ test('projects scroll inside their container without pinning the page', async ({
   expect(await gallery.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0)
 })
 
-test('the horizontal project tour wraps from ten back to one', async ({ page }) => {
+test('the horizontal project tour wraps from the last project back to the first', async ({ page }) => {
   await page.goto('/')
+  await page.getByRole('button', { name: 'Tour', exact: true }).click()
   const gallery = page.locator('.projects-gallery__track')
   await page.locator('.projects-gallery__stage').scrollIntoViewIfNeeded()
   await gallery.evaluate((element) => {
-    const tenth = element.querySelectorAll<HTMLElement>('.project-card:not([data-loop-clone])')[9]
-    element.scrollLeft = tenth.offsetLeft - (element.clientWidth - tenth.offsetWidth) / 2
+    const last = element.querySelectorAll<HTMLElement>('.project-card:not([data-loop-clone])')[3]
+    element.scrollLeft = last.offsetLeft - (element.clientWidth - last.offsetWidth) / 2
   })
-  await expect(page.locator('.projects-gallery__position')).toContainText('10 / 10')
+  await expect(page.locator('.projects-gallery__position')).toContainText('04 / 04')
   await page.getByRole('button', { name: 'Next project' }).click()
-  await expect(page.locator('.projects-gallery__position')).toContainText('01 / 10')
+  await expect(page.locator('.projects-gallery__position')).toContainText('01 / 04')
   await expect.poll(() => gallery.evaluate((element) => element.scrollLeft)).toBe(0)
 })
 
 test('shows current selected work, credentials, and research', async ({ page }) => {
   await page.goto('/')
-  for (const project of ['ForgeOS', 'EverGreen One', 'Nexora', 'AgroOS', 'VeriLex AI', 'GrowthTrack Ultimate', 'FindThemNow', 'Velo', 'Lang', 'OS']) {
-    await expect(page.getByRole('button', { name: `View details for ${project}` })).toBeAttached()
-  }
-  await expect(page.locator('.project-card:not([data-loop-clone])')).toHaveCount(10)
-  await expect(page.getByRole('button', { name: 'View details for Portfolio v4' })).toHaveCount(0)
-  await expect(page.getByText('Research phase')).toHaveCount(2)
+  const cards = page.locator('#projects .content-card')
+  await expect(cards.getByRole('heading')).toHaveText(['EverGreen One', 'GrowthTrack Ultimate', 'Lang', 'AgroOS'])
+  await expect(page.getByText('Microsoft Certified: Azure Data Scientist Associate')).toBeAttached()
+  await expect(page.locator('#projects').getByText(/Presented at the IEEE CIFEr conference/)).toBeVisible()
+
+  await page.getByRole('button', { name: 'All 10 projects', exact: true }).click()
+  await expect(cards).toHaveCount(10)
+
+  await page.getByRole('button', { name: 'Tour', exact: true }).click()
+  await expect(page.locator('.project-card:not([data-loop-clone])')).toHaveCount(4)
   const firstCard = page.locator('.project-card:not([data-loop-clone])').first()
   const lastCard = page.locator('.project-card:not([data-loop-clone])').last()
   expect((await lastCard.boundingBox())!.x).toBeGreaterThan((await firstCard.boundingBox())!.x)
-  await expect(page.locator('.projects-gallery__position')).toContainText('01 / 10')
+  await expect(page.locator('.projects-gallery__position')).toContainText('01 / 04')
   await expect(page.getByRole('button', { name: 'Pause project tour' })).toBeVisible()
   await page.getByRole('button', { name: 'Pause project tour' }).click()
   await expect(page.getByRole('button', { name: 'Play project tour' })).toBeVisible()
-  await expect(page.getByText('Microsoft Certified: Azure Data Scientist Associate')).toBeAttached()
-  await expect(page.getByText(/Research archive · Forex Forecasting Research/i)).toBeAttached()
 })
 
 test('navigation targets and public assets resolve', async ({ page, request }) => {
@@ -101,13 +107,17 @@ test('navigation targets and public assets resolve', async ({ page, request }) =
     const response = await request.get(asset!)
     expect(response.ok(), `${asset} should load`).toBeTruthy()
   }
-  await expect(page.locator('.project-card:not([data-loop-clone]) .project-card__art-label')).toHaveCount(10)
-  await expect(page.locator('.project-card:not([data-loop-clone]) .project-card__art-label').filter({ hasText: 'Prototype screen' })).toHaveCount(1)
+  // Every card says whether its picture is concept art or a real screen.
+  await page.getByRole('button', { name: 'All 10 projects', exact: true }).click()
+  await expect(page.locator('#projects .content-card small').filter({ hasText: /Concept artwork|Prototype screen|Product screen/ })).toHaveCount(10)
+  await expect(page.locator('#projects .content-card small').filter({ hasText: 'Prototype screen' })).toHaveCount(1)
 })
 
 test('project tour auto-plays only while visible and respects reduced motion', async ({ page }) => {
   await page.goto('/')
+  await page.getByRole('button', { name: 'Tour', exact: true }).click()
   const gallery = page.locator('.projects-gallery__track')
+  await page.evaluate(() => window.scrollTo(0, 0))
   await page.mouse.move(0, 0)
   await expect(gallery).toHaveAttribute('data-playing', 'false')
   await gallery.scrollIntoViewIfNeeded()
@@ -135,7 +145,7 @@ test('each current project has a readable case study and source link', async ({ 
   expect(unauthorized.status()).toBe(401)
 })
 
-test('all gallery projects have rendered case studies with matching repository links', async ({ request }) => {
+test('all gallery projects have rendered case studies with a public repository link or a private note', async ({ request }) => {
   const data = await (await request.get('/api/portfolio')).json()
   const projects = data.projects.filter((project: { kind?: string }) => project.kind !== 'research')
   expect(projects).toHaveLength(10)
@@ -144,9 +154,35 @@ test('all gallery projects have rendered case studies with matching repository l
     expect(response.ok(), `${project.id} case study should load`).toBeTruthy()
     const html = await response.text()
     expect(html).toContain(project.title)
-    expect(html).toContain(project.links.github)
+    expect(html).toContain(project.links.github || 'Private code')
     expect(html).toContain(project.mediaCaption)
   }
+})
+
+test('every linked GitHub repository is public', async ({ playwright }) => {
+  // Anonymous on purpose: private repositories open for the owner but are a 404 for visitors.
+  const visitor = await playwright.request.newContext()
+  const links = portfolioConfig.projects.map((project) => (project.links as { github?: string }).github).filter((link): link is string => Boolean(link))
+  expect(links.length).toBeGreaterThan(0)
+  for (const link of links) {
+    const response = await visitor.get(link)
+    expect(response.status(), `${link} is private or missing`).not.toBe(404)
+  }
+  await visitor.dispose()
+})
+
+test('Writing stays out of navigation until an article is published', async ({ page, request }) => {
+  const { blog } = await (await request.get('/api/portfolio')).json()
+  await page.goto('/')
+  await expect(page.getByRole('navigation', { name: 'Primary navigation' }).getByRole('link', { name: 'Writing' })).toHaveCount(blog.length ? 1 : 0)
+  await expect(page.getByRole('navigation', { name: 'Explore portfolio' }).getByRole('link', { name: 'Blog' })).toHaveCount(blog.length ? 1 : 0)
+})
+
+test('certification dates say when a credential has expired', () => {
+  const cert = { id: 'x', name: 'X', issuer: 'Y', issued: 'Oct 2025', expires: 'Oct 2026' }
+  expect(formatCertificationDates(cert, new Date('2026-10-31T12:00:00Z'))).toBe('Oct 2025 · Valid until Oct 2026')
+  expect(formatCertificationDates(cert, new Date('2026-11-01T00:00:00Z'))).toBe('Oct 2025 · Expired Oct 2026')
+  expect(formatCertificationDates({ id: 'x', name: 'X', issuer: 'Y' })).toBe('')
 })
 
 test('admin can edit the hero copy in the live preview', async ({ page, baseURL }) => {
