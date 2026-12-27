@@ -1,15 +1,15 @@
 import type { Metadata, Viewport } from 'next'
 import 'lenis/dist/lenis.css'
 import '../styles/globals.css'
-import '../styles/cinematic.css'
+import '../styles/shared.css'
 import '../styles/editorial.css'
 import '../styles/designs.css'
 import '../styles/blog.css'
+import '../styles/resume.css'
 import { AdminClientWrapper } from '@/components/admin/AdminClientWrapper'
 import { Toaster } from 'sonner'
 import { getPublicPortfolio, getPublishedPortfolio } from '@/lib/server/portfolio'
 import { Analytics } from '@vercel/analytics/react'
-import { DesignProvider } from '@/components/shared/DesignProvider'
 import { PublicChrome } from '@/components/shared/PublicChrome'
 import { ExploreTools } from '@/components/shared/ExploreTools'
 
@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const base = process.env.NEXT_PUBLIC_SITE_URL || seo.siteUrl
   return {
     metadataBase: new URL(base),
-    title: seo.title,
+    title: { default: seo.title, template: `%s | ${seo.author}` },
     description: seo.description,
     keywords: seo.keywords,
     authors: [{ name: seo.author }],
@@ -31,7 +31,12 @@ export async function generateMetadata(): Promise<Metadata> {
       images: [{ url: seo.ogImage, width: 1200, height: 630, alt: `${seo.author} portfolio` }],
     },
     twitter: { card: 'summary_large_image', title: seo.title, description: seo.description, images: [seo.ogImage] },
-    icons: { icon: '/favicon.ico' },
+    // The number makes browsers fetch the new icon instead of their saved copy.
+    icons: {
+      icon: [{ url: '/favicon.ico?v=2', sizes: '48x48' }, { url: '/icon.svg?v=2', type: 'image/svg+xml' }],
+      apple: '/apple-touch-icon.png?v=2',
+    },
+    manifest: '/site.webmanifest',
   }
 }
 
@@ -39,10 +44,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#080808' },
-    { media: '(prefers-color-scheme: dark)', color: '#080808' },
-  ],
+  themeColor: '#f5f2eb',
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
@@ -55,7 +57,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     jobTitle: personal.title,
   }
   return (
-    <html lang="en" className="dark" data-theme="dark" data-design="cinematic">
+    <html lang="en" data-theme="light" data-design="editorial">
       <head>
         <link rel="preload" href="/fonts/satoshi-400.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         {/* JSON-LD structured data for Google Search rich results */}
@@ -73,13 +75,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           Skip to main content
         </a>
           <AdminClientWrapper initialData={initialData}>
-            <DesignProvider>
-              <PublicChrome />
-              <main id="main-content">{children}</main>
-              <ExploreTools />
-              {/* Toaster lives here so it's available to all sections */}
-              <Toaster position="bottom-right" richColors closeButton />
-            </DesignProvider>
+            <PublicChrome />
+            <main id="main-content">{children}</main>
+            <ExploreTools />
+            {/* Toaster lives here so it's available to all sections */}
+            <Toaster position="bottom-right" richColors closeButton />
           </AdminClientWrapper>
         {/* Vercel Analytics — privacy-first, no cookies */}
         <Analytics />

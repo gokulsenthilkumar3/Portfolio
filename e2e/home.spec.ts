@@ -1,152 +1,240 @@
 import { test, expect } from '@playwright/test'
 import { portfolioConfig } from '../src/config/portfolio.config'
+import { countMonths, formatCertificationDates, formatDuration } from '../src/lib/portfolio-helpers'
 
-test('renders a specific, navigable hero', async ({ page }) => {
+test('opens on the Editorial theme with a specific hero and no theme switcher', async ({ page }) => {
   await page.goto('/')
-
   await expect(page).toHaveTitle(/Gokul Senthilkumar/)
-  await expect(page.locator('section#home')).toBeVisible()
-  await expect(page.getByRole('heading', { name: /I test the seams. Then I build./i })).toBeVisible()
-  await expect(page.getByText('Focused on current work')).toBeVisible()
-  await expect(page.getByRole('link', { name: /Explore work/i }).first()).toHaveAttribute('href', '#projects')
+  await expect(page.locator('html')).toHaveAttribute('data-design', 'editorial')
+  await expect(page.getByRole('heading', { level: 1, name: 'I test the seams. Then I build.' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'See the work' })).toHaveAttribute('href', '#projects')
+  await expect(page.getByRole('button', { name: /Obsidian|Grid/ })).toHaveCount(0)
 })
 
-test('primary navigation points to the sections in reading order', async ({ page }) => {
+test('the server already sends the Editorial theme, so nothing flashes on load', async ({ request }) => {
+  const html = await (await request.get('/')).text()
+  expect(html).toContain('data-design="editorial"')
+  expect(html).toContain('ed-hero__title')
+})
+
+test('primary navigation points to sections in reading order', async ({ page }) => {
   await page.goto('/')
-
   const nav = page.getByRole('navigation', { name: 'Primary navigation' })
-  await expect(nav.getByRole('link', { name: 'Work' })).toHaveAttribute('href', '/#projects')
-  await expect(nav.getByRole('link', { name: 'About' })).toHaveAttribute('href', '/#about')
-  await expect(nav.getByRole('link', { name: 'Say hello' })).toHaveAttribute('href', '/#contact')
-
+  const targets = ['projects', 'about', 'skills', 'research', 'contact']
+  for (const id of targets) await expect(nav.locator(`a[href="/#${id}"]`)).toHaveCount(1)
+  const tops = await page.evaluate((ids) => ids.map((id) => document.getElementById(id)!.getBoundingClientRect().top), targets)
+  expect([...tops].sort((a, b) => a - b)).toEqual(tops)
   await nav.getByRole('link', { name: 'Work' }).click()
   await expect(page).toHaveURL(/#projects$/)
 })
 
-test('project details open as a focus-managed dialog', async ({ page }) => {
-  await page.goto('/')
-  await page.locator('.projects-gallery__stage').scrollIntoViewIfNeeded()
-  const bounds = await page.locator('.projects-gallery__track').boundingBox()
-  if (bounds) await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2)
-
-  const trigger = page.getByRole('button', { name: /View details for ForgeOS/i })
-  await trigger.click()
-
-  const dialog = page.getByRole('dialog', { name: 'ForgeOS' })
-  await expect(dialog).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Close project details' })).toBeFocused()
-
-  await page.getByRole('button', { name: 'Close project details' }).click()
-  await expect(trigger).toBeFocused()
-})
-
-test('projects scroll inside their container without pinning the page', async ({ page }) => {
-  await page.goto('/')
-  const gallery = page.locator('.projects-gallery__track')
-  await page.locator('.projects-gallery__stage').scrollIntoViewIfNeeded()
-  expect(await gallery.evaluate((element) => element.scrollWidth > element.clientWidth)).toBeTruthy()
-
-  await page.getByRole('button', { name: 'Next project' }).click()
-  await expect(page.locator('.projects-gallery__position')).toContainText('02 / 10')
-  const horizontalPosition = await gallery.evaluate((element) => element.scrollLeft)
-  expect(horizontalPosition).toBeGreaterThan(0)
-
-  await page.locator('#about').scrollIntoViewIfNeeded()
-  await expect(page.locator('#about')).toBeInViewport()
-  expect(await gallery.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0)
-})
-
-test('the horizontal project tour wraps from ten back to one', async ({ page }) => {
-  await page.goto('/')
-  const gallery = page.locator('.projects-gallery__track')
-  await page.locator('.projects-gallery__stage').scrollIntoViewIfNeeded()
-  await gallery.evaluate((element) => {
-    const tenth = element.querySelectorAll<HTMLElement>('.project-card:not([data-loop-clone])')[9]
-    element.scrollLeft = tenth.offsetLeft - (element.clientWidth - tenth.offsetWidth) / 2
+for (const { name, width } of [{ name: 'desktop', width: 1440 }, { name: 'phone', width: 390 }]) {
+  test(`every section link works on every click on ${name}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 850 })
+    const phone = width < 960
+    const openMenu = async () => { if (phone) await page.getByRole('button', { name: 'Open navigation' }).click() }
+    const nav = page.getByRole('navigation', { name: phone ? 'Mobile sections' : 'Primary navigation' })
+    // The section must land right below the header, with nothing of the previous one showing.
+    const expectAt = async (id: string) => {
+      await expect(page).toHaveURL(new RegExp(`/#${id}$`))
+      await expect.poll(() => page.evaluate((target) => {
+        const gap = Math.abs(document.getElementById(target)!.getBoundingClientRect().top - document.querySelector('.ed-header-wrap')!.getBoundingClientRect().bottom)
+        const atPageEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1
+        return gap <= 2 || (atPageEnd && gap < 60)
+      }, id), { message: `${id} should be right below the header` }).toBe(true)
+    }
+    const toTop = () => page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+    await page.goto('/')
+    const work = page.getByRole('link', { name: 'See the work' })
+    await work.click(); await expectAt('projects')
+    await toTop()
+    await work.click(); await expectAt('projects')
+    for (const [label, id] of [['Work', 'projects'], ['Experience', 'about'], ['Skills', 'skills'], ['Research', 'research'], ['Contact', 'contact']]) {
+      for (let click = 0; click < 2; click++) {
+        await toTop()
+        await openMenu()
+        await nav.getByRole('link', { name: label, exact: true }).click()
+        await expectAt(id)
+      }
+    }
+    // After a refresh the address already has the section in it.
+    await page.reload(); await toTop()
+    await openMenu(); await nav.getByRole('link', { name: 'Contact', exact: true }).click(); await expectAt('contact')
+    // From another page.
+    await page.goto('/resume/')
+    await openMenu(); await nav.getByRole('link', { name: 'Skills', exact: true }).click(); await expectAt('skills')
+    await page.goBack(); await expect(page).toHaveURL(/\/resume\/?$/)
   })
-  await expect(page.locator('.projects-gallery__position')).toContainText('10 / 10')
-  await page.getByRole('button', { name: 'Next project' }).click()
-  await expect(page.locator('.projects-gallery__position')).toContainText('01 / 10')
-  await expect.poll(() => gallery.evaluate((element) => element.scrollLeft)).toBe(0)
+}
+
+test('selected work, research and credentials are shown', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('.ed-feature h3')).toHaveText(['EverGreen One', 'GrowthTrack Ultimate', 'Nexora'])
+  await expect(page.locator('#research').getByRole('heading', { level: 2 })).toContainText('Advancing Forex Prediction')
+  await expect(page.locator('body')).not.toContainText(/IEEE|CIFEr/)
+  await expect(page.locator('#research table tbody tr').first()).toContainText('No change')
+  await expect(page.getByText('Microsoft Certified: Azure Data Scientist Associate')).toBeVisible()
 })
 
-test('shows current selected work, credentials, and research', async ({ page }) => {
+test('selected work shows real screens, and never concept art', async ({ page }) => {
   await page.goto('/')
-  for (const project of ['ForgeOS', 'EverGreen One', 'Nexora', 'AgroOS', 'VeriLex AI', 'GrowthTrack Ultimate', 'FindThemNow', 'Velo', 'Lang', 'OS']) {
-    await expect(page.getByRole('button', { name: `View details for ${project}` })).toBeAttached()
+  const featured = portfolioConfig.projects.filter((project) => project.featured)
+  expect(featured.map((project) => project.mediaType)).toEqual(['screenshot', 'screenshot', 'screenshot'])
+  await expect(page.locator('.ed-feature__shot img')).toHaveCount(3)
+  for (const shot of await page.locator('.ed-feature__shot img').all()) {
+    await shot.scrollIntoViewIfNeeded()
+    await expect.poll(() => shot.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
   }
-  await expect(page.locator('.project-card:not([data-loop-clone])')).toHaveCount(10)
-  await expect(page.getByRole('button', { name: 'View details for Portfolio v4' })).toHaveCount(0)
-  await expect(page.getByText('Research phase')).toHaveCount(2)
-  const firstCard = page.locator('.project-card:not([data-loop-clone])').first()
-  const lastCard = page.locator('.project-card:not([data-loop-clone])').last()
-  expect((await lastCard.boundingBox())!.x).toBeGreaterThan((await firstCard.boundingBox())!.x)
-  await expect(page.locator('.projects-gallery__position')).toContainText('01 / 10')
-  await expect(page.getByRole('button', { name: 'Pause project tour' })).toBeVisible()
-  await page.getByRole('button', { name: 'Pause project tour' }).click()
-  await expect(page.getByRole('button', { name: 'Play project tour' })).toBeVisible()
-  await expect(page.getByText('Microsoft Certified: Azure Data Scientist Associate')).toBeAttached()
-  await expect(page.getByText(/Research archive · Forex Forecasting Research/i)).toBeAttached()
 })
 
-test('navigation targets and public assets resolve', async ({ page, request }) => {
+for (const width of [1440, 1024, 768, 390]) {
+  test(`header, headings and footer share one left edge at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/')
+    const edges = await page.evaluate(() => ['.ed-brand', '.ed-hero__title', ...['projects', 'about', 'skills', 'research', 'contact'].map((id) => `#${id} h2`), '.ed-footer__name', '.ed-footer__base p']
+      .map((selector) => Math.round(document.querySelector(selector)!.getBoundingClientRect().left)))
+    expect(Math.max(...edges) - Math.min(...edges), edges.join(', ')).toBeLessThanOrEqual(1)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
+  })
+}
+
+test('the full list shows every project once, newest first, with its stage', async ({ page }) => {
   await page.goto('/')
-  for (const id of ['home', 'projects', 'about', 'skills', 'contact']) {
-    await expect(page.locator(`section#${id}`)).toHaveCount(1)
-  }
-  await expect(page.locator('#profile')).toHaveCount(1) // old deep links still land inside About
-  const assets = await page.locator('img').evaluateAll((images) => images.map((image) => image.getAttribute('src')).filter(Boolean))
-  const projectCovers = portfolioConfig.projects.filter((project) => project.featured).map((project) => project.images?.[0]).filter((asset): asset is string => Boolean(asset))
-  for (const asset of ['/Gokul_S_Resume.pdf', '/gokul-photo.jpg', ...projectCovers, ...assets.filter((src) => src?.startsWith('/projects/'))]) {
-    const response = await request.get(asset!)
-    expect(response.ok(), `${asset} should load`).toBeTruthy()
-  }
-  await expect(page.locator('.project-card:not([data-loop-clone]) .project-card__art-label')).toHaveCount(10)
-  await expect(page.locator('.project-card:not([data-loop-clone]) .project-card__art-label').filter({ hasText: 'Prototype screen' })).toHaveCount(1)
+  await page.getByRole('link', { name: /See all 13 projects/ }).click()
+  await expect(page).toHaveURL(/\/projects\/$/)
+  const rows = page.locator('.ed-timeline li')
+  await expect(rows).toHaveCount(portfolioConfig.projects.length)
+  const expected = [...portfolioConfig.projects].sort((a, b) => b.date.localeCompare(a.date)).map((project) => project.title)
+  await expect(rows.locator('h2')).toHaveText(expected)
+  for (const state of await rows.locator('.ed-timeline__state strong').allTextContents()) expect(state).not.toBe('')
 })
 
-test('project tour auto-plays only while visible and respects reduced motion', async ({ page }) => {
-  await page.goto('/')
-  const gallery = page.locator('.projects-gallery__track')
-  await page.mouse.move(0, 0)
-  await expect(gallery).toHaveAttribute('data-playing', 'false')
-  await gallery.scrollIntoViewIfNeeded()
-  await page.mouse.move(page.viewportSize()!.width / 2, 1)
-  await expect(gallery).toHaveAttribute('data-playing', 'true')
-  const start = await gallery.evaluate((element) => element.scrollLeft)
-  await expect.poll(() => gallery.evaluate((element) => element.scrollLeft)).toBeGreaterThan(start + 10)
-  await page.getByRole('button', { name: 'Pause project tour' }).click()
-  await expect(gallery).toHaveAttribute('data-playing', 'false')
+test('total experience skips gaps and counts overlapping jobs once', () => {
+  const now = new Date('2026-12-27T12:00:00Z')
+  const jobs = portfolioConfig.experiences.map((job) => job.period)
+  expect(formatDuration(countMonths(jobs, now))).toBe('2 years 9 months')
+  expect(countMonths([...jobs, { start: '2024-09-01', end: '2025-03-31' }], now)).toBe(countMonths(jobs, now))
+  expect(formatDuration(countMonths([{ start: '2023-06-01', end: '2023-10-31' }], now))).toBe('5 months')
+  expect(formatDuration(countMonths([{ start: '2024-08-01', end: '2025-07-31' }], now))).toBe('1 year')
+  expect(countMonths([{ start: '2027-02-01', present: true }], now)).toBe(0)
+})
 
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await expect(gallery).toHaveAttribute('data-playing', 'false')
-  await expect(page.getByRole('button', { name: 'Pause project tour' })).toBeHidden()
+test('the experience total and where each skill was used are shown', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('.ed-exp-total')).toContainText(/\d years? .*of work experience at 2 companies: .+ full-time and .+ in internships\./)
+  await expect(page.locator('#skills li', { hasText: 'Selenium' })).toContainText('CloudAssert internship and current role')
+})
+
+test('the contact letter is addressed, and the email address stays on one line', async ({ page }) => {
+  await page.goto('/')
+  const letter = page.locator('#contact form')
+  await expect(letter).toContainText(portfolioConfig.personal.name)
+  for (const width of [1440, 1024, 768, 390, 360]) {
+    await page.setViewportSize({ width, height: 850 })
+    const lines = await page.locator('#contact').getByRole('link', { name: portfolioConfig.personal.email }).evaluate((link) => link.getClientRects().length)
+    expect(lines, `${width}px`).toBe(1)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), `${width}px`).toBeLessThanOrEqual(0)
+  }
+  await letter.getByRole('button', { name: 'Send message' }).click()
+  await expect(letter.getByRole('textbox', { name: 'Name', exact: true })).toBeFocused()
+})
+
+test('the menu marks the section being read', async ({ page }) => {
+  await page.goto('/')
+  await page.locator('#skills').scrollIntoViewIfNeeded()
+  await page.evaluate(() => document.getElementById('skills')!.scrollIntoView({ block: 'start', behavior: 'instant' }))
+  await expect(page.getByRole('navigation', { name: 'Primary navigation' }).getByRole('link', { name: 'Skills' })).toHaveAttribute('aria-current', 'location')
+})
+
+test('career plan topics are shown as goals and never listed as skills', async ({ page }) => {
+  await page.goto('/now/')
+  await expect(page.locator('#career-plan')).toContainText('Where I am heading')
+  await expect(page.locator('#career-plan li')).toHaveCount(3)
+  await page.goto('/')
+  await expect(page.locator('#career-plan')).toHaveCount(0)
+  const claimed = await page.locator('#skills li strong').allTextContents()
+  const planned = portfolioConfig.extras.learning.stages.flatMap((stage) => stage.topics)
+  expect(claimed.length).toBeGreaterThan(10)
+  expect(claimed.filter((skill) => planned.includes(skill))).toEqual([])
+})
+
+test('sections, portrait and resume resolve', async ({ page, request }) => {
+  await page.goto('/')
+  for (const id of ['home', 'projects', 'about', 'skills', 'research', 'contact']) await expect(page.locator(`section#${id}`)).toHaveCount(1)
+  for (const asset of ['/Gokul_S_Resume.pdf', '/profile-portrait.png', ...portfolioConfig.projects.flatMap((project) => project.images)]) {
+    expect((await request.get(asset)).ok(), `${asset} should load`).toBeTruthy()
+  }
+})
+
+test('research page shows its results and limits', async ({ page }) => {
+  await page.goto('/projects/forex-prediction/')
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Advancing Forex Prediction')
+  await expect(page.getByRole('table')).toContainText('TFT')
+})
+
+test('mobile menu opens, navigates and does not overflow', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
+  await page.getByRole('button', { name: 'Open navigation' }).click()
+  await page.getByRole('dialog', { name: 'Mobile navigation' }).getByRole('link', { name: 'Skills' }).click()
+  await expect(page).toHaveURL(/#skills$/)
+  await expect(page.getByRole('dialog', { name: 'Mobile navigation' })).toHaveCount(0)
 })
 
 test('each current project has a readable case study and source link', async ({ page, request }) => {
   await page.goto('/projects/velo')
   await expect(page.getByRole('heading', { level: 1, name: 'Velo' })).toBeVisible()
-  await expect(page.getByText(/planned Android app and backend are not yet implemented/i)).toBeVisible()
-  await expect(page.getByText(/static rider UI prototype/i)).toBeVisible()
+  await expect(page.getByText(/build the server and the Android app/i)).toBeVisible()
+  const facts = page.getByRole('complementary', { name: 'Project facts' })
+  await expect(facts.getByText('Prototype', { exact: true })).toBeVisible()
+  await expect(facts.getByText('Public on GitHub')).toBeVisible()
+  await expect(page.getByText(/I checked this page|Last checked/i)).toHaveCount(0)
   await expect(page.getByRole('link', { name: /View repository/i })).toHaveAttribute('href', 'https://github.com/gokulsenthilkumar3/Velo')
   const data = await (await request.get('/api/portfolio')).json()
-  expect(data.projects.filter((project: { id: string }) => project.id !== 'forex-prediction')).toHaveLength(10)
+  expect(data.projects.filter((project: { id: string }) => project.id !== 'forex-prediction')).toHaveLength(13)
   const unauthorized = await request.post('/api/admin/save', { data })
   expect(unauthorized.status()).toBe(401)
 })
 
-test('all gallery projects have rendered case studies with matching repository links', async ({ request }) => {
+test('all gallery projects have rendered case studies with a public repository link or a private note', async ({ request }) => {
   const data = await (await request.get('/api/portfolio')).json()
   const projects = data.projects.filter((project: { kind?: string }) => project.kind !== 'research')
-  expect(projects).toHaveLength(10)
+  expect(projects).toHaveLength(13)
   for (const project of projects) {
     const response = await request.get(`/projects/${project.id}`)
     expect(response.ok(), `${project.id} case study should load`).toBeTruthy()
     const html = await response.text()
     expect(html).toContain(project.title)
-    expect(html).toContain(project.links.github)
-    expect(html).toContain(project.mediaCaption)
+    expect(html).toContain(project.links.github || 'Private code')
+    if (project.images.length) expect(html).toContain(project.mediaCaption)
   }
+})
+
+test('every linked GitHub repository is public', async ({ playwright }) => {
+  // Anonymous on purpose: private repositories open for the owner but are a 404 for visitors.
+  const visitor = await playwright.request.newContext()
+  const links = portfolioConfig.projects.map((project) => (project.links as { github?: string }).github).filter((link): link is string => Boolean(link))
+  expect(links.length).toBeGreaterThan(0)
+  for (const link of links) {
+    const response = await visitor.get(link)
+    expect(response.status(), `${link} is private or missing`).not.toBe(404)
+  }
+  await visitor.dispose()
+})
+
+test('Writing stays out of navigation until an article is published', async ({ page, request }) => {
+  const { blog } = await (await request.get('/api/portfolio')).json()
+  await page.goto('/')
+  await expect(page.getByRole('navigation', { name: 'Primary navigation' }).getByRole('link', { name: 'Writing' })).toHaveCount(blog.length ? 1 : 0)
+  await expect(page.getByRole('navigation', { name: 'Explore portfolio' }).getByRole('link', { name: 'Blog' })).toHaveCount(blog.length ? 1 : 0)
+})
+
+test('certification dates say when a credential has expired', () => {
+  const cert = { id: 'x', name: 'X', issuer: 'Y', issued: 'Oct 2025', expires: 'Oct 2026' }
+  expect(formatCertificationDates(cert, new Date('2026-10-31T12:00:00Z'))).toBe('Oct 2025 · Valid until Oct 2026')
+  expect(formatCertificationDates(cert, new Date('2026-11-01T00:00:00Z'))).toBe('Issued Oct 2025')
+  expect(formatCertificationDates({ id: 'x', name: 'X', issuer: 'Y' })).toBe('')
 })
 
 test('admin can edit the hero copy in the live preview', async ({ page, baseURL }) => {
@@ -162,20 +250,4 @@ test('admin can edit the hero copy in the live preview', async ({ page, baseURL 
   await page.getByLabel(/Hero headline/).fill('I build reliable <em>systems.</em>')
   await page.getByRole('button', { name: 'Save Changes' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toContainText('I build reliable systems.')
-})
-
-test('mobile navigation and skills filter remain operable', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/')
-
-  const menuButton = page.getByRole('button', { name: 'Open navigation' })
-  await menuButton.click()
-  await expect(page.getByRole('dialog', { name: 'Mobile navigation' })).toBeVisible()
-  await page.keyboard.press('Escape')
-  await expect(menuButton).toBeFocused()
-
-  const testingFilter = page.getByRole('button', { name: 'Test engineering' })
-  await testingFilter.click()
-  await expect(page.locator('.skills-marquee__row')).toHaveCount(1)
-  await expect(page.locator('.skills-marquee__status')).toContainText('test engineering')
 })

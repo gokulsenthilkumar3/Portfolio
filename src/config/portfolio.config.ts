@@ -4,10 +4,6 @@
  * Curated baseline for portfolio content.
  * The public page uses this curated content as its source of truth. External
  * profile data can be reviewed separately by an administrator before publishing.
- *
- * careerStart: Set this to the start date of your FIRST professional role.
- * This is used by /api/stats to calculate "Years Experience" dynamically —
- * the same value your LinkedIn profile shows for total experience.
  */
 
 import { blogDrafts } from './blog-drafts'
@@ -18,9 +14,9 @@ export const portfolioConfig = {
     name: "Gokul Senthilkumar",
     title: "Software Development Engineer in Test",
     heroHeading: "I test the seams. <em>Then I build.</em>",
-    aboutManifesto: "My day job is finding the places software breaks. My side projects are where I try to make those places harder to miss.",
-    tagline: "SDET at CloudAssert. Building tools for developers, small businesses, and the problems I keep coming back to.",
-    bio: "I started in frontend development and moved into quality engineering. At CloudAssert I work on test automation, performance checks, and release confidence. Outside work, I build and document products that stretch from business operations to developer tooling. Some are working applications; others are honest prototypes or research. I want the distinction to be clear.",
+    aboutManifesto: "At work I test releases and help fix what breaks. In my own time I build the kind of software I would want to test.",
+    tagline: "SDET at CloudAssert, working across testing and development. Outside work, I design and build full-stack products. Next, I am moving into Python backend engineering and applied AI.",
+    bio: "I started in frontend development and moved into quality engineering. At CloudAssert I do manual and smoke testing, automate some of the checks, fix bugs and design parts of the interface. My projects range from business software to developer tools.",
     email: "gokulsenthilkumar3@gmail.com",
     emailZoho: "gokulsenthilkumar3@zohomail.in",
     location: "Sivanmalai, Tamil Nadu, India",
@@ -31,87 +27,23 @@ export const portfolioConfig = {
     linkedin: "https://www.linkedin.com/in/gokulsenthilkumar3/",
     twitter: "https://x.com/GokulKangeyanS",
     website: "https://portfolio-ten-plum-98.vercel.app",
-    /**
-     * careerStart: First day of your first professional role.
-     * Used by /api/stats → "Years Experience" stat.
-     * Update this if you change jobs or want to adjust the start date.
-     * Format: YYYY-MM-DD
-     */
-    careerStart: "2023-06-01",
   },
 
   // ─── ABOUT SECTION ──────────────────────────────────────────────────────────
   about: {
-    title: "How I work",
-    subtitle: "Quality engineering and product building are part of the same practice.",
-    projectsHeading: "Work in the open.",
-    projectsIntro: "Public repositories at different stages. Each card leads to a note on what is implemented, what is still a prototype, and what is only research.",
-    skillsHeading: "Tools I reach for.",
-    skillsIntro: "Testing is my daily craft; the rest of this stack comes from building the products alongside it.",
-    featuredTitle: "Quality Engineering",
-    featuredDesc: "Automated testing, load testing, CI/CD quality gates",
-    featuredLong: "At CloudAssert I design automated test frameworks, run performance tests with K6, and integrate quality gates into Azure DevOps pipelines — making sure software ships without surprises.",
-    secondaryTitle: "Full-Stack Dev",
-    secondarySkills: ["React", "Next.js", "PERN", "Node.js"],
-    contactHeading: "Keep the conversation going.",
-    contactDesc: "I'm focused on my current work, not looking for a new role. If a project here sparked a question or an idea, you're welcome to write.",
-  },
-
-  // ─── THEME & APPEARANCE ─────────────────────────────────────────────────────
-  theme: {
-    defaultTheme: "dark" as "dark" | "light" | "neon" | "pastel" | "cyberpunk",
-    enableCustomizationPanel: false,
-    enableThemeSelector: false,
-    enableProgressBar: false,
-    enableSectionIndicators: false,
-    enableScrollToTop: true
-  },
-
-  // ─── PRIMARY NAVIGATION ───────────────────────────────────────────────────
-  // Keep the visible navigation aligned with the sections rendered on the home page.
-  navigation: [
-    { label: "About", id: "about" },
-    { label: "Work", id: "projects" },
-    { label: "Skills", id: "skills" },
-    { label: "Contact", id: "contact" },
-  ],
-
-  // ─── STATS (static fallbacks — live values come from /api/stats) ────────────
-  //
-  // These values are dynamically calculated or synced from the config.
-  get stats() {
-    return [
-      { 
-        label: "Years Experience", 
-        value: Math.max(1, new Date().getFullYear() - new Date(this.personal.careerStart).getFullYear()), 
-        suffix: "",
-        duration: 2000 
-      },
-      { 
-        label: "Projects Built",   
-        value: this.projects.filter((project) => project.kind !== 'research').length,
-        suffix: "",
-        duration: 2200 
-      },
-      { 
-        label: "GitHub Repos",
-        value: 12, // Public GitHub profile count verified on 2026-09-24; /api/stats refreshes it.
-        suffix: "",
-        duration: 2400 
-      },
-      { 
-        label: "Quality Practices",
-        value: 3,
-        suffix: "+", 
-        duration: 2600 
-      },
-    ];
+    title: "Experience.",
+    projectsHeading: "Selected work.",
+    projectsIntro: "Three of my own products, with what works today and what comes next. The code is private, but I am happy to give a demo.",
+    skillsHeading: "Skills.",
+    skillsIntro: "Each one with the job or project where I used it.",
+    contactHeading: "Get in touch.",
+    contactDesc: "Ask about a project, request a demo or share an idea. I am not looking for a new role right now.",
   },
 
   // ─── SEO ────────────────────────────────────────────────────────────────────
   seo: {
     title: "Gokul Senthilkumar | SDET & Full-Stack Developer",
-    description: "Portfolio of Gokul Senthilkumar — Software Development Engineer in Test and Full-Stack Developer.",
+    description: "Gokul Senthilkumar is an SDET at CloudAssert who also builds full-stack products. See the projects, experience, skills and resume.",
     keywords: ["SDET", "QA", "Automation", "Full Stack", "React", "Next.js", "TypeScript"],
     ogImage: "/og.png",
     siteUrl: "https://portfolio-ten-plum-98.vercel.app",
@@ -148,24 +80,6 @@ export const portfolioConfig = {
       period: { start: "2020-09-01", end: "2025-05-31", present: false },
       grade: "2020-2025",
       achievements: []
-    },
-    {
-      id: "hsc",
-      institution: "Vivekananda Vidyalaya Matriculation Higher Secondary School, Muthur",
-      degree: "HSC (Tamil Nadu State Board)",
-      field: "12th Grade",
-      period: { start: "2019-06-01", end: "2020-04-30", present: false },
-      grade: "12th",
-      achievements: []
-    },
-    {
-      id: "sslc",
-      institution: "Vivekananda Vidyalaya Matriculation Higher Secondary School, Muthur",
-      degree: "SSLC (Tamil Nadu State Board)",
-      field: "10th Grade",
-      period: { start: "2017-06-01", end: "2018-05-31", present: false },
-      grade: "10th",
-      achievements: []
     }
   ],
 
@@ -174,12 +88,14 @@ export const portfolioConfig = {
     {
       id: "cloudassert-fte",
       company: "CloudAssert",
+      url: "https://www.cloudassert.com/",
+      fallbackUrl: "https://hybr.com/", // CloudAssert's product. Used while the company site is down.
       role: "Software Development Engineer in Test",
       location: "Coimbatore, Tamil Nadu, India",
       period: { start: "2025-08-01", present: true },
-      description: "Full-time SDET ensuring robust quality gates and test automation frameworks.",
-      achievements: ["Developing automated regression coverage and performance checks for release workflows"],
-      technologies: ["K6", "Azure DevOps", "Selenium", "TestCafe"],
+      description: "SDET working across testing and development.",
+      achievements: ["Test product releases with manual, smoke and regression testing, and automate selected checks in Playwright, Selenium and C#", "Fixed 20 product bugs and improved features and UI/UX", "Work with the team in Azure DevOps"],
+      technologies: ["Playwright", "C#", "Selenium", "TestCafe", "Azure DevOps"],
       type: "full-time" as const,
     },
     {
@@ -188,9 +104,9 @@ export const portfolioConfig = {
       role: "Software Development Engineer in Test (Internship)",
       location: "Coimbatore, Tamil Nadu, India",
       period: { start: "2024-08-01", end: "2025-07-31", present: false },
-      description: "Worked on Selenium automation, K6 performance checks, and Azure DevOps quality gates.",
-      achievements: ["Built test automation and performance-checking workflows as part of the quality team"],
-      technologies: ["K6", "Azure DevOps", "Selenium"],
+      description: "Worked on Selenium test automation as part of the quality team.",
+      achievements: ["Worked on Selenium test automation as part of the quality team"],
+      technologies: ["Selenium", "Azure DevOps"],
       type: "internship" as const,
     },
     {
@@ -208,190 +124,238 @@ export const portfolioConfig = {
 
   // ─── PROJECTS ───────────────────────────────────────────────────────────────
   projects: [
-    {
-      id: "forgeos", title: "ForgeOS",
-      description: "One evolving browser workspace for 14 developer tools, including VaultIQ and StackForge.",
-      technologies: ["TypeScript", "Go", "PostgreSQL", "pnpm"],
-      category: "fullstack", featured: true, status: "in-progress" as const,
-      images: ["/projects/forgeos-concept.webp"], date: "2026-09-13",
-      links: { github: "https://github.com/gokulsenthilkumar3/ForgeOS" },
-      problem: "Separate tools made workspace setup and product navigation fragmented.",
-      responsibility: "Unifying modules, shared navigation, and workspace configuration.",
-      evidence: "VaultIQ and StackForge have working entry points in the shared UI; the migration checklist still lists unfinished parity work."
-      ,nextSteps: "Finish module parity, simplify the shared workspace experience, and document which of the former standalone tools are fully integrated.",
-      mediaCaption: "Concept illustration for the unified developer workspace; not a product screenshot.",
-      mediaType: "concept" as const,
-      sourceReviewedAt: "Sep 2026"
-    },
+    // featured: true = shown first as selected work; false = listed in the archive.
+    // Only add links.github for PUBLIC repositories. Without it the site says the code is private.
+    // stage is the short label in the full list at /projects/. That list sorts itself by date.
     {
       id: "evergreen", title: "EverGreen One",
-      description: "A connected business workspace merging yarn operations, noolstitch job work, invoicing, GST, and customer ledgers.",
-      technologies: ["TypeScript", "React", "NestJS", "Prisma"],
-      category: "fullstack", featured: true, status: "in-progress" as const,
-      images: ["/projects/evergreen-concept.webp"], date: "2026-02-08",
-      links: { github: "https://github.com/gokulsenthilkumar3/Evergreen" },
-      problem: "Yarn and MSME teams need stock, production, billing, and customer records in one workflow.",
-      responsibility: "Integrating operations and billing workspaces.",
-      evidence: "The repository brings its yarn, job-work, and invoice code into a shared app and package structure."
-      ,nextSteps: "Complete the integration between operational modules, replace remaining demo reporting data, and harden import permissions and validation.",
-      mediaCaption: "Concept illustration of connected business operations; not a screenshot.",
-      mediaType: "concept" as const,
-      sourceReviewedAt: "Sep 2026"
+      description: "Business software for yarn and textile companies, joining stock, production, job work, GST invoicing and customer ledgers in one place.",
+      technologies: ["TypeScript", "React", "NestJS", "Prisma", "PostgreSQL", "Electron"],
+      category: "fullstack", featured: true, status: "in-progress" as const, stage: "On trial",
+      images: ["/projects/evergreen-screen.webp"], date: "2026-02-08",
+      links: {},
+      problem: "A yarn mill weighs cotton at the gate, tests it, stores it, spins it, sends some out for job work and bills the customer. When each step has its own notebook or spreadsheet, stock and accounts stop matching, and nobody can say where a lot went.",
+      responsibility: "I designed and built the whole product: the database, the NestJS API, the React web app, the Windows desktop app and the tests. I also built the separate admin portal I use to manage customers and licences.",
+      evidence: "A mill can record cotton coming in, follow each lot through production and job work, track stock, raise GST invoices and see what each customer owes. It runs in the browser or offline on Windows, in English and Tamil. One trial user has access today.",
+      nextSteps: "Prove the full path from the gate to the accounts in a real mill, connect the weighbridge and test the Tally export with an accountant. Support for rice, oil and textile mills is being built.",
+      mediaCaption: "The EverGreen One dashboard in a demo workspace.",
+      mediaType: "screenshot" as const,
+      sourceReviewedAt: "Dec 2026"
+    },
+    {
+      id: "ultimate", title: "GrowthTrack Ultimate",
+      description: "A personal workspace for health, finance, work and family that keeps its data on your own computer.",
+      technologies: ["TypeScript", "React", "Express", "SQLite", "Electron"],
+      category: "fullstack", featured: true, status: "in-progress" as const, stage: "Released",
+      images: ["/projects/ultimate-screen.webp"], date: "2026-09-14",
+      links: {},
+      problem: "Health, money, work and family details usually sit in many separate apps, each with its own login and its own copy of your data. I wanted one place for all of it, on my own computer.",
+      responsibility: "I designed and built the main app, its API and database, the Windows version and the gateway that connects the companion apps. I also moved my earlier ideas app, Idea Vault, into it.",
+      evidence: "Goals, habits, tasks, notes, health, training and finance work in one app, along with a 3D body model that follows your measurements. Windows versions 2.0.1 and 2.0.2 came out in November 2026.",
+      nextSteps: "Release version 2.0.6 with the fixes made since then, then finish the family, shares and forex companion apps so they feel like one product.",
+      mediaCaption: "The GrowthTrack skills page in a demo workspace.",
+      mediaType: "screenshot" as const,
+      sourceReviewedAt: "Dec 2026"
     },
     {
       id: "nexora", title: "Nexora",
-      description: "A developing operations workspace combining HR, assets, helpdesk, projects, and shared governance.",
-      technologies: ["TypeScript", "Next.js", "PostgreSQL", "Docker"],
-      category: "fullstack", featured: true, status: "in-progress" as const,
-      images: ["/projects/nexora-concept.webp"], date: "2026-05-05",
-      links: { github: "https://github.com/gokulsenthilkumar3/NexFlow" },
-      problem: "People, workplace, and support processes live in disconnected systems.",
-      responsibility: "Combining domain applications around a shared identity and data model.",
-      evidence: "Nexora replaces NexFlow and Office Management / HRMS; the merged UI and migration work are still in progress."
-      ,nextSteps: "Continue consolidating the former applications and verify each domain workflow against the shared identity and data model.",
-      mediaCaption: "Concept illustration for Nexora; not a screenshot of a completed suite.",
-      mediaType: "concept" as const,
-      sourceReviewedAt: "Sep 2026"
+      description: "One employee workspace for HR, finance, assets, help desk and project work. It replaces two of my earlier apps.",
+      technologies: ["TypeScript", "Next.js", "NestJS", "PostgreSQL", "Docker"],
+      category: "fullstack", featured: true, status: "in-progress" as const, stage: "In development",
+      images: ["/projects/nexora-screen.webp"], date: "2026-05-05",
+      links: {},
+      problem: "In a small company, leave, payroll, laptops, support tickets and project work often live in different tools. People enter the same details again and again, and approvals get lost between them.",
+      responsibility: "I merged two of my earlier apps into one, with a single login, one set of permissions and one PostgreSQL database. I built the services and screens, and the tests that protect the merge.",
+      evidence: "Staff records, leave, payroll records, expenses, assets, help desk, projects and a wiki work in one app, and each company's data is kept apart inside the database.",
+      nextSteps: "Finish testing it for every type of user, then move real HR data across and go live with a first company. Sending salary payments through a bank comes later.",
+      mediaCaption: "A Nexora project board in a demo workspace.",
+      mediaType: "screenshot" as const,
+      sourceReviewedAt: "Dec 2026"
+    },
+    {
+      id: "lang", title: "Lang",
+      description: "A statically typed programming language written in Rust, with its own type checker, bytecode VM and editor support.",
+      technologies: ["Rust", "Compilers", "Type Inference", "LSP"],
+      category: "tools", featured: false, status: "in-progress" as const, stage: "Prototype",
+      images: [], date: "2026-06-26",
+      links: {},
+      problem: "I use programming languages every day but did not know what happens between typing code and seeing it run. Building one was the most direct way to learn, and I wanted its error messages to be in plain English.",
+      responsibility: "I designed the language and built each part in Rust: the parser, the type checker, the virtual machine that runs the code, the command line tool and the editor support.",
+      evidence: "You can write, check, format and run small programs with functions, loops, structs and arrays. The type checker works out most types by itself, and a VS Code extension shows errors as you type. It is about 10,000 lines of Rust.",
+      nextSteps: "Build the parts that exist only as designs: the memory safety model, effect tracking and the package manager. It runs on a virtual machine today and does not produce native programs.",
+      sourceReviewedAt: "Dec 2026"
     },
     {
       id: "agroos", title: "AgroOS",
       description: "An India-focused agriculture platform for farm operations, IoT monitoring, cooperatives, direct sales, and cold-chain capacity.",
       technologies: ["TypeScript", "Next.js", "Prisma", "Playwright"],
-      category: "fullstack", featured: true, status: "in-progress" as const,
-      images: ["/projects/agroos-concept.webp"], date: "2026-09-13",
+      category: "fullstack", featured: false, status: "in-progress" as const, stage: "In development",
+      images: [], date: "2026-09-13",
       links: { github: "https://github.com/gokulsenthilkumar3/AgroOS" },
-      problem: "Farm data, sales, and logistics are often managed in separate tools.",
-      responsibility: "Building the shared platform and module foundations.",
-      evidence: "The repository contains a Next.js app, Prisma schema, and automated test setup; the roadmap marks further modules as MVP work."
-      ,nextSteps: "Turn roadmap modules into verified user flows, especially where field operations, sales, and logistics need to share data.",
-      mediaCaption: "Concept illustration of the intended agriculture platform; not a shipped interface.",
-      mediaType: "concept" as const,
-      sourceReviewedAt: "Sep 2026"
+      problem: "A farm business may track crops in a notebook, sales on the phone and cold storage through a middleman. With nothing joined up, it is hard to see problems early or know what the farm really earns.",
+      responsibility: "I designed the platform and built the Next.js app, the database model, the roles and permissions for each organisation, the farm screens and the tests.",
+      evidence: "With a demo account you can manage farms, crops, livestock, eggs, finance and alerts, and see weather, market prices and simple advice for the crop.",
+      nextSteps: "Connect real sensors and online payments, then try one complete journey with a real farmer, from harvest to cold storage to sale.",
+      sourceReviewedAt: "Dec 2026"
+    },
+    {
+      id: "forgeos", title: "ForgeOS",
+      description: "One browser workspace for 15 developer tools, including VaultIQ and StackForge.",
+      technologies: ["TypeScript", "Next.js", "NestJS", "PostgreSQL", "Docker"],
+      category: "fullstack", featured: false, status: "in-progress" as const, stage: "In development",
+      images: [], date: "2026-09-13",
+      links: {},
+      problem: "Developers jump between many small tools for commits, screenshots, regular expressions, load tests and AI prompts. Each one has its own setup and login, and none of them share anything.",
+      responsibility: "I brought my separate tools into one app with a shared login, workspaces, navigation and database. I also built the background runner that lets a tool keep working after you close the page.",
+      evidence: "15 tools open inside one workspace, and you can switch off the ones you do not need. For example, you can compare text, folders and screenshots, test regular expressions, generate starter projects and watch whether a site is up. Each covers the everyday basics.",
+      nextSteps: "Bring over the missing features tool by tool, starting with running load tests in the background. Today that tool only writes the script.",
+      sourceReviewedAt: "Dec 2026"
     },
     {
       id: "verilexai", title: "VeriLex AI",
-      description: "A research and productivity workspace for Indian audit, tax, document review, and legal compliance teams.",
-      technologies: ["TypeScript", "Next.js", "Prisma"],
-      category: "ai", featured: true, status: "in-progress" as const,
-      images: ["/projects/verilexai-concept.webp"], date: "2026-05-31",
-      links: { github: "https://github.com/gokulsenthilkumar3/VeriLexAI" },
-      problem: "Audit evidence, tax work, documents, and compliance research need reviewable context.",
-      responsibility: "Combining those workflows in a single application.",
-      evidence: "The repository includes a Next.js app and Prisma data model. AI output is explicitly a draft for professional review."
-      ,nextSteps: "Build reviewable evidence trails around the draft-generation workflow and keep professional sign-off explicit.",
-      mediaCaption: "Concept illustration of a professional research workspace; not a product screenshot.",
-      mediaType: "concept" as const,
-      sourceReviewedAt: "Sep 2026"
-    },
-    {
-      id: "ultimate", title: "GrowthTrack Ultimate",
-      description: "A local-first personal workspace that brings health, finance, work, family, and companion products into one control center.",
-      technologies: ["JavaScript", "TypeScript", "React", "Docker"],
-      category: "fullstack", featured: true, status: "in-progress" as const,
-      images: ["/projects/ultimate-concept.webp"], date: "2026-09-14",
-      links: { github: "https://github.com/gokulsenthilkumar3/Ultimate" },
-      problem: "Personal operations are scattered across separate applications.",
-      responsibility: "Integrating independent products through one private workspace and gateway.",
-      evidence: "OxFin and the canonical Forex app now live here as companion products; the older Forex ensemble folder remains as reference."
-      ,nextSteps: "Keep the companion products coherent without implying that every planned area is implemented or connected today.",
-      mediaCaption: "Concept illustration of the personal workspace; not a product screenshot.",
-      mediaType: "concept" as const,
-      sourceReviewedAt: "Sep 2026"
+      description: "A workspace that keeps audit, wealth and legal records together for people with ties to more than one country.",
+      technologies: ["TypeScript", "Next.js", "Prisma", "Supabase"],
+      category: "ai", featured: false, status: "in-progress" as const, stage: "In development",
+      images: [], date: "2026-05-31",
+      links: {},
+      problem: "Someone who lives in one country and owns assets in another has audit papers, asset records and legal questions in different places. Mixing up which country's rules apply is an easy and costly mistake.",
+      responsibility: "I designed and built the app: the data model that keeps people, countries and cases separate, private file uploads, the screens and the tests.",
+      evidence: "You can add people and their countries, track assets in each currency, organise audits and legal matters, and store private evidence files. A public page links to official legal sources for India, the US, the EU and Singapore. It does not calculate tax or give legal advice.",
+      nextSteps: "Move to a hosted PostgreSQL database and private storage, then have qualified tax and legal reviewers check it before anyone relies on it.",
+      sourceReviewedAt: "Dec 2026"
     },
     {
       id: "findthemnow", title: "FindThemNow",
-      description: "A lightweight missing-person search and safety web app with a modular JavaScript interface and offline-ready features.",
-      technologies: ["JavaScript", "HTML", "CSS", "Service Worker"],
-      category: "web", featured: true, status: "in-progress" as const,
-      images: ["/projects/findthemnow-concept.webp"], date: "2026-03-31",
-      links: { github: "https://github.com/gokulsenthilkumar3/FindThemNow" },
-      problem: "Search and emergency information need to be quick to find, especially on limited connections.",
-      responsibility: "Building the client-side interface, accessibility, and offline-friendly structure.",
-      evidence: "The repository contains a working static web app, JavaScript modules, a manifest, and a service worker; its broader AI and law-enforcement ambitions are not represented here as shipped features."
-      ,nextSteps: "Validate the emergency-information flow with real users before treating the more ambitious matching and coordination ideas as product capabilities.",
-      mediaCaption: "Concept illustration for search and location; not a depiction of live search data.",
-      mediaType: "concept" as const,
-      sourceReviewedAt: "Sep 2026"
+      description: "A web app for reporting missing people, where a reviewer checks every case before the public can see it.",
+      technologies: ["JavaScript", "Supabase", "PostgreSQL", "Playwright"],
+      category: "web", featured: false, status: "in-progress" as const, stage: "Prototype",
+      images: [], date: "2026-03-31",
+      links: {},
+      problem: "When someone goes missing, reports spread quickly without checks, and wrong or old details can cause harm. Families need one clear page, and the public needs a safe way to share what they saw.",
+      responsibility: "I designed and built the web app, the database rules that keep private reports private, the review process and the tests.",
+      evidence: "A family can sign in by email, save a private report with photos and send it for review. Once approved, the case can be searched and shared, and people can report sightings, which are reviewed too.",
+      nextSteps: "Put it online, then improve the process with people who handle these cases. It does not contact the police, so a family should always do that first.",
+      sourceReviewedAt: "Dec 2026"
     },
     {
       id: "velo", title: "Velo",
       description: "An EV scooter-sharing concept for India's Tier-2 cities with a browser-based rider discovery and reservation prototype.",
       technologies: ["HTML", "CSS", "JavaScript"],
-      category: "mobile", featured: true, status: "in-progress" as const,
+      category: "mobile", featured: false, status: "in-progress" as const, stage: "Prototype",
       images: ["/projects/velo-screen.png"], date: "2026-09-13",
       links: { github: "https://github.com/gokulsenthilkumar3/Velo" },
-      problem: "Local riders and operators need clearer access to scooter availability, reservations, and fleet information.",
-      responsibility: "Designing the product and implementing the static rider-facing prototype.",
-      evidence: "The repository includes a responsive rider UI prototype and product specifications; the planned Android app and backend are not yet implemented."
-      ,nextSteps: "Test the rider discovery and reservation flow with operators; backend, fleet operations, and a native app remain proposed work.",
-      mediaCaption: "Captured from the repository's static rider UI prototype. Scooter markers and availability are sample interface data, not a live fleet.",
+      problem: "In smaller Indian cities, short trips often depend on finding an auto or owning a bike. Shared scooters could help, but only if riders can see what is nearby, how much charge it has and where they may park.",
+      responsibility: "I wrote the product plan and system design, then designed and built the rider screens in plain HTML, CSS and JavaScript.",
+      evidence: "In the prototype you can search and filter scooters, see them on a map, check battery, price and parking rules, and hold one for 10 minutes with a live countdown.",
+      nextSteps: "Show the booking flow to riders and a local operator first. If it holds up, build the server and the Android app.",
+      mediaCaption: "The rider screen in the Velo prototype.",
       mediaType: "prototype" as const,
-      sourceReviewedAt: "Sep 2026"
-    },
-    {
-      id: "lang", title: "Lang",
-      description: "Research and design specifications for a memory-safe systems language with gradual verification and a unified toolchain.",
-      technologies: ["Language Design", "RFCs", "Formal Methods"],
-      category: "tools", featured: true, status: "planned" as const,
-      images: ["/projects/lang-concept.webp"], date: "2026-06-26",
-      links: { github: "https://github.com/gokulsenthilkumar3/Lang" },
-      problem: "Systems development often trades safety, iteration speed, and deployment simplicity against one another.",
-      responsibility: "Writing the language vision, research notes, syntax sketches, and RFCs.",
-      evidence: "This is a design repository; its README explicitly says no compiler code lives here yet."
-      ,nextSteps: "Turn the syntax and safety RFCs into a small executable prototype before claiming language-toolchain capabilities.",
-      mediaCaption: "Abstract illustration of syntax and verification ideas; Lang has no compiler implementation yet.",
-      mediaType: "concept" as const,
-      sourceReviewedAt: "Sep 2026"
+      sourceReviewedAt: "Dec 2026"
     },
     {
       id: "os", title: "OS",
-      description: "Phase-zero research and architecture for a capability-based operating system with a proposed microkernel and live-update model.",
-      technologies: ["Systems Research", "Architecture", "RFCs"],
-      category: "tools", featured: true, status: "planned" as const,
-      images: ["/projects/os-concept.webp"], date: "2026-06-26",
-      links: { github: "https://github.com/gokulsenthilkumar3/OS" },
-      problem: "The project explores security, update, and AI-workload constraints in operating-system design.",
-      responsibility: "Documenting architecture, research questions, roadmap gates, and prototype directions.",
-      evidence: "The repository describes phase zero as research and architecture, not a completed operating system."
-      ,nextSteps: "Use the research questions and architecture gates to scope a first measurable prototype.",
-      mediaCaption: "Abstract architecture illustration; this is not a running operating system.",
-      mediaType: "concept" as const,
-      sourceReviewedAt: "Sep 2026"
+      description: "Research and early Rust code for an operating system where every program gets only the permissions it is given.",
+      technologies: ["Rust", "Operating systems", "Design documents"],
+      category: "tools", featured: false, status: "planned" as const, stage: "Early prototype",
+      images: [], date: "2026-06-26",
+      links: {},
+      problem: "On most systems, a program you run can reach far more than it needs, and many updates need a restart. I wanted to study whether a small kernel with strict permissions could avoid both.",
+      responsibility: "I wrote the design documents, the roadmap and the research questions, and built the first Rust experiments.",
+      evidence: "Five design proposals are written. A small Rust prototype can hand out permissions, limit them and take them back, and the first kernel parts exist as code with unit tests. It does not start on a computer yet.",
+      nextSteps: "Measure existing systems for a fair comparison, finish the live update experiment, then get the kernel to start in an emulator.",
+      sourceReviewedAt: "Dec 2026"
     },
     {
-      id: "forex-prediction", title: "Forex Forecasting Research",
+      id: "tradebridge", title: "TradeBridge",
+      description: "A trade data platform that helps small exporters compare tariffs, markets and buyers, with its own login and company accounts.",
+      technologies: ["Python", "FastAPI", "PostgreSQL", "Redis", "Next.js"],
+      category: "fullstack", featured: false, status: "in-progress" as const, stage: "In development",
+      images: [], date: "2026-12-18",
+      links: { github: "https://github.com/gokulsenthilkumar3/Trader/tree/version1" },
+      problem: "A small exporter has to work out which country to sell to, what duty applies, what shipping will cost and whether a buyer is safe to deal with. The answers sit in many separate public sources that are hard to read.",
+      responsibility: "I built the FastAPI backend, the programs that load official data, the Next.js screens, the company accounts and permissions, and the tests.",
+      evidence: "It compares markets using official trade figures for 2022 to 2024 and estimates the full cost of a shipment, including duty, tax and freight. It checks company names against sanctions lists and sends an alert when a duty changes. Companies can also request quotes and place orders.",
+      nextSteps: "Put it online and test it with a real exporter. Some rates are averages or a few years old, so a customs broker should confirm them.",
+      sourceReviewedAt: "Dec 2026"
+    },
+    {
+      id: "ecoloop", title: "EcoLoop",
+      description: "A prototype for residents to book waste pickups, report problems and earn recycling points.",
+      technologies: ["JavaScript", "Node.js", "SQLite"],
+      category: "web", featured: false, status: "in-progress" as const, stage: "Prototype",
+      images: [], date: "2026-10-03",
+      links: { github: "https://github.com/gokulsenthilkumar3/EcoLoop" },
+      problem: "Residents often do not know when waste will be collected, where the nearest bin is or whether anyone read their complaint. That makes recycling harder than it should be.",
+      responsibility: "I designed and built the browser app, the Node.js server, the accounts and the test that checks them.",
+      evidence: "You can create an account, book a pickup, send a complaint, find nearby bins and spend reward points. Each account sees only its own data.",
+      nextSteps: "Build the screens for collectors and city staff, so that a request reaches someone who can act on it. Waste photo recognition and notifications come after that.",
+      sourceReviewedAt: "Dec 2026"
+    },
+    {
+      id: "portfolio", title: "This portfolio",
+      description: "The site you are reading, with its own editor and version history.",
+      technologies: ["TypeScript", "Next.js", "React", "Playwright"],
+      category: "web", featured: false, status: "in-progress" as const, stage: "Live",
+      images: [], date: "2024-08-06",
+      links: { github: "https://github.com/gokulsenthilkumar3/Portfolio" },
+      problem: "My old site was slow to update, so it was always behind my work. I wanted one that shows what I am building now and takes minutes to change.",
+      responsibility: "I did all of it: the design, the code, the writing, the private editor and the tests.",
+      evidence: "I can edit any section, preview it, publish it and go back to an earlier version without touching code. It also builds my resume, and it works well on a phone, a laptop and a large monitor.",
+      nextSteps: "Publish the first articles.",
+      sourceReviewedAt: "Dec 2026"
+    },
+    {
+      id: "forex-prediction", title: "Advancing Forex Prediction with Transformer Based Deep Learning Models",
       kind: "research" as const,
-      description: "Forex forecasting research now represented by the canonical Forex app inside GrowthTrack Ultimate.",
-      technologies: ["Python", "Deep Learning"], category: "ai",
+      description: "My M.Sc project compared GRU, Informer and Temporal Fusion Transformer models for forecasting exchange rates.",
+      technologies: ["Python", "PyTorch", "Time series", "pytest"], category: "ai",
       featured: false, status: "completed" as const,
-      images: ["/projects/forex-prediction.webp"], date: "2024-02-15",
-      links: { github: "https://github.com/gokulsenthilkumar3/Ultimate/tree/main/Forex" }
+      images: [], date: "2025-04-01",
+      links: {},
+      problem: "Can these models forecast tomorrow's exchange rate better than simply assuming it will not change? The original project did not make that comparison clearly enough, so in December 2026 I tested it again.",
+      responsibility: "I rebuilt the pipeline so that each input window holds one currency and only uses prices known on that day. The models train on past years and are tested on a later year they have not seen, five times over. Automated tests check for look-ahead errors, and that each model can learn a pattern when one exists. I then replayed the newer version of the app, with its simpler tree-based models, over prices from 2021 to April 2026.",
+      evidence: "In the re-test, none of the models beat a \"no change\" forecast, and they picked the right direction about half the time. With daily prices alone, the more complex models added nothing. The newer app gave the same answer over 6,604 forecasts from January 2021 to April 2026: its safety check kept the \"no change\" forecast in 318 of 320 monthly tests.",
+      results: {
+        caption: "6,474 next-day forecasts for five US dollar pairs, 2021 to 2025. One basis point (bps) is 0.01%. Theil's U below 1 would mean better than \"no change\"; every 95% interval includes 1. Neural models are averaged over three runs.",
+        columns: ["Model", "Average error (bps)", "Theil's U", "Direction right"],
+        rows: [
+          ["No change", "37.88", "1.0000", "–"],
+          ["Ridge", "37.91", "1.0008", "50.4%"],
+          ["GRU", "37.90", "1.0011", "49.9%"],
+          ["Informer", "37.93", "1.0019", "49.7%"],
+          ["TFT", "37.93", "1.0019", "50.0%"],
+        ],
+      },
+      nextSteps: "Prices alone were not enough, so a useful next test would add interest rates or news. The models here are compact versions with one fixed setup, so this does not rule out every design.",
+      sourceReviewedAt: "Dec 2026"
     },
   ],
 
   // ─── SKILLS ─────────────────────────────────────────────────────────────────
   skills: [
     // Testing
-    { id: "selenium",    name: "Selenium",      category: "testing",  proficiency: 5, color: "#43B02A", icon: "🧪" },
-    { id: "playwright",  name: "Playwright",    category: "testing",  proficiency: 4, color: "#2EAD33", icon: "🎭" },
-    { id: "k6",          name: "K6",            category: "testing",  proficiency: 5, color: "#7D64FF", icon: "⚡" },
-    { id: "jest",        name: "Jest",          category: "testing",  proficiency: 4, color: "#C21325", icon: "✅" },
-    { id: "cypress",     name: "Cypress",       category: "testing",  proficiency: 3, color: "#17202C", icon: "🌲" },
+    { id: "playwright",  name: "Playwright",    category: "testing",  proficiency: 4, color: "#2EAD33", icon: "🎭", usage: "work" as const, usedIn: "Current role, this portfolio" },
+    { id: "selenium",    name: "Selenium",      category: "testing",  proficiency: 5, color: "#43B02A", icon: "🧪", usage: "work" as const, usedIn: "CloudAssert internship and current role" },
+    { id: "jest",        name: "Jest",          category: "testing",  proficiency: 4, color: "#C21325", icon: "✅", usage: "projects" as const, usedIn: "EverGreen One, Nexora" },
+    { id: "csharp",      name: "C# / .NET",     category: "backend",  proficiency: 3, color: "#512BD4", icon: "🔧", usage: "work" as const, usedIn: "Current role" },
     // Frontend
-    { id: "react",       name: "React",         category: "frontend", proficiency: 4, color: "#61DAFB", icon: "⚛️"  },
-    { id: "nextjs",      name: "Next.js",       category: "frontend", proficiency: 4, color: "#000000", icon: "▲"  },
-    { id: "typescript",  name: "TypeScript",    category: "frontend", proficiency: 4, color: "#3178C6", icon: "🔷" },
-    { id: "tailwind",    name: "Tailwind CSS",  category: "frontend", proficiency: 4, color: "#06B6D4", icon: "💨" },
+    { id: "react",       name: "React",         category: "frontend", proficiency: 4, color: "#61DAFB", icon: "⚛️", usage: "projects" as const, usedIn: "Emglitz internship, EverGreen One, GrowthTrack" },
+    { id: "nextjs",      name: "Next.js",       category: "frontend", proficiency: 4, color: "#000000", icon: "▲", usage: "projects" as const, usedIn: "Nexora, TradeBridge, this portfolio" },
+    { id: "typescript",  name: "TypeScript",    category: "frontend", proficiency: 4, color: "#3178C6", icon: "🔷", usage: "projects" as const, usedIn: "EverGreen One, Nexora, this portfolio" },
+    { id: "tailwind",    name: "Tailwind CSS",  category: "frontend", proficiency: 4, color: "#06B6D4", icon: "💨", usage: "projects" as const, usedIn: "Emglitz internship, Nexora, TradeBridge" },
     // Backend
-    { id: "nodejs",      name: "Node.js",       category: "backend",  proficiency: 4, color: "#339933", icon: "🟢" },
-    { id: "postgresql",  name: "PostgreSQL",    category: "backend",  proficiency: 3, color: "#4169E1", icon: "🐘" },
-    { id: "mongodb",     name: "MongoDB",       category: "backend",  proficiency: 3, color: "#47A248", icon: "🍃" },
+    { id: "nodejs",      name: "Node.js",       category: "backend",  proficiency: 4, color: "#339933", icon: "🟢", usage: "projects" as const, usedIn: "GrowthTrack Ultimate, EcoLoop" },
+    { id: "postgresql",  name: "PostgreSQL",    category: "backend",  proficiency: 3, color: "#4169E1", icon: "🐘", usage: "projects" as const, usedIn: "Nexora, TradeBridge" },
+    { id: "python",      name: "Python",        category: "backend",  proficiency: 3, color: "#3776AB", icon: "🐍", usage: "projects" as const, usedIn: "TradeBridge, M.Sc research" },
+    { id: "nestjs",      name: "NestJS",        category: "backend",  proficiency: 3, color: "#E0234E", icon: "🐈", usage: "projects" as const, usedIn: "EverGreen One, Nexora" },
+    { id: "prisma",      name: "Prisma",        category: "backend",  proficiency: 3, color: "#2D3748", icon: "🔺", usage: "projects" as const, usedIn: "EverGreen One, AgroOS" },
     // DevOps
-    { id: "azure-devops",name: "Azure DevOps",  category: "devops",   proficiency: 5, color: "#0078D4", icon: "☁️"  },
-    { id: "git",         name: "Git",           category: "devops",   proficiency: 4, color: "#F05032", icon: "🔀" },
-    { id: "docker",      name: "Docker",        category: "devops",   proficiency: 3, color: "#2496ED", icon: "🐳" },
-    { id: "postman",     name: "Postman",       category: "tools",    proficiency: 5, color: "#FF6C37", icon: "🚀" },
-    { id: "testcafe",    name: "TestCafe",      category: "testing",  proficiency: 4, color: "#09A8D0", icon: "☕" }
+    { id: "github-actions", name: "GitHub Actions", category: "devops", proficiency: 3, color: "#2088FF", icon: "⚙️", usage: "projects" as const, usedIn: "EverGreen One, TradeBridge, this portfolio" },
+    { id: "azure-devops",name: "Azure DevOps",  category: "devops",   proficiency: 5, color: "#0078D4", icon: "☁️", usage: "work" as const, usedIn: "CloudAssert internship and current role" },
+    { id: "git",         name: "Git",           category: "devops",   proficiency: 4, color: "#F05032", icon: "🔀", usage: "work" as const, usedIn: "CloudAssert and all my projects" },
+    { id: "docker",      name: "Docker",        category: "devops",   proficiency: 3, color: "#2496ED", icon: "🐳", usage: "projects" as const, usedIn: "Nexora, TradeBridge" },
+    { id: "postman",     name: "Postman",       category: "tools",    proficiency: 5, color: "#FF6C37", icon: "🚀", usage: "work" as const, usedIn: "CloudAssert" },
+    { id: "testcafe",    name: "TestCafe",      category: "testing",  proficiency: 4, color: "#09A8D0", icon: "☕", usage: "work" as const, usedIn: "CloudAssert" }
   ],
 
   // ─── CERTIFICATIONS ───────────────────────────────────────────────────────
@@ -404,23 +368,58 @@ export const portfolioConfig = {
       expires: "Oct 2026",
       credentialId: "CF46B47AB0825559",
       url: "https://learn.microsoft.com/en-in/users/gokulkangeyans-3703/credentials/cf46b47ab0825559"
-    },
-    {
-      id: "python-basics",
-      name: "Python Basics",
-      issuer: "Skillsoft",
-      issued: "Nov 2022",
-      credentialId: "61920547"
     }
   ],
 
   // ─── LANGUAGES ────────────────────────────────────────────────────────────
   languages: [
-    { id: "tamil", name: "Tamil", proficiency: "Native / Mother tongue" },
-    { id: "english", name: "English", proficiency: "Professional working proficiency" },
-    { id: "japanese", name: "Japanese", proficiency: "Elementary proficiency", info: "Duolingo Score 10 - Mar 2026" },
-    { id: "spanish", name: "Spanish", proficiency: "Elementary proficiency", info: "Duolingo Score 10 - Mar 2026" }
+    { id: "tamil", name: "Tamil", proficiency: "Native" },
+    { id: "english", name: "English", proficiency: "Professional" },
+    { id: "spanish", name: "Spanish", proficiency: "Beginner" },
+    { id: "german", name: "German", proficiency: "Beginner" },
+    { id: "japanese", name: "Japanese", proficiency: "Beginner" },
   ],
+
+  // ─── NOW PAGE: CURRENT WORK, TOOLS AND CAREER PLAN ────────────────────────────────────────────
+  extras: {
+    now: [
+      "Working across testing and development as an SDET at CloudAssert.",
+      "Improving EverGreen One during its first trial.",
+      "Beginning the first stage of my career plan, Python backend engineering, in January 2027.",
+    ],
+    uses: [
+      "Testing: Playwright is my current tool. I have also worked with Selenium, TestCafe and Postman.",
+      "Development: TypeScript, React, Next.js, NestJS and Python.",
+      "Data: PostgreSQL and Prisma.",
+      "Delivery: Azure DevOps, GitHub Actions and Docker.",
+    ],
+    updated: "2026-12-27",
+    // Only planned or in-progress study belongs here. Move a topic to `skills`
+    // once you can build, explain, debug and deploy something with it.
+    learning: {
+      intro: "Where I am heading: from testing into backend and applied AI engineering. Each stage ends with something built and tested.",
+      stages: [
+        {
+          period: "Jan – Mar 2027",
+          title: "Python backend engineering",
+          topics: ["Advanced Python", "SQL and PostgreSQL", "FastAPI", "SQLAlchemy and Alembic", "Authentication", "pytest", "Docker and CI/CD", "LLM fundamentals"],
+          outcome: "Publish a pytest and Playwright test suite, then build a multi-tenant billing backend and load-test it with K6.",
+        },
+        {
+          period: "Apr – Jun 2027",
+          title: "Applied AI and cloud engineering",
+          topics: ["RAG and vector search", "Agents and MCP", "AI evaluation and safety", "AWS", "Full-stack TypeScript"],
+          outcome: "Build a knowledge assistant that cites its sources and is tested for wrong answers, then a full-stack AI product.",
+        },
+        {
+          period: "From Jul 2027",
+          title: "Data and platform engineering",
+          topics: ["Data pipelines", "Machine learning", "Kubernetes", "Observability", "System design"],
+          outcome: "Build a data and analytics platform.",
+        },
+      ],
+    },
+  },
 
   // ─── BLOG / INSIGHTS ─────────
   blog: blogDrafts,

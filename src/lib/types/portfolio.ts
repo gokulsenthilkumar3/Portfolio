@@ -14,7 +14,6 @@ export interface SiteConfig {
   linkedin?: string
   twitter?: string
   website?: string
-  careerStart?: string
   heroHeading?: string
   aboutManifesto?: string
 }
@@ -48,6 +47,8 @@ export interface Project {
   tags?: string[]
   date?: string
   status?: 'completed' | 'in-progress' | 'planned'
+  /** Short plain label for the project list, such as Released or Prototype. */
+  stage?: string
   problem?: string
   responsibility?: string
   evidence?: string
@@ -55,6 +56,8 @@ export interface Project {
   mediaCaption?: string
   mediaType?: 'concept' | 'prototype' | 'screenshot'
   sourceReviewedAt?: string
+  /** A small results table, used by the research entry. */
+  results?: { caption: string; columns: string[]; rows: string[][] }
 }
 
 export interface Skill {
@@ -66,12 +69,27 @@ export interface Skill {
   color?: string
   description?: string
   yearsOfExperience?: number
+  /** Where the skill is actually used. Topics still being studied belong in extras.learning, not here. */
+  usage?: 'work' | 'projects'
+  /** The jobs or projects that show it, in a few words. */
+  usedIn?: string
+}
+
+export interface LearningStage {
+  period: string
+  title: string
+  topics: string[]
+  outcome: string
 }
 
 export interface Experience {
   id: string
   role: string
   company: string
+  /** Company or product site. Makes the company name a link. */
+  url?: string
+  /** Used while `url` is down. */
+  fallbackUrl?: string
   period: {
     start: string
     end?: string
@@ -126,62 +144,8 @@ export interface BlogPost {
   updated?: string
 }
 
-export interface Testimonial {
-  id: string
-  name: string
-  role: string
-  company: string
-  content: string
-  avatar?: string
-  rating: number
-  date: string
-}
-
-export interface ContactForm {
-  name: string
-  email: string
-  subject: string
-  message: string
-  phone?: string
-  company?: string
-}
-
-export interface ThemeCustomization {
-  primaryColor: string
-  accentColor: string
-  fontFamily: string
-  fontSize: 'normal' | 'large' | 'larger'
-  spacing: 'compact' | 'normal' | 'spacious'
-  animations: 'none' | 'slow' | 'normal' | 'fast'
-  cardStyle: 'flat' | 'elevated' | 'bordered' | 'glass'
-  backgroundEffects: boolean
-  reduceAnimations: boolean
-  highContrast: boolean
-  disable3D: boolean
-}
-
-export interface AboutConfig {
-  title: string
-  subtitle: string
-  featuredTitle: string
-  featuredDesc: string
-  featuredLong: string
-  secondaryTitle: string
-  secondarySkills: string[]
-  contactHeading: string
-  contactDesc: string
-}
-
 export interface Microblog {
   id: string
   text: string
   date: string
-}
-
-export interface GiscusConfig {
-  repo: string
-  repoId: string
-  category: string
-  categoryId: string
-  mapping: string
 }

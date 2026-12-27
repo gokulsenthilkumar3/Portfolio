@@ -1,10 +1,9 @@
 export type DownloadAsset = { name: string; url: string; bytes: number; downloads: number; platform: string; checksum: string | null }
-export type ReleaseResult = { state: 'available' | 'not-published' | 'unavailable'; version: string | null; releaseUrl: string; assets: DownloadAsset[] }
+export type ReleaseResult = { state: 'available' | 'not-published' | 'private' | 'unavailable'; version: string | null; releaseUrl: string; assets: DownloadAsset[] }
+/** Real desktop apps only. `version` and `access` show until the repository has a public release. */
 export const downloadableProjects = [
-  { id: 'ultimate', repository: 'Ultimate' },
-  { id: 'evergreen', repository: 'Evergreen' },
-  { id: 'nexora', repository: 'Nexora' },
-  { id: 'findthemnow', repository: 'FindThemNow' },
+  { id: 'ultimate', repository: 'Ultimate', platform: 'Windows', version: 'Version 2.0.2, November 2026.', access: 'The repository is private, so I share the installer on request.' },
+  { id: 'evergreen', repository: 'Evergreen', platform: 'Windows and web', version: 'On trial with one user.', access: 'Ask me for a demo.' },
 ]
 
 export function releaseAssets(repository: string, release: Record<string, unknown>): DownloadAsset[] {
@@ -33,6 +32,8 @@ export async function readPublicRelease(repository: string, fetchImpl: typeof fe
       headers: { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' },
       redirect: 'error', signal: AbortSignal.timeout(8000), next: { revalidate: 1800 },
     } as RequestInit)
+    // GitHub answers 404 for private repositories, so visitors could not open the releases page either.
+    if (response.status === 404) return { ...empty, state: 'private' }
     if (!response.ok) return { ...empty, state: 'unavailable' }
     const list: unknown = await response.json()
     if (!Array.isArray(list)) return { ...empty, state: 'unavailable' }

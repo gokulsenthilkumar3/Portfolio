@@ -1,0 +1,14 @@
+{
+  "name": "Gokul Senthilkumar",
+  "short_name": "Gokul S",
+  "description": "Portfolio of Gokul Senthilkumar, SDET and full-stack developer.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#f5f2eb",
+  "theme_color": "#f5f2eb",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

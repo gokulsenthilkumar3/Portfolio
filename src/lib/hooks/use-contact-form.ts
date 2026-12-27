@@ -8,6 +8,8 @@ export function useContactForm(email: string) {
   const [copied, setCopied] = useState(false)
   const [status, setStatus] = useState<ContactStatus>('idle')
   const [statusMessage, setStatusMessage] = useState('')
+  // Set when the site could not deliver: opens the visitor's email app with the message filled in.
+  const [mailtoHref, setMailtoHref] = useState<string | null>(null)
 
   const copyEmail = async () => {
     try {
@@ -32,9 +34,14 @@ export function useContactForm(email: string) {
     event.preventDefault()
     setStatus('sending')
     setStatusMessage('')
+    setMailtoHref(null)
 
     const form = event.currentTarget
     const payload = Object.fromEntries(new FormData(form).entries())
+    const offerEmailApp = () => {
+      const body = `${payload.message}\n\n${payload.name}\n${payload.email}`.replace(/\r?\n/g, '\r\n')
+      setMailtoHref(`mailto:${email}?subject=${encodeURIComponent(String(payload.subject))}&body=${encodeURIComponent(body)}`)
+    }
 
     try {
       const response = await fetch('/api/contact', {
@@ -46,16 +53,18 @@ export function useContactForm(email: string) {
 
       if (!response.ok || !result?.ok) {
         setStatus('error')
+        if (!result || result.fallback) offerEmailApp()
         setStatusMessage(result?.message || 'Something went wrong. Please email me directly.')
         return
       }
 
       form.reset()
       setStatus('success')
-      setStatusMessage(result.message || 'Message sent! I’ll reply within 24h.')
+      setStatusMessage(result.message || 'Message sent. I will reply by email.')
     } catch {
       setStatus('error')
-      setStatusMessage('Unable to send right now. Please email me directly.')
+      offerEmailApp()
+      setStatusMessage('This form could not send your message. Your text is still here, so you can send it from your own email instead.')
     }
   }
 
@@ -63,6 +72,7 @@ export function useContactForm(email: string) {
     copied,
     status,
     statusMessage,
+    mailtoHref,
     copyEmail,
     backToTop,
     submitContactForm,

@@ -8,7 +8,7 @@ import { useRouter } from 'next/navigation'
 import { PinModal } from '@/components/admin/PinModal'
 import { useAdmin } from '@/components/admin/AdminProvider'
 
-const ADMIN_INERT_SELECTORS = ['#main-content > *', '.minimal-nav']
+const ADMIN_INERT_SELECTORS = ['#main-content > *', '.ed-header-wrap']
 
 /** Small authentication gate. Editing happens in the single drawer on the public page. */
 export default function AdminPage() {

@@ -10,7 +10,7 @@ type Props = { searchParams: Promise<{ tag?: string }> }
 export async function generateMetadata(): Promise<Metadata> {
   const data = await getPublishedPortfolio()
   return {
-    title: 'Writing | ' + data.personal.name,
+    title: 'Writing',
     description: 'Notes on testing, building and shipping software by ' + data.personal.name + '.',
     alternates: { canonical: '/blog', types: { 'application/rss+xml': '/feed.xml' } },
   }

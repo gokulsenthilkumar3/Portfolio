@@ -1,8 +1,7 @@
 import { test, expect, type APIRequestContext } from '@playwright/test'
 import nextEnv from '@next/env'
-import fs from 'node:fs'
-import path from 'node:path'
 import { blogDrafts } from '../src/config/blog-drafts'
+import { borrowLocalData } from './local-data'
 
 const draftSlugs = blogDrafts.filter(post => post.status === 'draft').map(post => post.slug!)
 
@@ -33,9 +32,7 @@ test('the writing page renders and links its feed', async ({ page }) => {
 test.describe('admin history and inbox (local storage)', () => {
   test.describe.configure({ mode: 'serial' })
   let api: APIRequestContext
-  const dataDir = path.join(process.cwd(), '.portfolio-data')
-  const backupDir = path.join(process.cwd(), 'test-results', 'portfolio-data-backup-history')
-  let hadData = false
+  let restoreData: (() => void) | undefined
 
   test.beforeAll(async ({ playwright, baseURL }) => {
     test.skip(!/^http:\/\/(localhost|127\.0\.0\.1):\d+\/?$/.test(baseURL || ''), 'Only runs against a local server')
@@ -48,17 +45,12 @@ test.describe('admin history and inbox (local storage)', () => {
     })
     const status = await (await api.get('/api/admin/history/')).json()
     test.skip(status.storage !== 'local-file', 'Needs local file storage (next dev without KV)')
-    hadData = fs.existsSync(dataDir)
-    fs.rmSync(backupDir, { recursive: true, force: true })
-    if (hadData) fs.cpSync(dataDir, backupDir, { recursive: true })
+    restoreData = await borrowLocalData()
   })
 
   test.afterAll(async () => {
-    if (!api) return
-    await api.dispose()
-    fs.rmSync(dataDir, { recursive: true, force: true })
-    if (hadData) fs.cpSync(backupDir, dataDir, { recursive: true })
-    fs.rmSync(backupDir, { recursive: true, force: true })
+    await api?.dispose()
+    restoreData?.()
   })
 
   test('named versions can be compared, restored and discarded', async () => {

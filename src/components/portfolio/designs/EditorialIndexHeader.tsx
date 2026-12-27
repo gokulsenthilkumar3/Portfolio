@@ -1,68 +1,75 @@
 'use client'
 
+import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Menu, X } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useAdmin } from '@/components/admin/AdminProvider'
-import { DesignSwitcher } from '@/components/shared/DesignSwitcher'
-import { getCareerStartYear, getShortLocation } from '@/lib/portfolio-helpers'
+import { isPublicPost } from '@/lib/blog'
+import { useSectionLinks } from '@/lib/hooks/use-section-links'
 
-const INDEX_LINKS = [
-  { num: '01', label: 'INDEX', href: '/#home', exactMatch: '/' },
-  { num: '02', label: 'WORK', href: '/#projects', prefixMatch: '/projects' },
-  { num: '03', label: 'ABOUT', href: '/#about' },
-  { num: '04', label: 'WRITING', href: '/blog/', prefixMatch: '/blog' },
-  { num: '05', label: 'APPS', href: '/downloads/', prefixMatch: '/downloads' },
+export const SECTION_LINKS = [
+  { label: 'Work', href: '/#projects', prefixMatch: '/projects' },
+  { label: 'Experience', href: '/#about' },
+  { label: 'Skills', href: '/#skills' },
+  { label: 'Research', href: '/#research' },
 ]
+const LINKS: { label: string; href: string; prefixMatch?: string }[] = [...SECTION_LINKS, { label: 'Writing', href: '/blog/', prefixMatch: '/blog' }]
 
 export function EditorialIndexHeader() {
   const pathname = usePathname()
   const { portfolioData } = useAdmin()
   const { personal } = portfolioData
+  const links = LINKS.filter((link) => link.href !== '/blog/' || portfolioData.blog.some(isPublicPost))
   const [mobileOpen, setMobileOpen] = useState(false)
-  const careerYear = getCareerStartYear(personal.careerStart)
-  const shortLocation = getShortLocation(personal.location).toUpperCase()
+  const [reading, setReading] = useState('')
+  const isHome = pathname === '/'
+  useSectionLinks()
+
+  useEffect(() => {
+    if (!isHome) return
+    const sections = Array.from(document.querySelectorAll<HTMLElement>('.ed-frame section[id]'))
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) if (entry.isIntersecting) setReading(entry.target.id)
+    }, { rootMargin: '-35% 0px -60% 0px' })
+    sections.forEach((section) => observer.observe(section))
+    return () => observer.disconnect()
+  }, [isHome])
+
+  useEffect(() => {
+    if (!mobileOpen) return
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') setMobileOpen(false) }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [mobileOpen])
+
+  const currentLink = (link: typeof LINKS[number]) => {
+    if (link.prefixMatch && pathname?.startsWith(link.prefixMatch)) return 'page' as const
+    return isHome && reading && link.href === `/#${reading}` ? 'location' as const : undefined
+  }
+  const resumeCurrent = pathname?.startsWith('/resume') ? 'page' as const : undefined
 
   return (
     <header className="ed-header-wrap">
       <div className="ed-header">
         <Link href="/#home" className="ed-brand" data-no-transition>
-          <span className="ed-brand__name">{personal.name.toUpperCase()}</span>
-          <span className="ed-brand__role">— {personal.title.toUpperCase()}</span>
+          <Image src="/icon.svg" alt="" width={42} height={42} unoptimized priority className="ed-brand__mark" />
+          <span className="ed-brand__text">
+            <span className="ed-brand__name">{personal.name}</span>
+            <span className="ed-brand__role">{personal.title}</span>
+          </span>
         </Link>
 
         <nav className="ed-nav" aria-label="Primary navigation">
-          {INDEX_LINKS.map((link) => {
-            const isCurrent = Boolean(
-              (link.exactMatch && pathname === link.exactMatch) ||
-              (link.prefixMatch && pathname?.startsWith(link.prefixMatch))
-            )
-            return (
-              <Link key={link.num} href={link.href} aria-current={isCurrent ? 'page' : undefined}>
-                <span className="ed-nav__num">{link.num}/</span>
-                {link.label}
-              </Link>
-            )
-          })}
+          {links.map((link) => (
+            <Link key={link.href} href={link.href} aria-current={currentLink(link)}>
+              {link.label}
+            </Link>
+          ))}
+          <Link href="/resume/" aria-current={resumeCurrent}>Resume</Link>
+          <Link href="/#contact" className="ed-nav__contact">Contact</Link>
         </nav>
-
-        <div className="ed-header__right">
-          <div className="ed-header__meta">
-            <span>
-              EST. {careerYear} · {shortLocation}
-            </span>
-            <div className="ed-header__meta-links">
-              {personal.resume && (
-                <Link href="/resume/" aria-current={pathname?.startsWith('/resume') ? 'page' : undefined}>
-                  [RESUME.PDF]
-                </Link>
-              )}
-              <Link href="/#contact">CONTACT</Link>
-            </div>
-          </div>
-          <DesignSwitcher variant="editorial" compact />
-        </div>
 
         <button
           type="button"
@@ -77,24 +84,10 @@ export function EditorialIndexHeader() {
 
       {mobileOpen && (
         <div className="ed-mobile-drawer" role="dialog" aria-label="Mobile navigation">
-          <div className="ed-mobile-drawer__switcher">
-            <span>EDITION / STYLE</span>
-            <DesignSwitcher variant="editorial" compact />
-          </div>
           <nav className="ed-mobile-drawer__links" aria-label="Mobile sections">
-            {INDEX_LINKS.map((link) => (
-              <Link key={link.num} href={link.href} onClick={() => setMobileOpen(false)}>
-                <span>{link.num}/</span> {link.label}
-              </Link>
+            {[...links, { label: 'Resume', href: '/resume/' }, { label: 'Contact', href: '/#contact' }].map((link) => (
+              <Link key={link.href} href={link.href} onClick={() => setMobileOpen(false)}>{link.label}</Link>
             ))}
-            {personal.resume && (
-              <Link href="/resume/" onClick={() => setMobileOpen(false)}>
-                <span>06/</span> RESUME
-              </Link>
-            )}
-            <Link href="/#contact" onClick={() => setMobileOpen(false)}>
-              <span>07/</span> CONTACT
-            </Link>
           </nav>
         </div>
       )}

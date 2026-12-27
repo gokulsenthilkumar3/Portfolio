@@ -5,6 +5,9 @@ const nextConfig: NextConfig = {
   trailingSlash: true,
   compress: true,
   poweredByHeader: false,
+  async redirects() {
+    return [{ source: '/uses', destination: '/now/#tools', permanent: true }]
+  },
   async headers() {
     return [{ source: '/:path*', headers: [
       { key: 'X-Frame-Options', value: 'DENY' },

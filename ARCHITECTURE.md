@@ -17,7 +17,7 @@ Public client components use AdminProvider for the published preview and authent
 - src/config and src/lib/types: baseline content and shared contracts.
 - src/styles: visual tokens and responsive behavior.
 
-The supported appearance is dark with gold accents. CSS applies theme tokens at first paint; no persisted theme store or runtime theme provider is required.
+There is one light appearance, Editorial. The earlier Obsidian and Grid themes were removed in December 2026 and remain in Git history.
 
 ## Maintenance checks
 
@@ -35,10 +35,10 @@ Generated Graphify data and the local cleanup recovery archive are ignored by Gi
 
 ## Removed legacy surface
 
-Unused GitHub profile/project sync, LinkedIn sync and repository-scoring API routes were removed. Public portfolio content, GitHub stats, downloads, contact and admin routes remain.
+Unused GitHub profile/project sync, LinkedIn sync and repository-scoring API routes were removed. Public portfolio content, downloads, contact and admin routes remain.
 
-Unused theme stores, duplicate device-tier hooks, UI wrappers and helper barrels were removed after import checks. ProjectBrowser, use3DGate, the guestbook scene and CMS editors remain active.
+Unused theme stores, duplicate device-tier hooks, UI wrappers and helper barrels were removed after import checks.
 
 Direct dependencies removed: @react-three/postprocessing, three-custom-shader-material, class-variance-authority and zustand. Some packages may remain transitively required.
 
-Next.js and the existing Vinext/Sites build configuration are retained because Vite configuration and npm scripts reference them.
+The second build tool (Vinext, Vite and OpenAI Sites) was removed: the live site is built by Vercel with `next build`.

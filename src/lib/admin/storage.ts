@@ -90,14 +90,21 @@ function readLocal<T>(key: string): T | null {
   }
 }
 
-function writeLocal(key: string, value: unknown): void {
+async function writeLocal(key: string, value: unknown): Promise<void> {
   migrateLegacyLocalFiles()
   const file = localFileFor(key)
   fs.mkdirSync(LOCAL_DATA_DIR, { recursive: true })
   // Write-then-rename so a crash mid-write never leaves a truncated file.
   const temp = `${file}.${process.pid}.tmp`
   fs.writeFileSync(temp, JSON.stringify(value, null, 2), 'utf8')
-  fs.renameSync(temp, file)
+  // Windows can lock the file for a moment (antivirus, search indexing), so try again before failing.
+  for (let attempt = 1; ; attempt++) {
+    try { return fs.renameSync(temp, file) } catch (error) {
+      const locked = ['EPERM', 'EBUSY', 'EACCES'].includes((error as NodeJS.ErrnoException).code ?? '')
+      if (!locked || attempt === 6) throw error
+      await new Promise((resolve) => setTimeout(resolve, 40 * attempt))
+    }
+  }
 }
 
 function deleteLocal(key: string): void {
@@ -117,7 +124,7 @@ async function getValue<T>(key: string): Promise<T | null> {
 async function setValue(key: string, value: unknown): Promise<void> {
   if (hasKv()) return kvSet(key, value)
   if (isProd) throw new Error(NO_STORAGE)
-  writeLocal(key, value)
+  await writeLocal(key, value)
 }
 
 async function deleteValue(key: string): Promise<void> {

@@ -7,5 +7,5 @@ export default async function Image({ params }: { params: Promise<{ slug: string
  const { slug } = await params
  const data = await getPublishedPortfolio()
  const project = data.projects.find(p => p.id === slug)
- return new ImageResponse(<div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', background: '#080808', color: '#f0ede8', width: '100%', height: '100%', padding: 80 }}><div style={{ display: 'flex', color: '#d4a853', fontSize: 24 }}>{data.personal.name + ' · Project notes'}</div><div style={{ display: 'flex', fontSize: 76, marginTop: 40 }}>{project?.title || 'Project'}</div><div style={{ display: 'flex', fontSize: 26, marginTop: 35 }}>{(project?.technologies || project?.tech || []).slice(0, 5).join(' · ')}</div></div>, size)
+ return new ImageResponse(<div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', background: '#f5f2eb', color: '#191816', width: '100%', height: '100%', padding: 80 }}><div style={{ display: 'flex', color: '#b0421f', fontSize: 24 }}>{data.personal.name + ' · Project notes'}</div><div style={{ display: 'flex', fontSize: 76, marginTop: 40 }}>{project?.title || 'Project'}</div><div style={{ display: 'flex', fontSize: 26, marginTop: 35 }}>{(project?.technologies || project?.tech || []).slice(0, 5).join(' · ')}</div></div>, size)
 }

@@ -1,20 +1,36 @@
 'use client'
 import dynamic from 'next/dynamic'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { portfolioConfig } from '@/config/portfolio.config'
-import { useDesign } from '@/components/shared/DesignProvider'
+
 const Giscus = dynamic(() => import('@giscus/react'), { ssr: false })
-const Scene = dynamic(() => import('@/components/3d/GuestbookScene').then(m => m.GuestbookScene), { ssr: false })
-export function Comments({ scene = false }: { scene?: boolean }) {
- const [enabled, setEnabled] = useState(false)
- const [showScene, setShowScene] = useState(false)
- const { design } = useDesign()
- const config = portfolioConfig.giscus
- return <section className="comments">
- {scene && <><button onClick={() => setShowScene(v => !v)} aria-pressed={showScene}>{showScene ? 'Hide' : 'Explore'} 3D sculpture</button>{showScene && <Scene className="guestbook-scene" />}</>}
- <h2>{scene ? 'Leave a note' : 'Discussion'}</h2>
- <p>Comments are hosted on GitHub Discussions. Sign in with GitHub to write a note.</p>
- <a href={'https://github.com/' + config.repo + '/discussions'} target="_blank" rel="noreferrer">Open discussions on GitHub</a>
- {!enabled ? <button onClick={() => setEnabled(true)}>Load comments from GitHub</button> : <Giscus repo={config.repo as `${string}/${string}`} repoId={config.repoId} category={config.category} categoryId={config.categoryId} mapping="pathname" strict="1" reactionsEnabled="1" emitMetadata="0" inputPosition="top" theme={design === 'editorial' ? 'light' : 'dark'} lang="en" loading="lazy" />}
- </section>
+
+export function Comments() {
+  const [enabled, setEnabled] = useState(false)
+  const [state, setState] = useState<'loading' | 'ready' | 'slow'>('loading')
+  const config = portfolioConfig.giscus
+
+  // The comment box reports its size once it has loaded. Until then the page says what is happening.
+  useEffect(() => {
+    if (!enabled) return
+    const onMessage = (event: MessageEvent) => { if (event.origin === 'https://giscus.app') setState('ready') }
+    window.addEventListener('message', onMessage)
+    const timer = window.setTimeout(() => setState((now) => now === 'loading' ? 'slow' : now), 10_000)
+    return () => { window.removeEventListener('message', onMessage); window.clearTimeout(timer) }
+  }, [enabled])
+
+  return (
+    <section className="comments">
+      <h2>Discussion</h2>
+      <p>Comments are hosted on GitHub Discussions. Sign in with GitHub to write a note.</p>
+      {!enabled ? <button type="button" onClick={() => setEnabled(true)}>Load comments from GitHub</button> : <>
+        {state !== 'ready' && (
+          <p role="status">
+            {state === 'loading' ? 'Loading the comment box from GitHub…' : <>The comment box did not load. You can <a href={`https://github.com/${config.repo}/discussions`} target="_blank" rel="noreferrer" data-no-transition>write on GitHub</a> instead.</>}
+          </p>
+        )}
+        <Giscus repo={config.repo as `${string}/${string}`} repoId={config.repoId} category={config.category} categoryId={config.categoryId} mapping="pathname" strict="1" reactionsEnabled="1" emitMetadata="0" inputPosition="top" theme="light" lang="en" loading="lazy" />
+      </>}
+    </section>
+  )
 }

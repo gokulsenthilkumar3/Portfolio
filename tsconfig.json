@@ -43,7 +43,6 @@
     "src/**/*.ts",
     "src/**/*.tsx",
     "next.config.ts",
-    "vite.config.ts",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts"
   ],
