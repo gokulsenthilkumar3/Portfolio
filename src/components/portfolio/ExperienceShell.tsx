@@ -118,7 +118,7 @@ function PageTransition() {
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
       covering.current = true
-      gsap.set(orb, { display: 'block', x: event.clientX, y: event.clientY, scale: 0, opacity: 1, backgroundColor: '#f5f2eb' })
+      gsap.set(orb, { display: 'block', x: event.clientX, y: event.clientY, scale: 0, opacity: 1, backgroundColor: getComputedStyle(document.documentElement).backgroundColor })
       gsap.to(orb, {
         scale,
         duration: reduced ? 0.16 : 0.62,

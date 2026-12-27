@@ -100,11 +100,11 @@ export function NotFoundGame() {
       <div className="z-10 w-full max-w-2xl flex flex-col items-center">
         {!isPlaying && !gameOver && (
           <div className="text-center mb-10 animate-fade-in">
-            <h1 className="text-8xl md:text-[10rem] font-black font-display leading-none text-transparent bg-clip-text bg-gradient-to-br from-primary to-indigo-600 mb-2">
+            <h1 className="text-8xl md:text-[10rem] font-normal font-serif leading-none text-primary mb-2">
               404
             </h1>
             <h2 className="text-2xl font-bold mb-4">You&apos;ve wandered off the map.</h2>
-            <p className="text-muted-foreground mb-6">Play a round of <span className="text-indigo-500 font-bold">Commit City</span> while you&apos;re here! Jump over the Merge Conflicts.</p>
+            <p className="text-muted-foreground mb-6">Play a round of <span className="text-primary font-bold">Commit City</span> while you&apos;re here! Jump over the Merge Conflicts.</p>
             <button 
               onClick={startGame}
               className="px-8 py-3 rounded-xl bg-primary text-primary-foreground font-semibold hover:scale-105 transition-transform"
@@ -135,7 +135,7 @@ export function NotFoundGame() {
               {/* Player (Designer Toy / Car) */}
               <motion.div
                 ref={carRef}
-                className="absolute left-10 w-12 h-12 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-400 border border-white/20 shadow-[inset_0_4px_4px_rgba(255,255,255,0.4),0_10px_20px_rgba(79,70,229,0.4)]"
+                className="absolute left-10 w-12 h-12 rounded-xl bg-gradient-to-tr from-orange-800 to-orange-500 border border-white/20 shadow-[inset_0_4px_4px_rgba(255,255,255,0.4),0_10px_20px_rgba(176,66,31,0.35)]"
                 animate={{
                   y: isJumping ? -100 : 0,
                   rotate: isJumping ? 180 : 0,

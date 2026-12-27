@@ -50,3 +50,23 @@ test('the footer is the same on every page, and its links and buttons work', asy
   await footer.getByRole('button', { name: 'Back to top' }).click()
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
 })
+
+test('a dark browser gets the dark colours, and the photo and buttons stay clear', async ({ browser }) => {
+  const page = await browser.newPage({ colorScheme: 'dark' })
+  await page.goto('/')
+  const colours = await page.evaluate(() => {
+    const css = (selector: string) => getComputedStyle(document.querySelector(selector)!)
+    return { scheme: css('html').colorScheme, page: css('html').backgroundColor, photo: css('.ed-portrait-box').backgroundColor, button: css('.ed-btn-solid').backgroundColor }
+  })
+  expect(colours).toEqual({ scheme: 'light dark', page: 'rgb(27, 25, 22)', photo: 'rgb(210, 202, 187)', button: 'rgb(244, 240, 231)' })
+  await page.emulateMedia({ media: 'print' })
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor)).toBe('rgb(255, 255, 255)')
+  await page.close()
+})
+
+test('the forex research shows its chart on the home page, list and project page', async ({ page }) => {
+  for (const url of ['/', '/projects/', '/projects/forex-prediction/']) {
+    await page.goto(url)
+    await expect(page.locator('.fx svg')).toHaveCount(1)
+  }
+})

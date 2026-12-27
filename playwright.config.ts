@@ -17,7 +17,7 @@ export default defineConfig({
   use: {
     baseURL,
     trace: 'retain-on-failure',
-    colorScheme: 'dark',
+    colorScheme: process.env.COLOR_SCHEME === 'dark' ? 'dark' : 'light',
   },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },

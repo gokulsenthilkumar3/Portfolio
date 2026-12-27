@@ -1,6 +1,7 @@
 'use client'
 
 import Image from 'next/image'
+import { ForexChart } from '@/components/portfolio/ForexChart'
 import { ProjectShot } from '@/components/portfolio/ProjectShot'
 import Link from 'next/link'
 import { useMemo } from 'react'
@@ -258,6 +259,7 @@ export function EditorialIndexPortfolio({ companyLinks }: { companyLinks: Record
               </header>
               <div className="ed-research">
                 {research.evidence && <p className="ed-research__finding">{research.evidence}</p>}
+                {research.id === 'forex-prediction' && <ForexChart />}
                 {research.results && <ResultsTable results={research.results} />}
               </div>
             </section>

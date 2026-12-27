@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { EditorialPage } from '@/components/portfolio/designs/EditorialPage'
+import { ForexChart } from '@/components/portfolio/ForexChart'
 import { ProjectShot } from '@/components/portfolio/ProjectShot'
 import { formatMonth, getProjectStage, sortByNewest } from '@/lib/portfolio-helpers'
 import { getPublishedPortfolio } from '@/lib/server/portfolio'
@@ -26,7 +27,9 @@ export default async function ProjectsPage() {
                 <Link href={`/projects/${project.id}/`} className="ed-timeline__shot" tabIndex={-1} aria-hidden="true">
                   <ProjectShot id={project.id} src={project.cardImage || project.images[0]} alt="" sizes="(max-width: 640px) 90vw, 400px" />
                 </Link>
-              ) : <span className="ed-timeline__shot ed-timeline__shot--text" aria-hidden="true">{project.kind === 'research' ? 'M.Sc' : project.title}</span>}
+              ) : project.id === 'forex-prediction' ? (
+                <Link href={`/projects/${project.id}/`} className="ed-timeline__shot" tabIndex={-1} aria-hidden="true"><ForexChart small /></Link>
+              ) : <span className="ed-timeline__shot ed-timeline__shot--text" aria-hidden="true">{project.title}</span>}
               <div>
                 <p className="ed-timeline__date">Started {formatMonth(project.date)}</p>
                 <h2><Link href={`/projects/${project.id}/`}>{project.title}</Link></h2>

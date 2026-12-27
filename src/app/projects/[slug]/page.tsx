@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import { ArrowUpRight, Github } from 'lucide-react'
 import { getPublishedPortfolio } from '@/lib/server/portfolio'
 import { getProjectStage, sortByNewest } from '@/lib/portfolio-helpers'
+import { ForexChart } from '@/components/portfolio/ForexChart'
 import { ProjectShot } from '@/components/portfolio/ProjectShot'
 import { ResultsTable } from '@/components/portfolio/ResultsTable'
 import { ReadingProgress } from '@/components/shared/ReadingProgress'
@@ -67,6 +68,8 @@ export default async function ProjectCaseStudy({ params }: Props) {
             {project.mediaCaption && <figcaption>{project.mediaCaption}</figcaption>}
           </figure>
         )}
+
+        {project.id === 'forex-prediction' && <div className="case-study__media"><ForexChart /></div>}
 
         <div className="case-study__grid">
           <div className="case-study__body">

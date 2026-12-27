@@ -94,7 +94,7 @@ for (const { name, width, height } of [{ name: 'desktop', width: 1440, height: 8
     await links.first().hover()
     const [text, background] = await links.first().evaluate((link) => [getComputedStyle(link).color, getComputedStyle(link).backgroundColor])
     const light = (value: string) => value.match(/\d+/g)!.slice(0, 3).reduce((sum, part) => sum + Number(part), 0) / 3
-    expect(light(background) - light(text)).toBeGreaterThan(120)
+    expect(Math.abs(light(background) - light(text))).toBeGreaterThan(120)
     await expect(async () => {
       await page.mouse.wheel(0, 600)
       await expect(links.last()).toBeInViewport({ ratio: 0.9, timeout: 200 })
