@@ -236,6 +236,7 @@ export function EditorialIndexPortfolio({ companyLinks }: { companyLinks: Record
             <header className="ed-section__head">
               <h2 id="ed-skills-heading" className="ed-section__title">{about.skillsHeading}</h2>
               <p className="ed-section__intro">{about.skillsIntro}</p>
+              <p className="ed-section__intro"><Link href="/testing/">How I test, with real examples</Link></p>
             </header>
             <div className="ed-skills">
               {skillColumns.map((column) => (

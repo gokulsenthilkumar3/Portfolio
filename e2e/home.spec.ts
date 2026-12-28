@@ -264,6 +264,6 @@ test('every project in the list has a picture that loads', async ({ page }) => {
 
 test('a project page shows its extra screens with captions', async ({ page }) => {
   await page.goto('/projects/agroos/')
-  await expect(page.locator('.case-study__media img')).toBeVisible()
+  await expect(page.locator('.case-study__media .shot-open img')).toBeVisible()
   await expect(page.locator('.case-study__more figcaption')).toHaveText('Following each crop batch from planting to harvest.')
 })

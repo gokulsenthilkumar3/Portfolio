@@ -1,14 +1,21 @@
 import type { Metadata } from 'next'
+import { unstable_cache } from 'next/cache'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getPublishedPortfolio } from '@/lib/server/portfolio'
 import { CareerPlan } from '@/components/portfolio/CareerPlan'
 import { EditorialPage, EditorialPageSection } from '@/components/portfolio/designs/EditorialPage'
+import { TestingPage } from '@/components/portfolio/TestingPage'
 import { ResumeDocument } from '@/components/portfolio/ResumeDocument'
+import { getLatestCheckRun } from '@/lib/ci-status'
 import { getSitePages } from '@/lib/site-pages'
 import { PrintButton } from '@/components/shared/PrintButton'
 
-const titles: Record<string, string> = { now: 'What I am doing now', resume: 'Resume', sitemap: 'Sitemap' }
+const titles: Record<string, string> = { now: 'What I am doing now', resume: 'Resume', sitemap: 'Sitemap', testing: 'How I test' }
+
+// Asked at most every 30 minutes, so visitors do not wait for GitHub.
+const latestCheckRun = unstable_cache(() => getLatestCheckRun(), ['latest-check-run'], { revalidate: 1800 })
+
 type Props = { params: Promise<{ section: string }> }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -19,6 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ContentPage({ params }: Props) {
   const { section } = await params
   if (!titles[section]) notFound()
+  if (section === 'testing') return <TestingPage run={await latestCheckRun()} />
   const data = await getPublishedPortfolio()
   const { personal, extras } = data
 

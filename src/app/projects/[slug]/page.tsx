@@ -5,7 +5,7 @@ import { ArrowUpRight, Github } from 'lucide-react'
 import { getPublishedPortfolio } from '@/lib/server/portfolio'
 import { getProjectStage, sortByNewest } from '@/lib/portfolio-helpers'
 import { ForexChart } from '@/components/portfolio/ForexChart'
-import { ProjectShot } from '@/components/portfolio/ProjectShot'
+import { ZoomShot } from '@/components/portfolio/ZoomShot'
 import { ResultsTable } from '@/components/portfolio/ResultsTable'
 import { ReadingProgress } from '@/components/shared/ReadingProgress'
 
@@ -60,11 +60,12 @@ export default async function ProjectCaseStudy({ params }: Props) {
           {project.links.github && <a href={project.links.github} target="_blank" rel="noreferrer" data-no-transition><Github aria-hidden="true" /> View repository <ArrowUpRight aria-hidden="true" /></a>}
           {!project.links.github && <Link href="/#contact" data-no-transition>Private code · ask for a demo <ArrowUpRight aria-hidden="true" /></Link>}
           {project.links.live && <a href={project.links.live} target="_blank" rel="noreferrer" data-no-transition>Open live project <ArrowUpRight aria-hidden="true" /></a>}
+          {project.id === 'portfolio' && <Link href="/testing/">How it is tested</Link>}
         </div>
 
         {project.images[0] && !isConcept && (
           <figure className="case-study__media">
-            <ProjectShot id={project.id} src={project.images[0]} phoneSrc={project.phoneImage} alt={project.mediaCaption || `${project.title} screen`} sizes="(max-width: 900px) 92vw, 1100px" priority />
+            <ZoomShot id={project.id} src={project.images[0]} phoneSrc={project.phoneImage} alt={project.mediaCaption || `${project.title} screen`} sizes="(max-width: 900px) 92vw, 1100px" priority />
             {project.mediaCaption && <figcaption>{project.mediaCaption}</figcaption>}
           </figure>
         )}
@@ -80,7 +81,7 @@ export default async function ProjectCaseStudy({ params }: Props) {
               <div className="case-study__more">
                 {project.moreScreens.map((screen) => (
                   <figure key={screen.src}>
-                    <ProjectShot id={project.id} src={screen.src} alt={screen.caption} sizes="(max-width: 900px) 92vw, 720px" />
+                    <ZoomShot id={project.id} src={screen.src} alt={screen.caption} sizes="(max-width: 900px) 92vw, 720px" />
                     <figcaption>{screen.caption}</figcaption>
                   </figure>
                 ))}

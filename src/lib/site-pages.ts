@@ -15,6 +15,7 @@ export function getSitePages({ projects, blog }: Pick<PortfolioData, 'projects' 
     { label: 'All projects', href: '/projects/' },
     { label: 'Resume', href: '/resume/' },
     ...(blog.some(isPublicPost) ? [{ label: 'Writing', href: '/blog/' }] : []),
+    { label: 'How I test', href: '/testing/' },
     { label: 'What I am doing now', href: '/now/' },
     { label: 'Tools I use', href: '/now/#tools' },
     { label: 'Career plan', href: '/now/#career-plan' },

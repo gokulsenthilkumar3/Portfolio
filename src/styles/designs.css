@@ -495,6 +495,140 @@ html[data-design="editorial"] :focus-visible {
   }
 }
 
+/* A project picture that opens larger */
+.shot-open {
+  position: relative;
+  display: block;
+  width: 100%;
+  cursor: zoom-in;
+}
+
+.shot-open__icon {
+  position: absolute;
+  right: 0.6rem;
+  bottom: 0.6rem;
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--c-solid);
+  color: var(--c-on-solid);
+}
+
+.shot-open:hover .shot-open__icon {
+  background: var(--c-accent-solid);
+}
+
+/* As wide as the screen allows while the whole picture still fits its height */
+.shot-view {
+  width: min(96vw, max(20rem, calc((94dvh - 4rem) * 1.6)));
+  max-width: none;
+  max-height: 94dvh;
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0.4rem;
+  background: var(--c-paper);
+  color: var(--c-ink);
+}
+
+.shot-view[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.shot-view::backdrop {
+  background: rgb(25 24 22 / 80%);
+}
+
+html:has(.shot-view[open]) {
+  overflow: hidden;
+}
+
+.shot-view__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 0.75rem 0.6rem 1rem;
+  font-size: 0.94rem;
+}
+
+.shot-view__bar button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.5rem;
+  padding: 0 0.6rem;
+  font-weight: 600;
+}
+
+.shot-view__area {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.shot-view .shot {
+  min-width: 1000px;
+  padding: 0;
+}
+
+/* Heading on the left, text on the right, one row per item */
+.ed-facts-list > li {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 7fr);
+  align-items: baseline;
+  gap: 0.35rem 1.75rem;
+  padding: 1.1rem 0;
+  border-top: 1px solid var(--ed-line);
+  color: var(--ed-text);
+  line-height: 1.6;
+}
+
+.ed-facts-list > li:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.ed-facts-list h3 {
+  color: var(--ed-ink);
+  font-family: var(--ed-serif);
+  font-size: 1.2rem;
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+.ed-facts-list p + p {
+  margin-top: 0.5rem;
+}
+
+.ed-facts-list strong {
+  color: var(--ed-ink);
+  font-weight: 600;
+}
+
+.ed-check {
+  margin-bottom: 1.75rem;
+  padding: 0.9rem 1.1rem;
+  background: var(--c-soft);
+  color: var(--ed-ink);
+}
+
+.ed-check[data-state="passed"]::before {
+  content: "✓ " / "";
+  color: var(--c-ok);
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  .ed-facts-list > li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* Forex chart: real moves as bars, the model's guess as a line */
 .fx {
   margin: 0;
