@@ -313,7 +313,7 @@ function ProjectForm({
             <input
               id="proj-image"
               value={form.images?.[0] || ''}
-              onChange={e => setForm(prev => ({ ...prev, images: [e.target.value] }))}
+              onChange={e => setForm(prev => ({ ...prev, images: [e.target.value, ...(prev.images || []).slice(1)] }))}
               className="w-full px-3 py-2 rounded-lg text-sm text-white bg-white/5 border border-white/10 focus:border-blue-500/40 focus:outline-none"
               placeholder="/projects/project-image.webp"
             />

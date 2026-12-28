@@ -7,7 +7,7 @@ export default defineConfig({
   timeout: 30_000,
   expect: { timeout: 5_000 },
   fullyParallel: true,
-  reporter: [['list']],
+  reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : [['list']],
   webServer: process.env.PLAYWRIGHT_BASE_URL ? undefined : {
     command: process.env.CI ? 'npm run start -- --port 3100' : 'npm run dev -- --port 3100',
     url: baseURL,
@@ -17,7 +17,7 @@ export default defineConfig({
   use: {
     baseURL,
     trace: 'retain-on-failure',
-    colorScheme: 'dark',
+    colorScheme: process.env.COLOR_SCHEME === 'dark' ? 'dark' : 'light',
   },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },

@@ -25,13 +25,13 @@ html[data-design="grid"] .blog-post {
 
 html[data-design="editorial"] .blog-index,
 html[data-design="editorial"] .blog-post {
-  --blog-ink: #191816;
-  --blog-text: #3f3b36;
-  --blog-muted: #77716a;
-  --blog-accent: #c85232;
-  --blog-line: #dbd6cb;
-  --blog-surface: #faf8f3;
-  --blog-code: #efebe2;
+  --blog-ink: var(--c-ink);
+  --blog-text: var(--c-text);
+  --blog-muted: var(--c-muted);
+  --blog-accent: var(--c-accent);
+  --blog-line: var(--c-line);
+  --blog-surface: var(--c-raised);
+  --blog-code: var(--c-soft);
 }
 
 /* ── Shared bits ─────────────────────────────────────────── */

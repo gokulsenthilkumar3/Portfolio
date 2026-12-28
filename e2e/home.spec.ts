@@ -80,8 +80,8 @@ test('selected work shows real screens, and never concept art', async ({ page })
   await page.goto('/')
   const featured = portfolioConfig.projects.filter((project) => project.featured)
   expect(featured.map((project) => project.mediaType)).toEqual(['screenshot', 'screenshot', 'screenshot'])
-  await expect(page.locator('.ed-feature__shot img')).toHaveCount(3)
-  for (const shot of await page.locator('.ed-feature__shot img').all()) {
+  await expect(page.locator('.ed-feature__shot img:visible')).toHaveCount(3)
+  for (const shot of await page.locator('.ed-feature__shot img:visible').all()) {
     await shot.scrollIntoViewIfNeeded()
     await expect.poll(() => shot.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
   }
@@ -250,4 +250,20 @@ test('admin can edit the hero copy in the live preview', async ({ page, baseURL 
   await page.getByLabel(/Hero headline/).fill('I build reliable <em>systems.</em>')
   await page.getByRole('button', { name: 'Save Changes' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toContainText('I build reliable systems.')
+})
+
+test('every project in the list has a picture that loads', async ({ page }) => {
+  await page.goto('/projects/')
+  const shots = page.locator('.ed-timeline__shot img')
+  await expect(shots).toHaveCount(13)
+  for (const shot of await shots.all()) {
+    await shot.scrollIntoViewIfNeeded()
+    await expect.poll(() => shot.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
+  }
+})
+
+test('a project page shows its extra screens with captions', async ({ page }) => {
+  await page.goto('/projects/agroos/')
+  await expect(page.locator('.case-study__media .shot-open img')).toBeVisible()
+  await expect(page.locator('.case-study__more figcaption')).toHaveText('Following each crop batch from planting to harvest.')
 })

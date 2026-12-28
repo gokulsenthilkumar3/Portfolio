@@ -1,6 +1,8 @@
 'use client'
 
 import Image from 'next/image'
+import { ForexChart } from '@/components/portfolio/ForexChart'
+import { ProjectShot } from '@/components/portfolio/ProjectShot'
 import Link from 'next/link'
 import { useMemo } from 'react'
 import { ArrowRight, ArrowUpRight, Check, Copy, LoaderCircle } from 'lucide-react'
@@ -111,11 +113,11 @@ export function EditorialIndexPortfolio({ companyLinks }: { companyLinks: Record
             </header>
 
             <div className="ed-features">
-              {selected.map((project, index) => (
+              {selected.map((project) => (
                 <article key={project.id} className="ed-feature">
                   {project.mediaType !== 'concept' && project.images[0] && (
                     <Link href={`/projects/${project.id}`} className="ed-feature__shot" tabIndex={-1} aria-hidden="true">
-                      <Image src={project.images[0]} alt="" width={1600} height={1000} sizes={index === 0 ? '(max-width: 960px) 92vw, 760px' : '(max-width: 960px) 92vw, 580px'} />
+                      <ProjectShot id={project.id} src={project.images[0]} phoneSrc={project.phoneImage} alt="" sizes="(max-width: 960px) 90vw, (max-width: 1440px) 52vw, 1000px" />
                     </Link>
                   )}
                   <div className="ed-feature__main">
@@ -234,6 +236,7 @@ export function EditorialIndexPortfolio({ companyLinks }: { companyLinks: Record
             <header className="ed-section__head">
               <h2 id="ed-skills-heading" className="ed-section__title">{about.skillsHeading}</h2>
               <p className="ed-section__intro">{about.skillsIntro}</p>
+              <p className="ed-section__intro"><Link href="/testing/">How I test, with real examples</Link></p>
             </header>
             <div className="ed-skills">
               {skillColumns.map((column) => (
@@ -257,6 +260,7 @@ export function EditorialIndexPortfolio({ companyLinks }: { companyLinks: Record
               </header>
               <div className="ed-research">
                 {research.evidence && <p className="ed-research__finding">{research.evidence}</p>}
+                {research.id === 'forex-prediction' && <ForexChart />}
                 {research.results && <ResultsTable results={research.results} />}
               </div>
             </section>

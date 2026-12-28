@@ -36,6 +36,10 @@ export interface Project {
   tech?: string[]
   technologies?: string[]
   images: string[]
+  /** Close-up used on cards and in the project list. */
+  cardImage?: string
+  /** The same app at phone size, shown on narrow screens so its words stay readable. */
+  phoneImage?: string
   icon?: string
   links: {
     live?: string
@@ -54,6 +58,8 @@ export interface Project {
   evidence?: string
   nextSteps?: string
   mediaCaption?: string
+  /** Extra screens shown lower on the project page. */
+  moreScreens?: { src: string; caption: string }[]
   mediaType?: 'concept' | 'prototype' | 'screenshot'
   sourceReviewedAt?: string
   /** A small results table, used by the research entry. */

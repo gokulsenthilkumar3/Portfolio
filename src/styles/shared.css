@@ -44,7 +44,6 @@ body {
 .case-study__intro { max-width: 53rem; margin-top: 2rem; color: #c9c5bd; font-size: clamp(1.2rem, 2.1vw, 1.9rem); line-height: 1.45; }
 .case-study__links { display: flex; flex-wrap: wrap; gap: 1.5rem; margin-top: 2rem; }
 .case-study__media { margin: clamp(3rem, 7vw, 6rem) 0 0; }
-.case-study__media img { display: block; width: 100%; height: auto; max-height: 70svh; object-fit: cover; border-radius: .75rem; border: 1px solid rgba(255,255,255,.1); }
 .case-study__media figcaption { margin-top: .85rem; color: #99958e; font-size: .77rem; }
 .case-study__grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(15rem, .6fr); gap: clamp(2rem, 7vw, 8rem); margin-top: 4rem; }
 .case-study__body section { padding: 0 0 3rem; margin-bottom: 3rem; border-bottom: 1px solid rgba(255,255,255,.1); }
