@@ -26,15 +26,6 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: 'https',
-        hostname: 'picsum.photos',
-      },
-      {
-        // SimpleIcons CDN used for tech skill logos in SkillsSection
-        protocol: 'https',
-        hostname: 'cdn.simpleicons.org',
-      },
-      {
-        protocol: 'https',
         hostname: 'avatars.githubusercontent.com',
       },
       {
