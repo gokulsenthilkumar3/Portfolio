@@ -5,6 +5,8 @@ const nextConfig: NextConfig = {
   trailingSlash: true,
   compress: true,
   poweredByHeader: false,
+  // do not let `next dev` write an AGENTS.md into the project
+  agentRules: false,
   async redirects() {
     return [{ source: '/uses', destination: '/now/#tools', permanent: true }]
   },
@@ -19,6 +21,7 @@ const nextConfig: NextConfig = {
     ] }]
   },
   experimental: {
+    agentUpgrade: false,
     optimizePackageImports: ['lucide-react', 'framer-motion'],
   },
   images: {
