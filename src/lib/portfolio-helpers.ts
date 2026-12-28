@@ -77,15 +77,6 @@ export function formatCertificationDates(cert: Certification, now = new Date()):
   return parts.join(' · ')
 }
 
-export function getShortIdentity(name: string): string {
-  return name
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((part, index) => (index === 0 ? part : part[0]))
-    .join(' ')
-}
-
 /** Newest start date first. Entries without a date go last. */
 export function sortByNewest(projects: Project[]): Project[] {
   return [...projects].sort((a, b) => (b.date || '').localeCompare(a.date || ''))

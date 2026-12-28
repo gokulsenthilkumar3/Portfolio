@@ -10,7 +10,7 @@ html[data-design="editorial"] .resume-page .resume-actions a[download]:hover { b
   @page { size: A4; margin: 10mm 14mm; }
   html:has(#resume), html:has(#resume) body { background: #fff !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; }
   html:has(#resume) body * { visibility: visible; }
-  html:has(#resume) :is(header, footer, .no-print, .explore-footer, .site-footer, [data-sonner-toaster]) { display: none !important; }
+  html:has(#resume) :is(header, footer, .no-print, [data-sonner-toaster]) { display: none !important; }
   html:has(#resume) #main-content { margin: 0 !important; padding: 0 !important; min-height: 0 !important; }
   #resume#resume { display: block !important; width: 100% !important; max-width: none !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; background: #fff !important; }
   #resume#resume, #resume#resume * {
