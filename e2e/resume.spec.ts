@@ -21,7 +21,9 @@ test('the published PDF is current and a resume scanner can read it', async () =
     ...portfolioConfig.experiences.flatMap((job) => [`${job.role}, ${job.company}`, ...job.achievements]),
   ]
   expect(expected.filter((line) => !flat(text).includes(flat(line))), 'run `npm run resume` to rebuild the PDF').toEqual([])
-  const order = ['Summary', 'Skills', 'Work Experience', 'Projects', 'Research', 'Education', 'Certifications']
+  expect(resumeConfig.projects.length).toBeLessThanOrEqual(4)
+  expect(flat(text)).toContain(flat('Tamil (native), English (professional), Spanish (beginner), German (beginner), Japanese (beginner)'))
+  const order = ['Summary', 'Work Experience', 'Projects', 'Skills', 'Research', 'Education', 'Certifications']
   const positions = order.map((heading) => text.search(new RegExp(`^${heading}\\s*$`, 'm')))
   expect(positions).not.toContain(-1)
   expect([...positions].sort((a, b) => a - b)).toEqual(positions)

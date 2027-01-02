@@ -94,7 +94,7 @@ export const portfolioConfig = {
       location: "Coimbatore, Tamil Nadu, India",
       period: { start: "2025-08-01", present: true },
       description: "SDET working across testing and development.",
-      achievements: ["Test product releases with manual, smoke and regression testing, and automate selected checks in Playwright, Selenium and C#", "Fixed 20 product bugs and improved features and UI/UX", "Work with the team in Azure DevOps"],
+      achievements: ["Test product releases with manual, smoke and regression testing", "Automate selected checks in Playwright, Selenium and C#", "Fixed 20 product bugs and improved features and UI/UX", "Work with the team in Azure DevOps"],
       technologies: ["Playwright", "C#", "Selenium", "TestCafe", "Azure DevOps"],
       type: "full-time" as const,
     },

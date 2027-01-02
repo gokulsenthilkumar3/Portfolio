@@ -7,6 +7,10 @@
 html[data-design="editorial"] .resume-page .resume-actions a[download] { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0.55rem 1.25rem; background: var(--c-solid); color: var(--c-on-solid); font-weight: 600; text-decoration: none; }
 html[data-design="editorial"] .resume-page .resume-actions a[download]:hover { background: var(--c-accent-solid); color: #f5f2eb; }
 
+/* Title on the left, dates or stage on the right. They stack when there is no room. */
+.resume-page .resume-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 1.5rem; max-width: 52rem; }
+.resume-page .resume-when { color: var(--c-muted); white-space: nowrap; }
+
 /* Print and PDF: one plain resume, whatever theme is open. #resume outranks the theme rules. */
 @media print {
   @page { size: A4; margin: 10mm 14mm; }
@@ -17,22 +21,24 @@ html[data-design="editorial"] .resume-page .resume-actions a[download]:hover { b
   #resume#resume { display: block !important; width: 100% !important; max-width: none !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; background: #fff !important; }
   #resume#resume, #resume#resume * {
     color: #111 !important; background: none !important; font-family: Arial, Helvetica, sans-serif !important;
-    font-size: 8.8pt !important; line-height: 1.32 !important; letter-spacing: 0 !important; text-transform: none !important;
+    font-size: 9pt !important; line-height: 1.3 !important; letter-spacing: 0 !important; text-transform: none !important;
     font-variant-ligatures: none !important; font-style: normal !important; box-shadow: none !important; border-radius: 0 !important;
     max-width: none !important; opacity: 1 !important; transform: none !important; animation: none !important;
   }
   #resume#resume :is(p, h3, section, div, ul) { margin: 0 !important; padding: 0 !important; border: 0 !important; }
-  #resume#resume h1 { font-size: 18pt !important; line-height: 1.15 !important; font-weight: 700 !important; margin: 0 !important; }
-  #resume#resume .resume-headline { font-size: 10.5pt !important; margin: 1pt 0 2pt !important; }
-  #resume#resume h2 { font-size: 10pt !important; font-weight: 700 !important; margin: 4.5pt 0 2pt !important; padding: 0 0 1pt !important; border: 0 !important; border-bottom: 0.75pt solid #888 !important; break-after: avoid; }
-  #resume#resume h3 { font-weight: 700 !important; break-after: avoid; }
-  #resume#resume .resume-meta { color: #444 !important; }
+  #resume#resume h1 { font-family: Georgia, 'Times New Roman', serif !important; font-size: 23pt !important; line-height: 1.1 !important; font-weight: 400 !important; margin: 0 !important; }
+  #resume#resume .resume-headline { color: #a33c1c !important; font-size: 10.5pt !important; font-weight: 700 !important; margin: 2pt 0 3pt !important; }
+  #resume#resume h2 { color: #a33c1c !important; font-size: 10.5pt !important; font-weight: 700 !important; margin: 6pt 0 2.5pt !important; padding: 0 0 1.5pt !important; border: 0 !important; border-bottom: 0.75pt solid #cfc9bc !important; break-after: avoid; }
+  #resume#resume .resume-row { display: flex !important; flex-wrap: nowrap !important; justify-content: space-between !important; }
+  #resume#resume .resume-title { display: flex !important; align-items: baseline !important; gap: 7pt !important; }
+  #resume#resume h3 { font-size: 9.5pt !important; font-weight: 700 !important; break-after: avoid; }
+  #resume#resume :is(.resume-meta, .resume-when) { color: #555 !important; }
   #resume#resume a { text-decoration: none !important; }
   #resume#resume ul { list-style: disc !important; padding-left: 11pt !important; }
   #resume#resume li { display: list-item !important; margin: 0 !important; padding: 0 !important; border: 0 !important; }
   #resume#resume li::before { content: none !important; }
   #resume#resume .resume-entry { break-inside: avoid; }
-  #resume#resume .resume-entry + .resume-entry { margin-top: 2pt !important; }
+  #resume#resume .resume-entry + .resume-entry { margin-top: 3pt !important; }
 }
 html[data-design="editorial"] .resume-page .resume-actions button { min-height: 2.75rem; padding-inline: 1.25rem; border-color: var(--c-ink); background: none; color: var(--c-ink); font-size: 1rem; font-weight: 600; }
 html[data-design="editorial"] .resume-page .resume-actions button:hover { background: var(--c-solid); color: var(--c-on-solid); }
