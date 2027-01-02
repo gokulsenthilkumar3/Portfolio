@@ -44,3 +44,5 @@ next-env.d.ts
 .portfolio-*.json
 /.cleanup-archive/
 /graphify-out/
+# private resume drafts
+/resume-draft/

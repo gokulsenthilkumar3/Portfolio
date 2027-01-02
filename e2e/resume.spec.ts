@@ -63,3 +63,13 @@ test('the resume file is sent as a download, and guessed addresses lead to it', 
   }
   expect((await request.get('/cv/')).url()).toMatch(/\/resume\/$/)
 })
+
+test('links in the PDF look like links and open the right places', async ({ page }) => {
+  const pdf = (await readFile('public/Gokul_S_Resume.pdf')).toString('latin1')
+  const { email, linkedin, github } = portfolioConfig.personal
+  for (const url of [`mailto:${email}`, linkedin, github, portfolioConfig.seo.siteUrl]) expect(pdf).toContain(`/URI (${url}`)
+  await page.goto('/resume/')
+  await page.emulateMedia({ media: 'print' })
+  const looks = await page.locator('#resume a').evaluateAll((links) => links.map((link) => { const { color, textDecorationLine } = getComputedStyle(link); return `${color} ${textDecorationLine}` }))
+  expect(new Set(looks)).toEqual(new Set(['rgb(26, 79, 160) underline']))
+})

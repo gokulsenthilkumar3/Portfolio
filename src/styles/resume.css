@@ -33,7 +33,8 @@ html[data-design="editorial"] .resume-page .resume-actions a[download]:hover { b
   #resume#resume .resume-title { display: flex !important; align-items: baseline !important; gap: 7pt !important; }
   #resume#resume h3 { font-size: 9.5pt !important; font-weight: 700 !important; break-after: avoid; }
   #resume#resume :is(.resume-meta, .resume-when) { color: #555 !important; }
-  #resume#resume a { text-decoration: none !important; }
+  /* Blue and underlined, so a reader of the PDF can see that they are links. */
+  #resume#resume a { color: #1a4fa0 !important; text-decoration: underline !important; text-underline-offset: 1.5pt !important; }
   #resume#resume ul { list-style: disc !important; padding-left: 11pt !important; }
   #resume#resume li { display: list-item !important; margin: 0 !important; padding: 0 !important; border: 0 !important; }
   #resume#resume li::before { content: none !important; }
