@@ -17,9 +17,14 @@ jobs:
       - run: npm run type-check
       - run: npm run check:architecture
       - run: npm run lint
+      # Runs the game's JavaScript, Python and SQL for real and compares the saved outputs.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - run: npm run puzzles -- --check
       - run: npx next build
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e -- e2e/home.spec.ts e2e/resume.spec.ts e2e/admin.spec.ts e2e/features.spec.ts e2e/designs.spec.ts e2e/blog-history.spec.ts
+      - run: npm run test:e2e -- e2e/home.spec.ts e2e/resume.spec.ts e2e/admin.spec.ts e2e/features.spec.ts e2e/designs.spec.ts e2e/blog-history.spec.ts e2e/not-found.spec.ts
       # The report holds a step-by-step recording of every failed test.
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}

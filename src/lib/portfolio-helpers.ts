@@ -112,14 +112,9 @@ export function countMonths(periods: Period[], now = new Date()): number {
   }, 0)
 }
 
-/** "Tamil (native), English (professional), Spanish, German and Japanese (beginner)" */
+/** "Tamil (native), English (professional), Spanish (beginner)": every language carries its own level. */
 export function formatLanguages(languages: { name: string; proficiency: string }[]): string {
-  const levels = [...new Set(languages.map((language) => language.proficiency))]
-  return levels.map((level) => {
-    const names = languages.filter((language) => language.proficiency === level).map((language) => language.name)
-    const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]
-    return `${list} (${level.toLowerCase()})`
-  }).join(', ')
+  return languages.map(({ name, proficiency }) => `${name} (${proficiency.toLowerCase()})`).join(', ')
 }
 
 export function formatDuration(months: number): string {

@@ -22,7 +22,7 @@ export const testingConfig = {
   ],
   code: [
     { label: 'This portfolio', note: 'Playwright', url: `${REPO}/tree/main/e2e` },
-    { label: 'TradeBridge', note: 'pytest for the API, Playwright for the screens', url: 'https://github.com/gokulsenthilkumar3/Trader/tree/version1/backend/tests' },
+    { label: 'TradeBridge', note: 'pytest for the API, Playwright for the screens', url: 'https://github.com/gokulsenthilkumar3/Trader/tree/main/backend/tests' },
     { label: 'AgroOS', note: 'Unit tests and Playwright', url: 'https://github.com/gokulsenthilkumar3/AgroOS/blob/main/TESTING.md' },
   ],
   fileUrl: (file: string) => `${REPO}/blob/main/e2e/${file}`,

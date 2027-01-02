@@ -246,3 +246,54 @@ export async function updateMessages(update: (messages: ContactMessage[]) => Con
   await setValue(KEYS.messages, next)
   return next
 }
+
+// ── Game scores ────────────────────────────────────────────────────────
+// The best score of each player of Commit City. Players are keyed hashes, not IP addresses.
+
+const SCORES = 'game:scores'
+export const TOP_SCORES = 5
+export type ScoreRow = { player: string; score: number }
+
+export const scoresAvailable = () => hasKv() || !isProd
+
+async function kvPipeline(commands: (string | number)[][]): Promise<unknown[]> {
+  const res = await fetch(`${KV_URL}/pipeline`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${KV_TOKEN}` },
+    body: JSON.stringify(commands),
+    cache: 'no-store',
+  })
+  if (!res.ok) throw new Error(`KV scores failed: ${res.status}`)
+  const replies = await res.json() as { result?: unknown; error?: string }[]
+  const failed = replies.find((item) => item.error)
+  if (failed) throw new Error(`KV scores failed: ${failed.error}`)
+  return replies.map((item) => item.result)
+}
+
+let localScores: Promise<unknown> = Promise.resolve()
+
+/** Keeps the higher of the saved and the new score, also when two rounds end together. */
+export async function raiseScore(player: string, score: number): Promise<void> {
+  if (hasKv()) { await kvPipeline([['ZADD', SCORES, 'GT', score, player]]); return }
+  if (isProd) throw new Error(NO_STORAGE)
+  const save = localScores.then(async () => {
+    const all = readLocal<Record<string, number>>(SCORES) ?? {}
+    if (score > (all[player] ?? 0)) await writeLocal(SCORES, { ...all, [player]: score })
+  })
+  localScores = save.catch(() => {})
+  await save
+}
+
+export async function readScores(player: string): Promise<{ top: ScoreRow[]; you: { score: number; rank: number } | null; players: number }> {
+  if (hasKv()) {
+    const [rows, score, rank, players] = await kvPipeline([
+      ['ZREVRANGE', SCORES, 0, TOP_SCORES - 1, 'WITHSCORES'], ['ZSCORE', SCORES, player], ['ZREVRANK', SCORES, player], ['ZCARD', SCORES],
+    ]) as [string[], string | null, number | null, number]
+    const top: ScoreRow[] = []
+    for (let index = 0; index < rows.length; index += 2) top.push({ player: rows[index], score: Number(rows[index + 1]) })
+    return { top, you: score === null || rank === null ? null : { score: Number(score), rank: rank + 1 }, players }
+  }
+  const rows = Object.entries(readLocal<Record<string, number>>(SCORES) ?? {}).map(([id, score]) => ({ player: id, score })).sort((a, b) => b.score - a.score)
+  const index = rows.findIndex((row) => row.player === player)
+  return { top: rows.slice(0, TOP_SCORES), you: index < 0 ? null : { score: rows[index].score, rank: index + 1 }, players: rows.length }
+}
