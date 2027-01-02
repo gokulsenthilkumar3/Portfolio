@@ -3,7 +3,6 @@ import { expect, test, type Page } from '@playwright/test'
 import { portfolioConfig } from '../src/config/portfolio.config'
 import { puzzles, type Puzzle } from '../src/config/puzzles'
 import { closestPage } from '../src/lib/closest-page'
-import { LEVELS, STAR, asCode, makeCities, points, scoreCities, walk, type City, type Plan, type Turn } from '../src/lib/city-plan'
 import { TRIES, check, expectedOutput, newRound, scoreRound, type Answer } from '../src/lib/commit-city'
 import { getSitePages } from '../src/lib/site-pages'
 import { borrowLocalData } from './local-data'
@@ -32,127 +31,6 @@ async function answer(page: Page, pickFor: (puzzle: Puzzle) => string) {
   }
   return puzzle
 }
-
-async function openExpert(page: Page) {
-  await page.getByRole('button', { name: 'Try the expert round' }).click()
-  await page.getByRole('button', { name: 'Start coding' }).click()
-}
-
-const NAMES = { U: 'Up', D: 'Down', L: 'Left', R: 'Right' }
-const solveCities = (seed: number, count: number): Turn[] => makeCities(seed).slice(0, count).map(({ solution }) => ({ plan: solution, misses: 0 }))
-
-async function currentCity(page: Page): Promise<City> {
-  const game = page.locator('.lamps')
-  return makeCities(Number(await game.getAttribute('data-seed')))[Number(await game.getAttribute('data-level'))]
-}
-
-/** Plans a route with the arrow buttons and presses Go. */
-async function drive(page: Page, { cards, star }: Plan) {
-  for (let left = await page.locator('.lamps__plan button').count(); left > 0; left--) await page.locator('.lamps__plan button').first().click()
-  for (const way of cards) await page.getByRole('group', { name: 'Add an arrow' }).getByRole('button', { name: NAMES[way as keyof typeof NAMES] }).click()
-  if (star && await page.getByRole('button', { name: `Star: ${NAMES[star]}` }).getAttribute('aria-pressed') === 'false') await page.getByRole('button', { name: `Star: ${NAMES[star]}` }).click()
-  await page.getByRole('button', { name: 'Go', exact: true }).click()
-}
-
-/** One arrow that does not solve the city. */
-const wrongPlan = (city: City): Plan => ({ cards: 'UDLR'.split('').find((way) => walk(city, { cards: way, star: '' }).end !== 'won')!, star: '' })
-
-test('every city can be solved, needs the whole plan, and is the same for the same seed', () => {
-  for (let seed = 0; seed < 60; seed++) {
-    const cities = makeCities(seed * 7919)
-    expect(cities).toHaveLength(LEVELS)
-    for (const city of cities) {
-      const { steps, end } = walk(city, city.solution)
-      expect(end).toBe('won')
-      expect(city.solution.cards).toHaveLength(city.slots)
-      if (city.stage > 1) expect(steps.length, 'the plan really repeats').toBeGreaterThan(city.slots)
-      if (city.stage === 3) expect(steps.some(({ card }) => card === STAR), 'a star is really used').toBe(true)
-      expect(city.lamps.concat(city.start).some((cell) => city.blocks.includes(cell))).toBe(false)
-    }
-  }
-  expect(makeCities(7)).toEqual(makeCities(7))
-  expect(makeCities(7)).not.toEqual(makeCities(8))
-})
-
-test('lamp scores are worked out again from the plans, so a made-up game gets nothing', () => {
-  expect(scoreCities(7, solveCities(7, LEVELS))).toEqual({ score: 4 * 10 + 4 * 20 + 4 * 30 })
-  const [first] = solveCities(7, 1)
-  expect(scoreCities(7, [{ ...first, misses: 1 }])).toEqual({ score: 6 })
-  expect(scoreCities(7, [{ plan: null, misses: 3 }])).toEqual({ score: 0 })
-  const cheats: [unknown, unknown][] = [
-    ['7', []], [-1, []], [1.5, []], [7, null], [7, [null]], [7, [{}]], [7, [{ plan: first.plan, misses: -1 }]],
-    [7, [{ plan: { cards: 'X', star: '' }, misses: 0 }]], [7, [{ plan: { cards: 'U'.repeat(500), star: '' }, misses: 0 }]],
-    [7, [{ plan: wrongPlan(makeCities(7)[0]), misses: 0 }]], [7, [{ plan: { ...first.plan, star: 'U' }, misses: 0 }]], [7, [...solveCities(7, LEVELS), first]],
-  ]
-  for (const [seed, turns] of cheats) expect(scoreCities(seed, turns), JSON.stringify(turns)).toBeNull()
-})
-
-test('the lamp game can be played from the first city to the last, without a word about code before the end', async ({ page }) => {
-  test.slow() // G walks through all twelve cities
-  const errors: string[] = []
-  page.on('pageerror', (error) => errors.push(error.message))
-  await page.goto(MISSING)
-  const game = page.locator('.city')
-  await page.getByRole('button', { name: 'Play', exact: true }).click()
-  let total = 0
-  let last: City | undefined
-  for (let level = 0; level < LEVELS; level++) {
-    await expect(page.getByTestId('city-level')).toHaveText(String(level + 1))
-    expect(await game.innerText()).not.toMatch(/\b(cod(e|ing)|program\w*|loop|function)\b/i)
-    const city = last = await currentCity(page)
-    await drive(page, city.solution)
-    await expect(page.getByRole('heading', { name: 'The lamps are on' })).toBeVisible({ timeout: 20_000 })
-    total += points(city.stage, { plan: city.solution, misses: 0 })
-    await expect(page.getByTestId('city-score')).toHaveText(String(total))
-    await page.getByRole('button', { name: level + 1 < LEVELS ? 'Next city' : 'See my score' }).click()
-  }
-  await expect(page.locator('.city__title')).toContainText(`You scored ${total} points.`)
-  await expect(page.locator('.lamps__code')).toHaveText(asCode(last!))
-  await page.reload()
-  await expect(page.getByTestId('city-best')).toHaveText(String(total))
-  expect(errors).toEqual([])
-})
-
-test('a wrong route says what happened, costs points, and after three the game offers help', async ({ page }) => {
-  await page.goto(MISSING)
-  await page.getByRole('button', { name: 'Play', exact: true }).click()
-  const city = await currentCity(page)
-  const message = page.locator('.lamps__message')
-  for (let miss = 1; miss <= 3; miss++) {
-    await expect(page.getByRole('button', { name: 'Show me' })).toHaveCount(0)
-    await drive(page, wrongPlan(city))
-    await expect(message).toHaveText(/^(Bump! Arrow 1 ran into (a building|the edge of the city)|Almost\. .+ still dark)/)
-  }
-  await page.getByRole('button', { name: 'Show me' }).click()
-  await expect(message).toHaveText('That is one way to do it. The next one is yours.')
-  await expect(page.getByTestId('city-score')).toHaveText('0')
-  await page.getByRole('button', { name: 'Next city' }).click()
-  const second = await currentCity(page)
-  await drive(page, wrongPlan(second))
-  await expect(message).toHaveAttribute('data-state', 'wrong')
-  await drive(page, second.solution)
-  await expect(page.getByTestId('city-score')).toHaveText('6')
-})
-
-test('the lamp game fits a small phone and works with the keyboard alone', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 640 })
-  await page.goto(MISSING)
-  await page.getByRole('button', { name: 'Play', exact: true }).focus()
-  await page.keyboard.press('Enter')
-  await expect(page.locator('.city__ask')).toBeFocused()
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
-  const small = await page.locator('.lamps button').evaluateAll((buttons) => buttons.filter((button) => button.getBoundingClientRect().height < 44 || button.getBoundingClientRect().width < 44).length)
-  expect(small).toBe(0)
-  const { solution } = await currentCity(page)
-  for (const way of solution.cards) {
-    await page.getByRole('group', { name: 'Add an arrow' }).getByRole('button', { name: NAMES[way as keyof typeof NAMES] }).focus()
-    await page.keyboard.press('Enter')
-  }
-  await page.getByRole('button', { name: 'Go', exact: true }).focus()
-  await page.keyboard.press('Enter')
-  await expect(page.locator('.lamps__map')).toBeInViewport({ ratio: 0.9 })
-  await expect(page.getByRole('button', { name: 'Next city' })).toBeFocused()
-})
 
 test('the question bank covers every level and language, and a round goes from beginner to advanced', () => {
   for (const level of [1, 2, 3]) for (const lang of ['JavaScript', 'Python', 'SQL']) expect(puzzles.filter((item) => item.level === level && item.lang === lang).length, `${lang} level ${level}`).toBeGreaterThan(1)
@@ -209,12 +87,12 @@ test('Find a page accepts spaces on the 404 page, and the game stays still', asy
   const search = page.getByPlaceholder('Type a name')
   await search.pressSequentially('how i test')
   await expect(search).toHaveValue('how i test')
-  await expect(page.getByRole('button', { name: 'Play', exact: true })).toHaveCount(1)
+  await expect(page.getByRole('button', { name: 'Start coding' })).toHaveCount(1)
 })
 
 test('a right answer shows the output, and a wrong one shows the real error and takes a try', async ({ page }) => {
   await page.goto(MISSING)
-  await openExpert(page)
+  await page.getByRole('button', { name: 'Start coding' }).click()
   const output = page.locator('.city__output')
   const first = await answer(page, wrongPick)
   const wrong = check(first, wrongPick(first)).output
@@ -233,7 +111,7 @@ test('every kind of question can be played to the end, and the best score stays 
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
   await page.goto(MISSING)
-  await openExpert(page)
+  await page.getByRole('button', { name: 'Start coding' }).click()
   for (let index = 0; index < puzzles.length; index++) {
     const puzzle = await answer(page, rightPick)
     await expect(page.locator('.city__output').getByRole('status'), puzzle.id).toHaveText(expectedOutput(puzzle))
@@ -242,14 +120,13 @@ test('every kind of question can be played to the end, and the best score stays 
   const total = scoreRound(solve(puzzles.length))!.score
   await expect(page.locator('.city__title')).toHaveText(`You solved all ${puzzles.length} questions: ${total} points.`)
   await page.reload()
-  await page.getByRole('button', { name: 'Try the expert round' }).click()
   await expect(page.getByTestId('city-best')).toHaveText(String(total))
   expect(errors).toEqual([])
 })
 
 test('three mistakes end the round, show the answer, and a new round starts clean', async ({ page }) => {
   await page.goto(MISSING)
-  await openExpert(page)
+  await page.getByRole('button', { name: 'Start coding' }).click()
   for (let miss = 0; miss < TRIES; miss++) {
     const puzzle = await answer(page, wrongPick)
     if (miss === TRIES - 1) { await expect(page.locator('.city__output')).toContainText('No tries left.'); break }
@@ -264,7 +141,6 @@ test('three mistakes end the round, show the answer, and a new round starts clea
 
 test('the game can be played with the keyboard alone', async ({ page }) => {
   await page.goto(MISSING)
-  await page.getByRole('button', { name: 'Try the expert round' }).click()
   await page.getByRole('button', { name: 'Start coding' }).focus()
   await page.keyboard.press('Enter')
   await expect(page.locator('.city__ask')).toBeFocused()
@@ -275,7 +151,7 @@ test('the game can be played with the keyboard alone', async ({ page }) => {
 test('the game fits a small phone', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 })
   await page.goto(MISSING)
-  await openExpert(page)
+  await page.getByRole('button', { name: 'Start coding' }).click()
   for (let index = 0; index < 6; index++) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
     await answer(page, rightPick)
@@ -285,7 +161,7 @@ test('the game fits a small phone', async ({ page }) => {
 
 test('without storage the score board stays away instead of showing wrong scores', async ({ page }) => {
   await page.goto(MISSING)
-  await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Start coding' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Top scores' })).toHaveCount(0)
 })
 
@@ -294,15 +170,15 @@ test('six players on different connections share one top five that never shows a
   test.skip(!(await (await request.get('/api/scores/')).json()).available, 'Needs storage: run against the dev server')
   const restore = await borrowLocalData()
   const as = (ip: string) => ({ 'x-forwarded-for': ip })
-  const play = async (ip: string, count: number) => (await request.post('/api/scores/', { headers: as(ip), data: { game: 'city', seed: 7, turns: solveCities(7, count) } })).json()
+  const play = async (ip: string, count: number) => (await request.post('/api/scores/', { headers: as(ip), data: { answers: solve(count) } })).json()
   try {
     rmSync('.portfolio-data', { recursive: true, force: true }) // restored at the end
     await Promise.all([4, 9, 2, 7, 5, 11].map((count, index) => play(`203.0.113.${index + 1}`, count)))
-    const score = (count: number) => scoreCities(7, solveCities(7, count))!.score
+    const score = (count: number) => scoreRound(solve(count))!.score
     // A lower score later does not replace the best one.
     const again = await play('203.0.113.6', 1)
     expect(again.you).toMatchObject({ score: score(11), rank: 1 })
-    expect((await request.post('/api/scores/', { headers: as('203.0.113.3'), data: { game: 'city', seed: 7, turns: solveCities(7, 1), score: 99999 } })).ok()).toBe(true)
+    expect((await request.post('/api/scores/', { headers: as('203.0.113.3'), data: { answers: solve(1), score: 99999 } })).ok()).toBe(true)
     expect((await request.post('/api/scores/', { headers: as('203.0.113.3'), data: { score: 99999 } })).status()).toBe(422)
     const reply = await (await request.get('/api/scores/', { headers: as('203.0.113.3') })).text()
     const board = JSON.parse(reply)
@@ -310,10 +186,6 @@ test('six players on different connections share one top five that never shows a
     expect(board.you).toMatchObject({ score: score(2), rank: 6 })
     expect(board.players).toBe(6)
     expect(reply).not.toContain('203.0.113')
-    // The expert round has a board of its own.
-    const expert = await (await request.post('/api/scores/', { headers: as('203.0.113.3'), data: { game: 'code', answers: solve(3) } })).json()
-    expect(expert).toMatchObject({ players: 1, you: { score: scoreRound(solve(3))!.score, rank: 1 } })
-    expect((await (await request.get('/api/scores/?game=city')).json()).players).toBe(6)
     const context = await browser.newContext({ baseURL, extraHTTPHeaders: as('203.0.113.6') })
     const page = await context.newPage()
     await page.goto(MISSING)
@@ -358,9 +230,9 @@ test('online storage gets the right commands, and only ever raises a score', asy
   }) as typeof fetch
   try {
     const { raiseScore, readScores } = await import('../src/lib/admin/storage')
-    await raiseScore('city', 'a', 40)
-    expect(sent[0]).toEqual(['https://kv.test/pipeline', ['ZADD', 'game:scores:city', 'GT', 40, 'a']])
-    expect(await readScores('city', 'a')).toEqual({ top: [{ player: 'b', score: 70 }, { player: 'a', score: 40 }], you: { score: 40, rank: 2 }, players: 2 })
+    await raiseScore('a', 40)
+    expect(sent[0]).toEqual(['https://kv.test/pipeline', ['ZADD', 'game:scores', 'GT', 40, 'a']])
+    expect(await readScores('a')).toEqual({ top: [{ player: 'b', score: 70 }, { player: 'a', score: 40 }], you: { score: 40, rank: 2 }, players: 2 })
   } finally {
     globalThis.fetch = realFetch
     delete process.env.KV_REST_API_URL

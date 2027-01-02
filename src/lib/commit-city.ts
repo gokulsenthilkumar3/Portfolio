@@ -1,7 +1,7 @@
 import { results } from '@/config/puzzle-results'
 import { puzzles, type Puzzle } from '@/config/puzzles'
 
-/** Rules of the expert round, the coding questions. The page and the server both use this file, so they always agree on a score. */
+/** Rules of Commit City. The page and the server both use this file, so they always agree on a score. */
 export const TRIES = 3
 
 /** A question and every pick made for it: an option, a line, or an order such as "201". */
