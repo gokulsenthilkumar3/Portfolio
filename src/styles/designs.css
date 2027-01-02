@@ -1631,6 +1631,13 @@ html[data-design="editorial"] .editorial-page a {
   color: var(--c-accent);
 }
 
+/* Links inside a line of text need more than a colour to be seen as links. */
+:is(.editorial-page, .case-study) nav[aria-label="Breadcrumb"] a,
+.resume-page :is(.resume-contact, .resume-meta) a {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
 html[data-design="editorial"] .editorial-page button {
   border-radius: 0;
   border-color: var(--c-line-strong);
@@ -2013,4 +2020,117 @@ html[data-design="editorial"] .markdown-body pre {
   .ed-credentials {
     grid-template-columns: 1fr;
   }
+}
+
+/* Page not found */
+.lost__code {
+  color: var(--ed-accent);
+  font-style: italic;
+}
+
+.lost h1 {
+  text-wrap: balance;
+}
+
+.lost__path {
+  color: var(--ed-ink);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.lost__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem;
+  margin-top: 0.75rem;
+}
+
+.ed-page-head .lost__actions .ed-btn-solid {
+  color: var(--c-on-solid);
+  text-decoration: none;
+}
+
+.ed-page-head .lost__actions .ed-btn-outline {
+  color: var(--c-ink);
+  text-decoration: none;
+}
+
+.ed-page-head .lost__actions .ed-btn-outline:hover {
+  color: var(--c-on-solid);
+}
+
+/* Commit City, the game on that page */
+.city__bar {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  color: var(--c-muted);
+}
+
+.city__number {
+  color: var(--c-ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.city__bar button {
+  min-height: 2.75rem;
+  margin-left: auto;
+  color: var(--c-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.city__bar button:disabled {
+  visibility: hidden;
+}
+
+.city__stage {
+  position: relative;
+  height: 15rem;
+  overflow: hidden;
+  scroll-margin: 8rem 0 1.5rem;
+  border: 1px solid var(--c-ink);
+  background: var(--c-paper);
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* A tap is a jump during play. Before and after it, a swipe still scrolls the page. */
+.city__stage[data-phase="playing"] {
+  cursor: pointer;
+  touch-action: none;
+}
+
+.city__stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.city__card {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  background: rgb(252 249 243 / 78%);
+  text-align: center;
+}
+
+.city__title {
+  color: var(--c-ink);
+  font-family: 'Georgia', 'Palatino Linotype', 'Times New Roman', serif;
+  font-size: 1.6rem;
+}
+
+.city__help {
+  margin-top: 0.75rem;
+  color: var(--c-muted);
+  font-size: 0.92rem;
 }

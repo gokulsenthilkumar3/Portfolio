@@ -19,7 +19,7 @@ jobs:
       - run: npm run lint
       - run: npx next build
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e -- e2e/home.spec.ts e2e/resume.spec.ts e2e/admin.spec.ts e2e/features.spec.ts e2e/designs.spec.ts e2e/blog-history.spec.ts
+      - run: npm run test:e2e -- e2e/home.spec.ts e2e/resume.spec.ts e2e/admin.spec.ts e2e/features.spec.ts e2e/designs.spec.ts e2e/blog-history.spec.ts e2e/not-found.spec.ts
       # The report holds a step-by-step recording of every failed test.
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}

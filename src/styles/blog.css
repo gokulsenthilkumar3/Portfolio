@@ -191,6 +191,7 @@ html[data-design="editorial"] .blog-card--lead {
 }
 
 .blog-empty {
+  margin-top: 2rem;
   padding: 2rem;
   border: 1px dashed var(--blog-line);
   border-radius: 0.75rem;

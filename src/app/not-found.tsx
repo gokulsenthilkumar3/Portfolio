@@ -1,8 +1,8 @@
 import type { Metadata } from 'next'
-import { NotFoundGame } from '@/components/shared/NotFoundGame'
+import { NotFoundPage } from '@/components/shared/NotFoundPage'
 
 export const metadata: Metadata = { title: 'Page not found' }
 
 export default function NotFound() {
-  return <NotFoundGame />
+  return <NotFoundPage />
 }
