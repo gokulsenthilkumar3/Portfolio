@@ -1,12 +1,12 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { TRIES, WORLD, advance, editorLine, newGame, press, release, scoreOf, upcomingWord, type Game } from '@/lib/commit-city'
+import { useEffect, useRef, useState } from 'react'
+import { CityScene } from '@/components/shared/CityScene'
+import { LEVELS, type Puzzle } from '@/config/puzzles'
+import { TRIES, check, expectedOutput, newRound, scoreRound, type Answer, type Question } from '@/lib/commit-city'
 
-type Phase = 'ready' | 'playing' | 'paused' | 'over'
-const CODE_FONT = 'ui-monospace, Consolas, monospace'
+type Board = { available: boolean; players?: number; top?: { name: string; score: number; you: boolean }[]; you?: { name: string; score: number; rank: number } | null }
 const BEST_KEY = 'commit-city-best'
-const RESTART_PAUSE = 450 // the jump that ends a round must not start the next one
 
 function readBest() {
   try { return Math.max(0, Number(localStorage.getItem(BEST_KEY)) || 0) } catch { return 0 }
@@ -15,207 +15,146 @@ function saveBest(score: number) {
   try { localStorage.setItem(BEST_KEY, String(score)) } catch { /* private window: the score lasts until the page closes */ }
 }
 
-function draw(canvas: HTMLCanvasElement, game: Game, still: boolean) {
-  const context = canvas.getContext('2d')
-  if (!context) return
-  const scale = canvas.height / WORLD.height
-  const css = getComputedStyle(canvas)
-  const colour = (name: string) => css.getPropertyValue(name).trim()
-  const { ground, player, playerX } = WORLD
-  context.setTransform(scale, 0, 0, scale, 0, 0)
-  context.clearRect(0, 0, game.width, WORLD.height)
-
-  // The city behind: it moves slowly, and not at all when the visitor asked for less motion.
-  // Every finished line of code switches on more of its windows.
-  const block = 46
-  const shift = still ? 0 : game.distance * 0.15
-  for (let index = Math.floor(shift / block); index * block - shift < game.width; index++) {
-    const height = 38 + ((index * 37) % 5) * 15
-    const x = index * block - shift
-    context.fillStyle = colour('--c-soft')
-    context.fillRect(x, ground - height, block - 6, height)
-    for (let y = ground - height + 9; y < ground - 10; y += 14) for (const column of [8, 19, 30]) {
-      const lit = (index * 7 + column * 3 + Math.round(ground - y) * 5) % 11 < game.lines
-      context.fillStyle = colour(lit ? '--c-accent' : '--c-line')
-      context.fillRect(x + column, y, 4, 5)
-    }
-  }
-
-  // The road is a Git branch.
-  context.fillStyle = colour('--c-ink')
-  context.fillRect(0, ground, game.width, 2)
-  context.fillStyle = colour('--c-bar')
-  for (let x = -(game.distance % 90); x < game.width; x += 90) { context.beginPath(); context.arc(x + 8, ground + 20, 3, 0, 7); context.fill() }
-  context.fillRect(0, ground + 19.5, game.width, 1)
-
-  context.textAlign = 'center'
-  context.textBaseline = 'middle'
-  // The editor: the words picked up so far, as one line of code.
-  const { number, text, done } = editorLine(game)
-  context.textAlign = 'left'
-  context.font = `600 15px ${CODE_FONT}`
-  context.fillStyle = colour('--c-bar')
-  context.fillText(String(number), 14, 24)
-  context.fillStyle = colour(done ? '--c-ok' : '--c-ink')
-  const start = 24 + context.measureText(String(number)).width
-  context.fillText(done ? `${text}  ✓ passed` : text, start, 24)
-  if (!done) { context.fillStyle = colour('--c-accent-solid'); context.fillRect(start + context.measureText(text).width + (text ? 5 : 0), 15, 8, 17) }
-  context.textAlign = 'center'
-
-  // Words on the road, labelled in the order they will be typed. A missed word comes again.
-  context.font = `600 13px ${CODE_FONT}`
-  game.road.filter((word) => !word.taken && word.x > playerX).forEach((word, ahead) => {
-    const label = upcomingWord(game, ahead)
-    const width = context.measureText(label).width + 16
-    context.fillStyle = colour('--c-ok')
-    context.fillRect(word.x - width / 2, ground - word.y - 12, width, 24)
-    context.fillStyle = colour('--c-paper')
-    context.fillText(label, word.x, ground - word.y + 1)
-  })
-  for (const item of game.conflicts) {
-    context.globalAlpha = item.hit ? 0.25 : 1
-    context.fillStyle = colour('--c-solid')
-    context.fillRect(item.x, ground - item.height, item.width, item.height)
-    context.fillStyle = colour('--c-on-solid')
-    context.font = `700 11px ${CODE_FONT}`
-    context.fillText(item.label, item.x + item.width / 2, ground - item.height / 2)
-  }
-  context.globalAlpha = 1
-
-  context.save()
-  if (game.safe > 0) context.globalAlpha = 0.5 // recovering from a hit
-  context.translate(playerX + player / 2, ground - game.y - player / 2)
-  if (!still) context.rotate(Math.max(-0.2, Math.min(0.2, -game.velocity / 3200)))
-  context.fillStyle = colour('--c-accent-solid')
-  context.fillRect(-player / 2, -player / 2, player, player)
-  context.fillStyle = colour('--c-on-solid')
-  context.font = `700 25px Georgia, 'Times New Roman', serif`
-  context.fillText('G', -2, 1)
-  context.fillStyle = colour('--c-ink')
-  context.beginPath(); context.arc(11, 9, 2.4, 0, 7); context.fill()
-  context.restore()
+/** The working answer, shown when a round ends on a question. */
+function solution({ kind, code, options, answer, fix }: Puzzle) {
+  if (kind === 'order') return code.join('\n')
+  return kind === 'bug' ? fix!.trim() : options![answer!]
 }
 
-export function CommitCity() {
-  const [phase, setPhase] = useState<Phase>('ready')
-  const [result, setResult] = useState({ score: 0, lines: 0, record: false })
-  const stage = useRef<HTMLDivElement>(null)
-  const canvas = useRef<HTMLCanvasElement>(null)
-  const scoreText = useRef<HTMLSpanElement>(null)
-  const triesText = useRef<HTMLSpanElement>(null)
-  const bestText = useRef<HTMLSpanElement>(null)
-  const game = useRef<Game>(newGame(600))
-  const best = useRef(0)
-  const endedAt = useRef(-RESTART_PAUSE)
+const KIND_HELP = { fill: 'Choose what belongs in the gap.', order: 'Click the lines in the order they should run.', output: 'Choose the output.', bug: 'Click the line you would change.' }
 
-  const paint = useCallback(() => {
-    if (!canvas.current) return
-    draw(canvas.current, game.current, window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-    if (scoreText.current) scoreText.current.textContent = String(scoreOf(game.current))
-    if (triesText.current) triesText.current.textContent = String(game.current.tries)
-    if (bestText.current) bestText.current.textContent = String(best.current)
+export function CommitCity() {
+  const [questions, setQuestions] = useState<Question[]>([])
+  const [answers, setAnswers] = useState<Answer[]>([])
+  const [placed, setPlaced] = useState<number[]>([])
+  const [moved, setMoved] = useState(0) // how many questions the player has left behind
+  const [best, setBest] = useState(readBest)
+  const [board, setBoard] = useState<Board | null>(null)
+  const heading = useRef<HTMLHeadingElement>(null)
+  const forward = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    fetch('/api/scores/', { cache: 'no-store' }).then((reply) => reply.json()).then(setBoard).catch(() => setBoard({ available: false }))
   }, [])
 
-  // Keep the drawing sharp, and the road as long as the box is wide.
-  useEffect(() => {
-    best.current = readBest()
-    const box = stage.current
-    const target = canvas.current
-    if (!box || !target) return
-    const fit = () => {
-      if (!box.clientWidth || !box.clientHeight) return
-      const ratio = Math.min(window.devicePixelRatio || 1, 2)
-      target.width = Math.round(box.clientWidth * ratio)
-      target.height = Math.round(box.clientHeight * ratio)
-      game.current.width = box.clientWidth * WORLD.height / box.clientHeight
-      paint()
-    }
-    const observer = new ResizeObserver(fit)
-    observer.observe(box)
-    return () => observer.disconnect()
-  }, [paint])
+  const { score, solved, misses } = scoreRound(answers)!
+  const question = questions[moved]
+  const puzzle = question?.puzzle
+  const picks = answers[moved]?.picks ?? []
+  const pick = picks.at(-1)
+  const result = puzzle && pick !== undefined ? check(puzzle, pick) : null
+  const lost = misses >= TRIES
+  const finished = questions.length > 0 && !question
+  const over = lost || finished
+  const top = Math.max(best, score, board?.you?.score ?? 0)
 
-  useEffect(() => {
-    if (phase !== 'playing') return
-    let frame = 0
-    let last = performance.now()
-    const tick = (now: number) => {
-      advance(game.current, Math.max(0, now - last) / 1000)
-      last = now
-      if (game.current.over) {
-        const score = scoreOf(game.current)
-        const record = score > best.current
-        if (record) { best.current = score; saveBest(score) }
-        endedAt.current = now
-        setResult({ score, lines: game.current.lines, record })
-        setPhase('over')
-      } else frame = requestAnimationFrame(tick)
-      paint()
-    }
-    frame = requestAnimationFrame(tick)
-    const pause = () => { if (document.hidden) setPhase('paused') }
-    document.addEventListener('visibilitychange', pause)
-    return () => { cancelAnimationFrame(frame); document.removeEventListener('visibilitychange', pause) }
-  }, [phase, paint])
+  useEffect(() => { if (question) heading.current?.focus({ preventScroll: true }) }, [question])
+  const settled = Boolean(result?.right) || over
+  useEffect(() => { if (settled) forward.current?.focus({ preventScroll: true }) }, [settled])
 
-  const play = () => {
-    if (phase === 'over' && performance.now() - endedAt.current < RESTART_PAUSE) return
-    if (phase !== 'paused') game.current = newGame(game.current.width)
-    release(game.current)
-    stage.current?.focus({ preventScroll: true })
-    stage.current?.scrollIntoView({ block: 'nearest', behavior: 'instant' }) // the whole game, not half of it
-    setPhase('playing')
+  const start = () => { setQuestions(newRound()); setAnswers([]); setPlaced([]); setMoved(0) }
+
+  const choose = (value: string) => {
+    if (!puzzle || settled || picks.includes(value)) return
+    const next = [...answers.slice(0, moved), { id: puzzle.id, picks: [...picks, value] }]
+    setAnswers(next)
+    const now = scoreRound(next)!.score
+    if (now > best) { setBest(now); saveBest(now) }
+    if (!check(puzzle, value).right) return
+    // Saved after every right answer, so closing the page does not lose the score.
+    fetch('/api/scores/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ answers: next }) })
+      .then((reply) => reply.ok ? reply.json() : null).then((saved) => { if (saved) setBoard(saved) }).catch(() => {})
   }
 
-  // Keys work only while the game itself has focus, so typing and scrolling elsewhere stay normal.
-  const onKeyDown = (event: React.KeyboardEvent) => {
-    if (event.target !== event.currentTarget || event.ctrlKey || event.metaKey || event.altKey) return
-    if (['Space', 'ArrowUp', 'Enter'].includes(event.code)) {
-      event.preventDefault()
-      if (event.repeat) return
-      if (phase === 'playing') press(game.current)
-      else play()
-    } else if (phase === 'playing' && ['Escape', 'KeyP'].includes(event.code)) setPhase('paused')
+  const place = (line: number) => {
+    if (!puzzle || settled) return
+    const fresh = placed.length === puzzle.code.length ? [line] : placed.includes(line) ? placed.filter((item) => item !== line) : [...placed, line]
+    setPlaced(fresh)
+    if (fresh.length === puzzle.code.length) choose(fresh.join(''))
   }
 
-  const shipped = result.lines ? `You shipped ${result.lines} ${result.lines === 1 ? 'line' : 'lines'} of code.` : 'Good first commit.'
-  const label = { ready: 'Start the game', playing: '', paused: 'Continue', over: 'Play again' }[phase]
+  const wrongOutput = result && !result.right && puzzle
+    ? puzzle.kind === 'output' ? `Not this one. It does not print ${puzzle.options![Number(pick)].replaceAll('\n', ', ')}.`
+      : result.output || '(nothing is printed)'
+    : ''
+  const isError = /(^|\n)\w*Error: /.test(wrongOutput)
+
   return (
-    <div className="city">
+    <div className="city" data-solved={solved}>
       <div className="city__bar">
-        <span>Score <span ref={scoreText} className="city__number" data-testid="city-score">0</span></span>
-        <span>Best <span ref={bestText} className="city__number" data-testid="city-best">0</span></span>
-        <span>Tries <span ref={triesText} className="city__number" data-testid="city-tries">{TRIES}</span></span>
-        {/* mousedown would move focus to the button, and losing focus also pauses the game */}
-        <button type="button" disabled={phase !== 'playing'} onMouseDown={(event) => event.preventDefault()} onClick={() => setPhase('paused')}>Pause</button>
+        <span>Score <b data-testid="city-score">{score}</b></span>
+        <span>Best <b data-testid="city-best">{top}</b></span>
+        <span>Tries left <b data-testid="city-tries">{TRIES - misses}</b></span>
       </div>
-      <div
-        ref={stage}
-        className="city__stage"
-        data-phase={phase}
-        role="group"
-        tabIndex={0}
-        aria-label="Commit City game. Pick up words to write code. Press Space to jump and Escape to pause."
-        onKeyDown={onKeyDown}
-        onKeyUp={(event) => { if (['Space', 'ArrowUp', 'Enter'].includes(event.code)) release(game.current) }}
-        onPointerDown={(event) => { if (phase === 'playing' && event.button === 0) press(game.current) }}
-        onPointerUp={() => release(game.current)}
-        onPointerCancel={() => release(game.current)}
-        onPointerLeave={() => release(game.current)}
-        onContextMenu={(event) => { if (phase === 'playing') event.preventDefault() }}
-        onBlur={(event) => { if (event.target === event.currentTarget && phase === 'playing') setPhase('paused') }}
-      >
-        <canvas ref={canvas} aria-hidden="true" />
-        {phase !== 'playing' && (
-          <div className="city__card">
-            {phase === 'paused' && <p className="city__title">Paused.</p>}
-{phase === 'over' && <><p className="city__title">{shipped}</p><p>{result.score} points{result.record && ', your new best'}.</p></>}
-            <button type="button" className="ed-btn-solid" onClick={play}>{label}</button>
+      <CityScene solved={solved} misses={misses} />
+
+      {!questions.length && (
+        <div className="city__panel city__start">
+          <p>Each question shows a small program. Your answer really decides what it prints: the right output or the real error.</p>
+          <button type="button" className="ed-btn-solid" onClick={start}>Start coding</button>
+        </div>
+      )}
+
+      {puzzle && (
+        <div className="city__panel" data-question={puzzle.id}>
+          <p className="city__meta">Question {moved + 1}. {LEVELS[puzzle.level]}, {puzzle.lang}</p>
+          <h3 ref={heading} tabIndex={-1} className="city__ask">{puzzle.ask}</h3>
+          <p className="city__hint">{KIND_HELP[puzzle.kind]}</p>
+
+          {puzzle.kind === 'bug' ? (
+            <ol className="city__code" aria-label="Code">{puzzle.code.map((line, index) => {
+              const fixed = result?.right && index === puzzle.answer
+              return <li key={line}><button type="button" aria-disabled={settled || picks.includes(String(index))} data-state={fixed ? 'right' : picks.includes(String(index)) ? 'wrong' : undefined} onClick={() => choose(String(index))}><code>{fixed ? puzzle.fix : line}</code></button></li>
+            })}</ol>
+          ) : puzzle.kind === 'order' ? (
+            <ol className="city__code" aria-label="Your program">{puzzle.code.map((_, slot) => <li key={slot}><code>{placed[slot] === undefined ? ' ' : puzzle.code[placed[slot]]}</code></li>)}</ol>
+          ) : (
+            <ol className="city__code" aria-label="Code">{puzzle.code.map((line, index) => {
+              const [before, after] = line.split('___')
+              return <li key={index}><code>{before}{after !== undefined && <mark data-state={result ? result.right ? 'right' : 'wrong' : undefined}>{pick === undefined ? ' ? ' : puzzle.options![Number(pick)]}</mark>}{after}</code></li>
+            })}</ol>
+          )}
+
+          {puzzle.kind !== 'bug' && (
+            <div className="city__options" role="group" aria-label="Answers">{question.shown.map((index) => {
+              if (puzzle.kind === 'order') {
+                const at = placed.indexOf(index)
+                return <button key={index} type="button" aria-pressed={at >= 0} aria-disabled={settled} onClick={() => place(index)}>{at >= 0 && <span className="city__place">{at + 1}</span>}<code>{puzzle.code[index]}</code></button>
+              }
+              const used = picks.includes(String(index))
+              return <button key={index} type="button" aria-disabled={settled || used} data-state={used ? index === puzzle.answer ? 'right' : 'wrong' : undefined} onClick={() => choose(String(index))}><code>{puzzle.options![index]}</code></button>
+            })}</div>
+          )}
+
+          <div className="city__output" data-state={result ? result.right ? 'right' : 'wrong' : undefined}>
+            <p className="city__label">{result ? 'Output' : puzzle.kind === 'output' ? 'Output' : 'It should print'}</p>
+            <pre role="status">{result ? result.right ? result.output : wrongOutput : puzzle.kind === 'output' ? '?' : expectedOutput(puzzle)}</pre>
+            {result?.right && <p className="city__why"><strong>Passed.</strong> {puzzle.why}</p>}
+            {result && !result.right && !lost && <p className="city__why"><strong>{isError ? 'It stopped with an error.' : 'Not the right output.'}</strong> Try again, this question is now worth half.</p>}
+            {lost && <><p className="city__why"><strong>No tries left.</strong> This works:</p><pre>{solution(puzzle)}</pre><p className="city__why">{puzzle.why}</p></>}
           </div>
-        )}
-      </div>
-      <p className="city__help">Run into the green words to write each line of code. Space, up arrow or a tap jumps over a merge conflict.</p>
-      <p role="status" className="sr-only">{phase === 'over' && `Round over. ${shipped} You scored ${result.score} points.`}</p>
+
+          {result?.right && !over && <button ref={forward} type="button" className="ed-btn-solid" onClick={() => { setMoved(moved + 1); setPlaced([]) }}>Next question</button>}
+        </div>
+      )}
+
+      {over && (
+        <div className="city__panel city__end">
+          <p className="city__title" role="status">{finished ? `You solved all ${solved} questions: ${score} points.` : solved ? `You solved ${solved} ${solved === 1 ? 'question' : 'questions'} and scored ${score} points.` : 'A tricky start. Have another go.'}</p>
+          <button ref={forward} type="button" className="ed-btn-solid" onClick={start}>Play again</button>
+        </div>
+      )}
+
+      {board?.available && (
+        <section className="city__board" aria-labelledby="city-board">
+          <h3 id="city-board">Top scores</h3>
+          {board.top!.length ? (
+            <ol>{board.top!.map((row, index) => <li key={index} data-you={row.you || undefined}><span>{row.name}{row.you && ' (you)'}</span><b>{row.score}</b></li>)}</ol>
+          ) : <p>No scores yet. Yours can be the first.</p>}
+          {board.you && board.you.rank > board.top!.length && <p>You are {board.you.name}, number {board.you.rank} of {board.players} with {board.you.score} points.</p>}
+          <p className="city__note">Scores belong to your internet connection, so people on the same network share one. Your IP address is scrambled before it is saved and is never shown.</p>
+        </section>
+      )}
     </div>
   )
 }

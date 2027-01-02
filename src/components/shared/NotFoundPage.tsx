@@ -1,11 +1,14 @@
 'use client'
 
+import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { useSyncExternalStore } from 'react'
 import { useAdmin } from '@/components/admin/AdminProvider'
-import { CommitCity } from '@/components/shared/CommitCity'
 import { closestPage } from '@/lib/closest-page'
 import { getSitePages } from '@/lib/site-pages'
+
+// Loaded only when this page is open, so the questions do not slow down the rest of the site.
+const CommitCity = dynamic(() => import('@/components/shared/CommitCity').then((module) => module.CommitCity), { ssr: false, loading: () => <div className="city city--loading" /> })
 
 const noChanges = () => () => {}
 function readable(path: string) {
@@ -38,7 +41,7 @@ export function NotFoundPage() {
         <section id="game" className="ed-section" aria-labelledby="game-title">
           <header className="ed-section__head">
             <h2 id="game-title" className="ed-section__title">Commit City.</h2>
-            <p className="ed-section__intro">A small game while you are here. Write the code, ship each line and light up the city.</p>
+            <p className="ed-section__intro">A small coding game while you are here. Fix, finish and order real programs, from beginner to advanced. Every right answer lights up more of the city.</p>
           </header>
           <CommitCity />
         </section>

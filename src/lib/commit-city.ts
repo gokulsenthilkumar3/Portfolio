@@ -1,139 +1,73 @@
-/** Rules of Commit City, the game on the 404 page. No drawing and no browser here, so tests can play it. */
-export const WORLD = { height: 240, ground: 196, player: 34, playerX: 48 }
+import { results } from '@/config/puzzle-results'
+import { puzzles, type Puzzle } from '@/config/puzzles'
+
+/** Rules of Commit City. The page and the server both use this file, so they always agree on a score. */
 export const TRIES = 3
 
-const GRAVITY = 2000
-const HELD_GRAVITY = 1500 // holding the key while rising gives a higher jump
-const JUMP = 620
-const EARLY = 0.12 // a jump pressed this long before landing still counts
-const STEP = 1 / 120
-const FORGIVE = 4 // touching a corner is not a crash
-const SAFE = 1.6 // seconds without harm after a hit
-const CHEER = 1.5 // seconds a finished line stays on show
+/** A question and every pick made for it: an option, a line, or an order such as "201". */
+export type Answer = { id: string; picks: string[] }
+export type Question = { puzzle: Puzzle; shown: number[] }
 
-/** The player writes these lines word by word, in this order, then starts again. */
-const LINES = [
-  ['const bug', '=', 'find()'],
-  ['if (bug)', 'fix(bug)'],
-  ['await', 'test.run()'],
-  ['expect(bugs)', '.toBe(0)'],
-  ['git commit', '-m', '"Fixed"'],
-  ['git push', 'origin', 'main'],
-]
+const byId = new Map(puzzles.map((puzzle) => [puzzle.id, puzzle]))
 
-/** Every size here can be cleared with one short tap, at every speed. The tests check it. */
-const CONFLICTS = [
-  { width: 26, height: 30, label: '<<<' },
-  { width: 44, height: 30, label: '=====' },
-  { width: 30, height: 42, label: '>>>' },
-]
+/** What a correct program prints. */
+export const expectedOutput = (puzzle: Puzzle) => results[puzzle.id].expected
 
-export type Conflict = { x: number; width: number; height: number; label: string; hit: boolean }
-export type Word = { x: number; y: number; taken: boolean }
-export type Game = {
-  width: number; time: number; distance: number; over: boolean
-  words: number; lines: number; typed: number; cheer: number; tries: number; safe: number
-  y: number; velocity: number; held: boolean; wanted: number
-  conflicts: Conflict[]; road: Word[]; nextGap: number; wordsUntilConflict: number; rest: number
+/** Checks one pick and gives the output or error that it really produces. */
+export function check(puzzle: Puzzle, pick: string): { right: boolean; output: string } {
+  const { expected, runs } = results[puzzle.id]
+  if (puzzle.kind === 'order') return { right: runs[pick] === expected, output: runs[pick] ?? '' }
+  const right = pick === String(puzzle.answer)
+  if (right) return { right, output: expected }
+  return { right, output: puzzle.kind === 'fill' ? runs[pick] ?? '' : puzzle.kind === 'bug' ? runs.broken : '' }
 }
 
-export function newGame(width: number): Game {
-  return {
-    width, time: 0, distance: 0, over: false,
-    words: 0, lines: 0, typed: 0, cheer: 0, tries: TRIES, safe: 0,
-    y: 0, velocity: 0, held: false, wanted: 0,
-    conflicts: [], road: [], nextGap: 0, wordsUntilConflict: 2, rest: 0,
-  }
+function isPick(puzzle: Puzzle, pick: unknown): pick is string {
+  if (typeof pick !== 'string') return false
+  if (puzzle.kind === 'order') return Object.hasOwn(results[puzzle.id].runs, pick)
+  return /^\d$/.test(pick) && Number(pick) < (puzzle.kind === 'bug' ? puzzle.code : puzzle.options!).length
 }
 
-const lineOf = (lines: number) => LINES[lines % LINES.length]
-const join = (words: string[]) => words.join(' ').replaceAll(' .', '.')
-
-/** The line being written, or for a moment the one just finished. */
-export function editorLine({ lines, typed, cheer }: Pick<Game, 'lines' | 'typed' | 'cheer'>) {
-  if (cheer > 0) return { number: lines, text: join(lineOf(lines - 1)), done: true }
-  return { number: lines + 1, text: join(lineOf(lines).slice(0, typed)), done: false }
-}
-
-/** The word a pickup on the road will type, counting on from the next one needed. */
-export function upcomingWord({ lines, typed }: Pick<Game, 'lines' | 'typed'>, ahead: number): string {
-  for (let index = typed + ahead; ; lines++) {
-    const line = lineOf(lines)
-    if (index < line.length) return line[index]
-    index -= line.length
-  }
-}
-
-/** Starts calm and ends only a little faster. Narrow screens run slower, so there is always time to react. */
-export function speedOf({ width, time }: Pick<Game, 'width' | 'time'>) {
-  const start = Math.min(280, Math.max(190, width * 0.4))
-  return start * (1 + 0.4 * Math.min(1, time / 90))
-}
-
-export const scoreOf = (game: Game) => game.words * 10 + game.lines * 50
-
-export function press(game: Game) { game.held = true; game.wanted = EARLY }
-export function release(game: Game) { game.held = false }
-
-function step(game: Game, random: () => number) {
-  const speed = speedOf(game)
-  const move = speed * STEP
-  game.time += STEP
-  game.distance += move
-  game.safe = Math.max(0, game.safe - STEP)
-  game.cheer = Math.max(0, game.cheer - STEP)
-
-  if (game.wanted > 0) {
-    if (game.y === 0) { game.velocity = JUMP; game.wanted = 0 } else game.wanted -= STEP
-  }
-  if (game.y > 0 || game.velocity > 0) {
-    game.velocity -= (game.held && game.velocity > 0 ? HELD_GRAVITY : GRAVITY) * STEP
-    game.y += game.velocity * STEP
-    if (game.y <= 0) { game.y = 0; game.velocity = 0 }
-  }
-
-  for (const item of game.conflicts) item.x -= move
-  for (const item of game.road) item.x -= move
-  game.conflicts = game.conflicts.filter((item) => item.x + item.width > -20)
-  game.road = game.road.filter((item) => item.x > -60 && !item.taken)
-
-  // Mostly words to pick up by running, and a conflict to jump after every two or three.
-  game.nextGap -= move
-  if (game.nextGap <= 0) {
-    const x = game.width + 60
-    if (game.wordsUntilConflict > 0) {
-      game.road.push({ x, y: 17, taken: false })
-      game.wordsUntilConflict -= 1
-    } else {
-      const kind = CONFLICTS[Math.floor(random() * CONFLICTS.length)]
-      game.conflicts.push({ x: x - kind.width / 2, ...kind, hit: false })
-      if (random() < 0.4) game.road.push({ x, y: 92, taken: false })
-      game.wordsUntilConflict = random() < 0.5 ? 2 : 3
-    }
-    game.nextGap = speed * (0.95 + random() * 0.3)
-  }
-
-  const left = WORLD.playerX + FORGIVE
-  const right = WORLD.playerX + WORLD.player - FORGIVE
-  for (const word of game.road) {
-    if (word.x > left - 16 && word.x < right + 16 && word.y > game.y - 10 && word.y < game.y + WORLD.player + 10) {
-      word.taken = true
-      game.words += 1
-      game.typed += 1
-      if (game.typed === lineOf(game.lines).length) { game.lines += 1; game.typed = 0; game.cheer = CHEER }
+/** 10, 20 or 30 points by level, and half after a mistake. Gives null when the answers could not come from a real round. */
+export function scoreRound(answers: unknown): { score: number; solved: number; misses: number } | null {
+  if (!Array.isArray(answers) || answers.length > puzzles.length) return null
+  const seen = new Set<string>()
+  let score = 0, solved = 0, misses = 0
+  for (const [index, answer] of answers.entries()) {
+    const puzzle = byId.get(answer?.id)
+    if (!puzzle || seen.has(puzzle.id) || !Array.isArray(answer.picks) || !answer.picks.length || answer.picks.length > TRIES + 1) return null
+    seen.add(puzzle.id)
+    if (misses >= TRIES) return null
+    for (const [turn, pick] of answer.picks.entries()) {
+      if (!isPick(puzzle, pick) || misses >= TRIES) return null
+      const last = turn === answer.picks.length - 1
+      if (!check(puzzle, pick).right) { misses += 1; if (last && index < answers.length - 1) return null; continue }
+      if (!last) return null
+      solved += 1
+      score += puzzle.level * (turn ? 5 : 10)
     }
   }
-  if (game.safe > 0) return
-  const hit = game.conflicts.find((item) => !item.hit && item.x < right && item.x + item.width > left && game.y < item.height - FORGIVE)
-  if (!hit) return
-  hit.hit = true
-  game.tries -= 1
-  game.safe = SAFE
-  if (game.tries === 0) game.over = true
+  return { score, solved, misses }
 }
 
-/** Moves the game on by real time in small fixed steps, so it plays the same on a 60 Hz and a 144 Hz screen. */
-export function advance(game: Game, seconds: number, random: () => number = Math.random) {
-  game.rest += Math.min(seconds, 0.1)
-  while (game.rest >= STEP && !game.over) { game.rest -= STEP; step(game, random) }
+function shuffle<T>(items: T[], random: () => number): T[] {
+  const copy = [...items]
+  for (let index = copy.length - 1; index > 0; index--) {
+    const other = Math.floor(random() * (index + 1));
+    [copy[index], copy[other]] = [copy[other], copy[index]]
+  }
+  return copy
+}
+
+/** Four beginner questions, five intermediate, six advanced, then everything that is left. */
+export function newRound(random: () => number = Math.random): Question[] {
+  const levels = ([1, 2, 3] as const).map((level) => shuffle(puzzles.filter((puzzle) => puzzle.level === level), random))
+  const first = [4, 5, 6].flatMap((count, index) => levels[index].splice(0, count))
+  return [...first, ...shuffle(levels.flat(), random)].map((puzzle) => {
+    const items = (puzzle.kind === 'order' ? puzzle.code : puzzle.options ?? []).map((_, index) => index)
+    let shown = shuffle(items, random)
+    // Never show the lines already in a working order.
+    while (puzzle.kind === 'order' && check(puzzle, shown.join('')).right) shown = shuffle(items, random)
+    return { puzzle, shown }
+  })
 }

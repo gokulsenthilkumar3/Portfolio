@@ -1,67 +1,58 @@
-import { expect, test } from '@playwright/test'
+import { rmSync } from 'node:fs'
+import { expect, test, type Page } from '@playwright/test'
 import { portfolioConfig } from '../src/config/portfolio.config'
+import { puzzles, type Puzzle } from '../src/config/puzzles'
 import { closestPage } from '../src/lib/closest-page'
-import { TRIES, WORLD, advance, newGame, press, release, speedOf, upcomingWord } from '../src/lib/commit-city'
+import { TRIES, check, expectedOutput, newRound, scoreRound, type Answer } from '../src/lib/commit-city'
 import { getSitePages } from '../src/lib/site-pages'
+import { borrowLocalData } from './local-data'
 
 const MISSING = '/no-such-page/'
 const pages = getSitePages(portfolioConfig as Parameters<typeof getSitePages>[0]).flatMap(({ links }) => links)
 
-function seeded(seed: number) {
-  return () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 }
+const rightPick = ({ kind, code, answer }: Puzzle) => kind === 'order' ? code.map((_, index) => index).join('') : String(answer)
+const wrongPick = (puzzle: Puzzle) => puzzle.kind === 'order' ? puzzle.code.map((_, index) => index).reverse().join('') : String(puzzle.answer === 0 ? 1 : 0)
+const solve = (count: number): Answer[] => puzzles.slice(0, count).map((puzzle) => ({ id: puzzle.id, picks: [rightPick(puzzle)] }))
+
+// Scores of these tests stay out of the real score board. The test of the board itself uses its own browser window.
+test.beforeEach(({ page }) => page.route('**/api/scores/**', (route) => route.fulfill({ json: { available: false } })))
+
+/** Answers the question on screen like a visitor: by clicking. */
+async function answer(page: Page, pickFor: (puzzle: Puzzle) => string) {
+  const id = await page.locator('[data-question]').getAttribute('data-question')
+  const puzzle = puzzles.find((item) => item.id === id)!
+  const pick = pickFor(puzzle)
+  if (puzzle.kind === 'bug') await page.locator('.city__code button').nth(Number(pick)).click()
+  else for (const index of puzzle.kind === 'order' ? [...pick] : [pick]) {
+    const text = (puzzle.kind === 'order' ? puzzle.code : puzzle.options!)[Number(index)]
+    const buttons = page.locator('.city__options button')
+    const at = await buttons.locator('code').evaluateAll((codes, wanted) => codes.findIndex((code) => code.textContent === wanted), text)
+    await buttons.nth(at).click()
+  }
+  return puzzle
 }
 
-/** Plays with short taps only, pressing when the next conflict is half a jump away. */
-function autoplay(width: number, seed: number, seconds: number, rate = 60) {
-  const game = newGame(width)
-  const random = seeded(seed)
-  for (let frame = 0; frame < seconds * rate && !game.over; frame++) {
-    const middle = WORLD.playerX + WORLD.player / 2
-    const next = game.conflicts.find((item) => item.x + item.width / 2 > middle)
-    if (game.y === 0 && next && next.x + next.width / 2 - middle <= speedOf(game) * 0.31) { press(game); release(game) }
-    advance(game, 1 / rate, random)
-  }
-  return game
-}
-
-test('a good player can always clear the game, on a phone and on a wide screen, even at full speed', () => {
-  for (const width of [260, 330, 600, 1000, 1500]) for (let seed = 1; seed <= 20; seed++) {
-    const game = autoplay(width, seed, 120)
-    expect(game.tries, `width ${width}, seed ${seed}, hit something by ${game.time.toFixed(1)}s`).toBe(TRIES)
-    expect(game.lines).toBeGreaterThan(20)
-  }
+test('the question bank covers every level and language, and a round goes from beginner to advanced', () => {
+  for (const level of [1, 2, 3]) for (const lang of ['JavaScript', 'Python', 'SQL']) expect(puzzles.filter((item) => item.level === level && item.lang === lang).length, `${lang} level ${level}`).toBeGreaterThan(1)
+  for (const kind of ['fill', 'order', 'output', 'bug']) expect(puzzles.filter((item) => item.kind === kind).length, kind).toBeGreaterThan(4)
+  const round = newRound()
+  expect(round.slice(0, 15).map(({ puzzle }) => puzzle.level)).toEqual([1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3])
+  expect(new Set(round.map(({ puzzle }) => puzzle.id)).size).toBe(puzzles.length)
+  for (const { puzzle, shown } of round) if (puzzle.kind === 'order') expect(check(puzzle, shown.join('')).right, puzzle.id).toBe(false)
 })
 
-test('there is always time to react, and a player who never jumps still writes code before the round ends', () => {
-  for (const width of [260, 330, 600, 1500]) {
-    expect((width - WORLD.playerX - WORLD.player) / speedOf({ width, time: 999 })).toBeGreaterThan(0.45)
-    const idle = newGame(width)
-    for (let frame = 0; frame < 2400; frame++) advance(idle, 1 / 60, seeded(3))
-    expect(idle.over).toBe(true)
-    expect(idle.time).toBeGreaterThan(8)
-    expect(idle.lines).toBeGreaterThan(0)
-  }
-})
-
-test('the game runs at the same speed on slow and fast screens', () => {
-  const distances = [30, 60, 144].map((rate) => autoplay(600, 5, 30, rate).distance)
-  expect(Math.max(...distances) - Math.min(...distances)).toBeLessThan(20)
-})
-
-test('most of the game is writing code: several words for every jump, in the right order', () => {
-  const game = newGame(600)
-  expect([0, 1, 2, 3].map((ahead) => upcomingWord(game, ahead))).toEqual(['const bug', '=', 'find()', 'if (bug)'])
-  let conflicts = 0
-  const random = seeded(7)
-  let last: unknown
-  for (let frame = 0; frame < 60 * 60; frame++) {
-    game.tries = TRIES
-    advance(game, 1 / 60, random)
-    const newest = game.conflicts.at(-1)
-    if (newest && newest !== last) { conflicts += 1; last = newest }
-  }
-  expect(conflicts).toBeLessThanOrEqual(20)
-  expect(game.words / conflicts).toBeGreaterThan(1.8)
+test('only answers from a possible round get a score', () => {
+  const [one, two] = puzzles
+  expect(scoreRound(solve(2))).toEqual({ score: 20, solved: 2, misses: 0 })
+  expect(scoreRound([{ id: one.id, picks: [wrongPick(one), rightPick(one)] }])).toEqual({ score: 5, solved: 1, misses: 1 })
+  const cheats: unknown[] = [
+    null, 'x', [{ id: 'made-up', picks: ['0'] }], [{ id: one.id, picks: [] }], [{ id: one.id, picks: ['999'] }], [null],
+    [...solve(1), ...solve(1)],
+    [{ id: one.id, picks: [rightPick(one), rightPick(one)] }],
+    [{ id: one.id, picks: [wrongPick(one)] }, { id: two.id, picks: [rightPick(two)] }],
+    [{ id: one.id, picks: Array(TRIES).fill(wrongPick(one)).concat(rightPick(one)) }],
+  ]
+  for (const cheat of cheats) expect(scoreRound(cheat), JSON.stringify(cheat)).toBeNull()
 })
 
 test('a mistyped address suggests the page it most likely meant', () => {
@@ -96,69 +87,155 @@ test('Find a page accepts spaces on the 404 page, and the game stays still', asy
   const search = page.getByPlaceholder('Type a name')
   await search.pressSequentially('how i test')
   await expect(search).toHaveValue('how i test')
-  await expect(page.locator('.city__stage')).toHaveAttribute('data-phase', 'ready')
+  await expect(page.getByRole('button', { name: 'Start coding' })).toHaveCount(1)
 })
 
-test('the game starts, ends, keeps the best score and can be played again', async ({ page }) => {
-  test.slow() // plays a whole round
+test('a right answer shows the output, and a wrong one shows the real error and takes a try', async ({ page }) => {
   await page.goto(MISSING)
-  const stage = page.locator('.city__stage')
-  await page.getByRole('button', { name: 'Start the game' }).click()
-  await expect(stage).toBeFocused()
-  // A jump pressed at the very moment the round ends must not skip the result.
-  await stage.evaluate((box) => new MutationObserver((_, watcher) => {
-    if (box.getAttribute('data-phase') !== 'over') return
-    watcher.disconnect()
-    box.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', bubbles: true, cancelable: true }))
-    box.setAttribute('data-late-jump', 'sent')
-  }).observe(box, { attributes: true }))
-  await expect(stage).toHaveAttribute('data-phase', 'over', { timeout: 25_000 })
-  await expect(stage).toHaveAttribute('data-late-jump', 'sent')
-  await expect(stage).toHaveAttribute('data-phase', 'over')
-  await expect(page.locator('.city').getByRole('status')).toContainText('Round over.')
-  const best = await page.getByTestId('city-best').textContent()
-  expect(Number(best)).toBeGreaterThan(0)
+  await page.getByRole('button', { name: 'Start coding' }).click()
+  const output = page.locator('.city__output')
+  const first = await answer(page, wrongPick)
+  const wrong = check(first, wrongPick(first)).output
+  if (wrong) await expect(output.getByRole('status')).toHaveText(wrong)
+  await expect(page.getByTestId('city-tries')).toHaveText('2')
+  await expect(page.getByTestId('city-score')).toHaveText('0')
+  await answer(page, rightPick)
+  await expect(output.getByRole('status')).toHaveText(expectedOutput(first))
+  await expect(output).toContainText(first.why)
+  await expect(page.getByTestId('city-score')).toHaveText('5')
+  await expect(page.getByRole('button', { name: 'Next question' })).toBeFocused()
+})
+
+test('every kind of question can be played to the end, and the best score stays after a refresh', async ({ page }) => {
+  test.slow() // answers all the questions
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  await page.goto(MISSING)
+  await page.getByRole('button', { name: 'Start coding' }).click()
+  for (let index = 0; index < puzzles.length; index++) {
+    const puzzle = await answer(page, rightPick)
+    await expect(page.locator('.city__output').getByRole('status'), puzzle.id).toHaveText(expectedOutput(puzzle))
+    await page.getByRole('button', { name: 'Next question' }).click()
+  }
+  const total = scoreRound(solve(puzzles.length))!.score
+  await expect(page.locator('.city__title')).toHaveText(`You solved all ${puzzles.length} questions: ${total} points.`)
   await page.reload()
-  await expect(page.getByTestId('city-best')).toHaveText(best!)
-  await stage.focus()
-  await page.keyboard.press('Space')
-  await expect(stage).toHaveAttribute('data-phase', 'playing')
+  await expect(page.getByTestId('city-best')).toHaveText(String(total))
+  expect(errors).toEqual([])
 })
 
-test('the game pauses with Escape, the button, and when the visitor moves elsewhere', async ({ page }) => {
+test('three mistakes end the round, show the answer, and a new round starts clean', async ({ page }) => {
   await page.goto(MISSING)
-  const stage = page.locator('.city__stage')
-  const score = page.getByTestId('city-score')
-  await page.getByRole('button', { name: 'Start the game' }).click()
-  for (const pause of [
-    () => page.keyboard.press('Escape'),
-    () => page.getByRole('button', { name: 'Pause' }).click(),
-    () => page.keyboard.press('Control+k'),
-  ]) {
-    await pause()
-    await expect(stage).toHaveAttribute('data-phase', 'paused')
-    const before = await score.textContent()
-    await page.waitForTimeout(250)
-    await expect(score).toHaveText(before!)
-    if (await page.getByRole('dialog').count()) break
-    await page.getByRole('button', { name: 'Continue' }).click()
-    await expect(stage).toHaveAttribute('data-phase', 'playing')
+  await page.getByRole('button', { name: 'Start coding' }).click()
+  for (let miss = 0; miss < TRIES; miss++) {
+    const puzzle = await answer(page, wrongPick)
+    if (miss === TRIES - 1) { await expect(page.locator('.city__output')).toContainText('No tries left.'); break }
+    await answer(page, () => rightPick(puzzle))
+    await page.getByRole('button', { name: 'Next question' }).click()
+  }
+  await expect(page.getByTestId('city-tries')).toHaveText('0')
+  await page.getByRole('button', { name: 'Play again' }).click()
+  await expect(page.getByTestId('city-tries')).toHaveText('3')
+  await expect(page.getByTestId('city-score')).toHaveText('0')
+})
+
+test('the game can be played with the keyboard alone', async ({ page }) => {
+  await page.goto(MISSING)
+  await page.getByRole('button', { name: 'Start coding' }).focus()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('.city__ask')).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(page.locator('.city button:focus')).toHaveCount(1)
+})
+
+test('the game fits a small phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await page.goto(MISSING)
+  await page.getByRole('button', { name: 'Start coding' }).click()
+  for (let index = 0; index < 6; index++) {
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
+    await answer(page, rightPick)
+    await page.getByRole('button', { name: 'Next question' }).click()
   }
 })
 
-test('the game works by touch on a phone without moving the page', async ({ browser, baseURL }) => {
-  const context = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
-  const page = await context.newPage()
+test('without storage the score board stays away instead of showing wrong scores', async ({ page }) => {
   await page.goto(MISSING)
-  await page.getByRole('button', { name: 'Start the game' }).tap()
-  const stage = page.locator('.city__stage')
-  await expect(stage).toHaveAttribute('data-phase', 'playing')
-  const top = await page.evaluate(() => window.scrollY)
-  const before = await page.locator('.city canvas').screenshot()
-  await stage.tap()
-  await page.waitForTimeout(150)
-  expect((await page.locator('.city canvas').screenshot()).equals(before)).toBe(false)
-  expect(await page.evaluate(() => window.scrollY)).toBe(top)
-  await expect(stage).toHaveAttribute('data-phase', 'playing')
-  await context.close()
+  await expect(page.getByRole('button', { name: 'Start coding' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Top scores' })).toHaveCount(0)
+})
+
+test('six players on different connections share one top five that never shows an address', async ({ request, browser, baseURL }) => {
+  test.slow()
+  test.skip(!(await (await request.get('/api/scores/')).json()).available, 'Needs storage: run against the dev server')
+  const restore = await borrowLocalData()
+  const as = (ip: string) => ({ 'x-forwarded-for': ip })
+  const play = async (ip: string, count: number) => (await request.post('/api/scores/', { headers: as(ip), data: { answers: solve(count) } })).json()
+  try {
+    rmSync('.portfolio-data', { recursive: true, force: true }) // restored at the end
+    await Promise.all([4, 9, 2, 7, 5, 11].map((count, index) => play(`203.0.113.${index + 1}`, count)))
+    const score = (count: number) => scoreRound(solve(count))!.score
+    // A lower score later does not replace the best one.
+    const again = await play('203.0.113.6', 1)
+    expect(again.you).toMatchObject({ score: score(11), rank: 1 })
+    expect((await request.post('/api/scores/', { headers: as('203.0.113.3'), data: { answers: solve(1), score: 99999 } })).ok()).toBe(true)
+    expect((await request.post('/api/scores/', { headers: as('203.0.113.3'), data: { score: 99999 } })).status()).toBe(422)
+    const reply = await (await request.get('/api/scores/', { headers: as('203.0.113.3') })).text()
+    const board = JSON.parse(reply)
+    expect(board.top.map((row: { score: number }) => row.score)).toEqual([11, 9, 7, 5, 4].map(score))
+    expect(board.you).toMatchObject({ score: score(2), rank: 6 })
+    expect(board.players).toBe(6)
+    expect(reply).not.toContain('203.0.113')
+    const context = await browser.newContext({ baseURL, extraHTTPHeaders: as('203.0.113.6') })
+    const page = await context.newPage()
+    await page.goto(MISSING)
+    for (let visit = 0; visit < 2; visit++) {
+      await expect(page.locator('.city__board li')).toHaveCount(5)
+      await expect(page.locator('.city__board li').first()).toContainText(/\(you\)/)
+      await expect(page.getByTestId('city-best')).toHaveText(String(score(11)))
+      await page.reload()
+    }
+    await context.close()
+  } finally { restore() }
+})
+
+test('a player is recognised by network, and the address cannot be read from the id', async () => {
+  const secret = process.env.JWT_SECRET
+  process.env.JWT_SECRET = 'test-secret'
+  try {
+    const { playerId, playerName } = await import('../src/lib/server/player')
+    const id = playerId('203.0.113.9')!
+    expect(id).toMatch(/^[0-9a-f]{24}$/)
+    expect(playerId('::ffff:203.0.113.9')).toBe(id)
+    expect(playerId('203.0.113.10')).not.toBe(id)
+    expect(playerId('2001:db8:1:2:aaaa::1')).toBe(playerId('2001:db8:1:2:bbbb::7'))
+    expect(playerId('2001:db8:1:3::1')).not.toBe(playerId('2001:db8:1:2::1'))
+    expect(playerName(id)).toMatch(/^[A-Z][a-z]+ [A-Z][a-z]+$/)
+  } finally {
+    if (secret === undefined) delete process.env.JWT_SECRET
+    else process.env.JWT_SECRET = secret
+  }
+})
+
+test('online storage gets the right commands, and only ever raises a score', async () => {
+  const sent: unknown[] = []
+  const realFetch = globalThis.fetch
+  process.env.KV_REST_API_URL = 'https://kv.test'
+  process.env.KV_REST_API_TOKEN = 'token'
+  globalThis.fetch = (async (url: string, init: RequestInit) => {
+    const commands = JSON.parse(String(init.body)) as string[][]
+    sent.push([url, ...commands])
+    const replies: Record<string, unknown> = { ZADD: 1, ZREVRANGE: ['b', '70', 'a', '40'], ZSCORE: '40', ZREVRANK: 1, ZCARD: 2 }
+    return Response.json(commands.map(([name]) => ({ result: replies[name] })))
+  }) as typeof fetch
+  try {
+    const { raiseScore, readScores } = await import('../src/lib/admin/storage')
+    await raiseScore('a', 40)
+    expect(sent[0]).toEqual(['https://kv.test/pipeline', ['ZADD', 'game:scores', 'GT', 40, 'a']])
+    expect(await readScores('a')).toEqual({ top: [{ player: 'b', score: 70 }, { player: 'a', score: 40 }], you: { score: 40, rank: 2 }, players: 2 })
+  } finally {
+    globalThis.fetch = realFetch
+    delete process.env.KV_REST_API_URL
+    delete process.env.KV_REST_API_TOKEN
+  }
 })
