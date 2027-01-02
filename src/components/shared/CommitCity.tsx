@@ -1,9 +1,10 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { WORLD, advance, newGame, press, release, scoreOf, type Game } from '@/lib/commit-city'
+import { TRIES, WORLD, advance, editorLine, newGame, press, release, scoreOf, upcomingWord, type Game } from '@/lib/commit-city'
 
 type Phase = 'ready' | 'playing' | 'paused' | 'over'
+const CODE_FONT = 'ui-monospace, Consolas, monospace'
 const BEST_KEY = 'commit-city-best'
 const RESTART_PAUSE = 450 // the jump that ends a round must not start the next one
 
@@ -25,6 +26,7 @@ function draw(canvas: HTMLCanvasElement, game: Game, still: boolean) {
   context.clearRect(0, 0, game.width, WORLD.height)
 
   // The city behind: it moves slowly, and not at all when the visitor asked for less motion.
+  // Every finished line of code switches on more of its windows.
   const block = 46
   const shift = still ? 0 : game.distance * 0.15
   for (let index = Math.floor(shift / block); index * block - shift < game.width; index++) {
@@ -32,8 +34,11 @@ function draw(canvas: HTMLCanvasElement, game: Game, still: boolean) {
     const x = index * block - shift
     context.fillStyle = colour('--c-soft')
     context.fillRect(x, ground - height, block - 6, height)
-    context.fillStyle = colour('--c-line')
-    for (let y = ground - height + 9; y < ground - 10; y += 14) for (const column of [8, 19, 30]) context.fillRect(x + column, y, 4, 5)
+    for (let y = ground - height + 9; y < ground - 10; y += 14) for (const column of [8, 19, 30]) {
+      const lit = (index * 7 + column * 3 + Math.round(ground - y) * 5) % 11 < game.lines
+      context.fillStyle = colour(lit ? '--c-accent' : '--c-line')
+      context.fillRect(x + column, y, 4, 5)
+    }
   }
 
   // The road is a Git branch.
@@ -45,23 +50,40 @@ function draw(canvas: HTMLCanvasElement, game: Game, still: boolean) {
 
   context.textAlign = 'center'
   context.textBaseline = 'middle'
-  for (const point of game.points) {
-    const y = ground - point.y
+  // The editor: the words picked up so far, as one line of code.
+  const { number, text, done } = editorLine(game)
+  context.textAlign = 'left'
+  context.font = `600 15px ${CODE_FONT}`
+  context.fillStyle = colour('--c-bar')
+  context.fillText(String(number), 14, 24)
+  context.fillStyle = colour(done ? '--c-ok' : '--c-ink')
+  const start = 24 + context.measureText(String(number)).width
+  context.fillText(done ? `${text}  ✓ passed` : text, start, 24)
+  if (!done) { context.fillStyle = colour('--c-accent-solid'); context.fillRect(start + context.measureText(text).width + (text ? 5 : 0), 15, 8, 17) }
+  context.textAlign = 'center'
+
+  // Words on the road, labelled in the order they will be typed. A missed word comes again.
+  context.font = `600 13px ${CODE_FONT}`
+  game.road.filter((word) => !word.taken && word.x > playerX).forEach((word, ahead) => {
+    const label = upcomingWord(game, ahead)
+    const width = context.measureText(label).width + 16
     context.fillStyle = colour('--c-ok')
-    context.beginPath(); context.arc(point.x, y, 8, 0, 7); context.fill()
+    context.fillRect(word.x - width / 2, ground - word.y - 12, width, 24)
     context.fillStyle = colour('--c-paper')
-    context.fillRect(point.x - 4, y - 1, 8, 2)
-    context.fillRect(point.x - 1, y - 4, 2, 8)
-  }
+    context.fillText(label, word.x, ground - word.y + 1)
+  })
   for (const item of game.conflicts) {
+    context.globalAlpha = item.hit ? 0.25 : 1
     context.fillStyle = colour('--c-solid')
     context.fillRect(item.x, ground - item.height, item.width, item.height)
     context.fillStyle = colour('--c-on-solid')
-    context.font = '700 11px ui-monospace, Consolas, monospace'
+    context.font = `700 11px ${CODE_FONT}`
     context.fillText(item.label, item.x + item.width / 2, ground - item.height / 2)
   }
+  context.globalAlpha = 1
 
   context.save()
+  if (game.safe > 0) context.globalAlpha = 0.5 // recovering from a hit
   context.translate(playerX + player / 2, ground - game.y - player / 2)
   if (!still) context.rotate(Math.max(-0.2, Math.min(0.2, -game.velocity / 3200)))
   context.fillStyle = colour('--c-accent-solid')
@@ -76,10 +98,11 @@ function draw(canvas: HTMLCanvasElement, game: Game, still: boolean) {
 
 export function CommitCity() {
   const [phase, setPhase] = useState<Phase>('ready')
-  const [result, setResult] = useState({ score: 0, commits: 0, record: false })
+  const [result, setResult] = useState({ score: 0, lines: 0, record: false })
   const stage = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const scoreText = useRef<HTMLSpanElement>(null)
+  const triesText = useRef<HTMLSpanElement>(null)
   const bestText = useRef<HTMLSpanElement>(null)
   const game = useRef<Game>(newGame(600))
   const best = useRef(0)
@@ -89,6 +112,7 @@ export function CommitCity() {
     if (!canvas.current) return
     draw(canvas.current, game.current, window.matchMedia('(prefers-reduced-motion: reduce)').matches)
     if (scoreText.current) scoreText.current.textContent = String(scoreOf(game.current))
+    if (triesText.current) triesText.current.textContent = String(game.current.tries)
     if (bestText.current) bestText.current.textContent = String(best.current)
   }, [])
 
@@ -123,7 +147,7 @@ export function CommitCity() {
         const record = score > best.current
         if (record) { best.current = score; saveBest(score) }
         endedAt.current = now
-        setResult({ score, commits: game.current.commits, record })
+        setResult({ score, lines: game.current.lines, record })
         setPhase('over')
       } else frame = requestAnimationFrame(tick)
       paint()
@@ -154,12 +178,14 @@ export function CommitCity() {
     } else if (phase === 'playing' && ['Escape', 'KeyP'].includes(event.code)) setPhase('paused')
   }
 
+  const shipped = result.lines ? `You shipped ${result.lines} ${result.lines === 1 ? 'line' : 'lines'} of code.` : 'Good first commit.'
   const label = { ready: 'Start the game', playing: '', paused: 'Continue', over: 'Play again' }[phase]
   return (
     <div className="city">
       <div className="city__bar">
         <span>Score <span ref={scoreText} className="city__number" data-testid="city-score">0</span></span>
         <span>Best <span ref={bestText} className="city__number" data-testid="city-best">0</span></span>
+        <span>Tries <span ref={triesText} className="city__number" data-testid="city-tries">{TRIES}</span></span>
         {/* mousedown would move focus to the button, and losing focus also pauses the game */}
         <button type="button" disabled={phase !== 'playing'} onMouseDown={(event) => event.preventDefault()} onClick={() => setPhase('paused')}>Pause</button>
       </div>
@@ -169,7 +195,7 @@ export function CommitCity() {
         data-phase={phase}
         role="group"
         tabIndex={0}
-        aria-label="Commit City game. Press Space to jump and Escape to pause."
+        aria-label="Commit City game. Pick up words to write code. Press Space to jump and Escape to pause."
         onKeyDown={onKeyDown}
         onKeyUp={(event) => { if (['Space', 'ArrowUp', 'Enter'].includes(event.code)) release(game.current) }}
         onPointerDown={(event) => { if (phase === 'playing' && event.button === 0) press(game.current) }}
@@ -183,13 +209,13 @@ export function CommitCity() {
         {phase !== 'playing' && (
           <div className="city__card">
             {phase === 'paused' && <p className="city__title">Paused.</p>}
-            {phase === 'over' && <p className="city__title">{result.record ? 'New best: ' : 'Merge conflict. '}{result.score}{result.record ? '.' : ' points.'}</p>}
+{phase === 'over' && <><p className="city__title">{shipped}</p><p>{result.score} points{result.record && ', your new best'}.</p></>}
             <button type="button" className="ed-btn-solid" onClick={play}>{label}</button>
           </div>
         )}
       </div>
-      <p className="city__help">Space, up arrow or a tap jumps. Hold for a higher jump. Each green commit is worth 10 points.</p>
-      <p role="status" className="sr-only">{phase === 'over' && `Game over. You scored ${result.score} points and collected ${result.commits} ${result.commits === 1 ? 'commit' : 'commits'}.`}</p>
+      <p className="city__help">Run into the green words to write each line of code. Space, up arrow or a tap jumps over a merge conflict.</p>
+      <p role="status" className="sr-only">{phase === 'over' && `Round over. ${shipped} You scored ${result.score} points.`}</p>
     </div>
   )
 }

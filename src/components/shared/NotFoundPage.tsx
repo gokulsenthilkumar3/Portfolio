@@ -38,7 +38,7 @@ export function NotFoundPage() {
         <section id="game" className="ed-section" aria-labelledby="game-title">
           <header className="ed-section__head">
             <h2 id="game-title" className="ed-section__title">Commit City.</h2>
-            <p className="ed-section__intro">A small game while you are here. Jump over the merge conflicts and collect the commits.</p>
+            <p className="ed-section__intro">A small game while you are here. Write the code, ship each line and light up the city.</p>
           </header>
           <CommitCity />
         </section>

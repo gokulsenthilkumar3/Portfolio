@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { portfolioConfig } from '../src/config/portfolio.config'
 import { closestPage } from '../src/lib/closest-page'
-import { WORLD, advance, newGame, press, release, scoreOf, speedOf } from '../src/lib/commit-city'
+import { TRIES, WORLD, advance, newGame, press, release, speedOf, upcomingWord } from '../src/lib/commit-city'
 import { getSitePages } from '../src/lib/site-pages'
 
 const MISSING = '/no-such-page/'
@@ -27,23 +27,41 @@ function autoplay(width: number, seed: number, seconds: number, rate = 60) {
 test('a good player can always clear the game, on a phone and on a wide screen, even at full speed', () => {
   for (const width of [260, 330, 600, 1000, 1500]) for (let seed = 1; seed <= 20; seed++) {
     const game = autoplay(width, seed, 120)
-    expect(game.over, `width ${width}, seed ${seed}, crashed after ${game.time.toFixed(1)}s`).toBe(false)
-    expect(game.commits).toBeGreaterThan(0)
+    expect(game.tries, `width ${width}, seed ${seed}, hit something by ${game.time.toFixed(1)}s`).toBe(TRIES)
+    expect(game.lines).toBeGreaterThan(20)
   }
 })
 
-test('there is always time to react, and doing nothing ends the round', () => {
+test('there is always time to react, and a player who never jumps still writes code before the round ends', () => {
   for (const width of [260, 330, 600, 1500]) {
     expect((width - WORLD.playerX - WORLD.player) / speedOf({ width, time: 999 })).toBeGreaterThan(0.45)
     const idle = newGame(width)
-    for (let frame = 0; frame < 1200; frame++) advance(idle, 1 / 60, seeded(3))
+    for (let frame = 0; frame < 2400; frame++) advance(idle, 1 / 60, seeded(3))
     expect(idle.over).toBe(true)
+    expect(idle.time).toBeGreaterThan(8)
+    expect(idle.lines).toBeGreaterThan(0)
   }
 })
 
 test('the game runs at the same speed on slow and fast screens', () => {
-  const scores = [30, 60, 144].map((rate) => scoreOf(Object.assign(autoplay(600, 5, 30, rate), { commits: 0 })))
-  expect(Math.max(...scores) - Math.min(...scores)).toBeLessThanOrEqual(1)
+  const distances = [30, 60, 144].map((rate) => autoplay(600, 5, 30, rate).distance)
+  expect(Math.max(...distances) - Math.min(...distances)).toBeLessThan(20)
+})
+
+test('most of the game is writing code: several words for every jump, in the right order', () => {
+  const game = newGame(600)
+  expect([0, 1, 2, 3].map((ahead) => upcomingWord(game, ahead))).toEqual(['const bug', '=', 'find()', 'if (bug)'])
+  let conflicts = 0
+  const random = seeded(7)
+  let last: unknown
+  for (let frame = 0; frame < 60 * 60; frame++) {
+    game.tries = TRIES
+    advance(game, 1 / 60, random)
+    const newest = game.conflicts.at(-1)
+    if (newest && newest !== last) { conflicts += 1; last = newest }
+  }
+  expect(conflicts).toBeLessThanOrEqual(20)
+  expect(game.words / conflicts).toBeGreaterThan(1.8)
 })
 
 test('a mistyped address suggests the page it most likely meant', () => {
@@ -82,14 +100,15 @@ test('Find a page accepts spaces on the 404 page, and the game stays still', asy
 })
 
 test('the game starts, ends, keeps the best score and can be played again', async ({ page }) => {
+  test.slow() // plays a whole round
   await page.goto(MISSING)
   const stage = page.locator('.city__stage')
   await page.getByRole('button', { name: 'Start the game' }).click()
   await expect(stage).toBeFocused()
-  await expect(stage).toHaveAttribute('data-phase', 'over', { timeout: 15_000 })
+  await expect(stage).toHaveAttribute('data-phase', 'over', { timeout: 25_000 })
   await page.keyboard.press('Space') // pressed in the heat of the crash: must not skip the result
   await expect(stage).toHaveAttribute('data-phase', 'over')
-  await expect(page.locator('.city').getByRole('status')).toContainText('Game over. You scored')
+  await expect(page.locator('.city').getByRole('status')).toContainText('Round over.')
   const best = await page.getByTestId('city-best').textContent()
   expect(Number(best)).toBeGreaterThan(0)
   await page.reload()
