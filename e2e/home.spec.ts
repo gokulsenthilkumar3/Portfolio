@@ -52,13 +52,13 @@ async function sectionMenu(page: Page, width: number) {
 }
 
 for (const { name, width } of [{ name: 'desktop', width: 1440 }, { name: 'phone', width: 390 }]) {
-  test(`every section link works on every click on ${name}`, async ({ page }) => {
-    const { open, toTop, expectAt } = await sectionMenu(page, width)
-    await page.goto('/')
-    for (const [label, id] of [['Work', 'projects'], ['Experience', 'about'], ['Skills', 'skills'], ['Research', 'research'], ['Contact', 'contact']]) {
+  for (const [label, id] of [['Work', 'projects'], ['Experience', 'about'], ['Skills', 'skills'], ['Research', 'research'], ['Contact', 'contact']]) {
+    test(`the ${label} link works on every click on ${name}`, async ({ page }) => {
+      const { open, toTop, expectAt } = await sectionMenu(page, width)
+      await page.goto('/')
       for (let click = 0; click < 2; click++) { await toTop(); await open(label); await expectAt(id) }
-    }
-  })
+    })
+  }
 
   test(`section links work from the hero, after a refresh and from another page on ${name}`, async ({ page }) => {
     const { open, toTop, expectAt } = await sectionMenu(page, width)
