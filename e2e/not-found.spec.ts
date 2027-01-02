@@ -105,8 +105,15 @@ test('the game starts, ends, keeps the best score and can be played again', asyn
   const stage = page.locator('.city__stage')
   await page.getByRole('button', { name: 'Start the game' }).click()
   await expect(stage).toBeFocused()
+  // A jump pressed at the very moment the round ends must not skip the result.
+  await stage.evaluate((box) => new MutationObserver((_, watcher) => {
+    if (box.getAttribute('data-phase') !== 'over') return
+    watcher.disconnect()
+    box.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', bubbles: true, cancelable: true }))
+    box.setAttribute('data-late-jump', 'sent')
+  }).observe(box, { attributes: true }))
   await expect(stage).toHaveAttribute('data-phase', 'over', { timeout: 25_000 })
-  await page.keyboard.press('Space') // pressed in the heat of the crash: must not skip the result
+  await expect(stage).toHaveAttribute('data-late-jump', 'sent')
   await expect(stage).toHaveAttribute('data-phase', 'over')
   await expect(page.locator('.city').getByRole('status')).toContainText('Round over.')
   const best = await page.getByTestId('city-best').textContent()
