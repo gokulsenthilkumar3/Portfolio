@@ -31,7 +31,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const player = playerId(visitorIp(req))
   if (!player || !scoresAvailable()) return reply({ available: false })
-  if (Number(req.headers.get('content-length') || 0) > 8000) return reply({ error: 'Too large.' }, 413)
+  if (Number(req.headers.get('content-length') || 0) > 16_000) return reply({ error: 'Too large.' }, 413)
   const body = await req.json().catch(() => null)
   const round = scoreRound(body?.answers)
   if (!round) return reply({ error: 'These answers are not a real round.' }, 422)

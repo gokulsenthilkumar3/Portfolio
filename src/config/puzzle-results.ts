@@ -93,6 +93,136 @@ export const results: Record<string, { expected: string; runs: Record<string, st
    "2": "Error: wrong number of arguments to function LENGTH()"
   }
  },
+ "py-even": {
+  "expected": "even",
+  "runs": {
+   "0": "",
+   "1": "even",
+   "2": ""
+  }
+ },
+ "py-try": {
+  "expected": "Cannot divide by zero",
+  "runs": {
+   "0": "SyntaxError: expected 'except' or 'finally' block",
+   "1": "Cannot divide by zero",
+   "2": "SyntaxError: expected 'except' or 'finally' block"
+  }
+ },
+ "py-assert": {
+  "expected": "All tests passed",
+  "runs": {
+   "0": "AssertionError",
+   "1": "All tests passed",
+   "2": "SyntaxError: invalid syntax"
+  }
+ },
+ "sql-distinct": {
+  "expected": "open\nclosed",
+  "runs": {
+   "0": "Error: no such column: ONLY",
+   "1": "open\nclosed",
+   "2": "Error: near \"UNIQUE\": syntax error"
+  }
+ },
+ "sql-like": {
+  "expected": "Slow search",
+  "runs": {
+   "0": "(no rows)",
+   "1": "(no rows)",
+   "2": "Slow search"
+  }
+ },
+ "py-class": {
+  "expected": "Woof",
+  "runs": {
+   "1023": "IndentationError: unexpected indent",
+   "1032": "IndentationError: unexpected indent",
+   "1203": "IndentationError: unexpected indent",
+   "1230": "IndentationError: unexpected indent",
+   "1302": "IndentationError: unexpected indent",
+   "1320": "IndentationError: unexpected indent",
+   "2013": "IndentationError: unexpected indent",
+   "2031": "IndentationError: unexpected indent",
+   "2103": "IndentationError: unexpected indent",
+   "2130": "IndentationError: unexpected indent",
+   "2301": "IndentationError: unexpected indent",
+   "2310": "IndentationError: unexpected indent",
+   "3012": "NameError: name 'Dog' is not defined",
+   "3021": "IndentationError: unindent does not match any outer indentation level",
+   "3102": "IndentationError: unexpected indent",
+   "3120": "IndentationError: unexpected indent",
+   "3201": "IndentationError: unexpected indent",
+   "3210": "IndentationError: unexpected indent",
+   "0123": "Woof",
+   "0132": "IndentationError: expected an indented block after function definition on line 2",
+   "0213": "IndentationError: unindent does not match any outer indentation level",
+   "0231": "IndentationError: unexpected indent",
+   "0312": "IndentationError: expected an indented block after class definition on line 1",
+   "0321": "IndentationError: expected an indented block after class definition on line 1"
+  }
+ },
+ "py-init": {
+  "expected": "Asha",
+  "runs": {
+   "0": "TypeError: User() takes no arguments",
+   "1": "Asha",
+   "2": "TypeError: User() takes no arguments"
+  }
+ },
+ "js-new": {
+  "expected": "Login",
+  "runs": {
+   "0": "TypeError: Class constructor Bug cannot be invoked without 'new'",
+   "1": "TypeError: Bug.create is not a function",
+   "2": "Login"
+  }
+ },
+ "js-stack": {
+  "expected": "blue",
+  "runs": {}
+ },
+ "py-queue": {
+  "expected": "Asha",
+  "runs": {
+   "0": "Meena",
+   "1": "Ravi",
+   "2": "Asha"
+  }
+ },
+ "js-set": {
+  "expected": "3",
+  "runs": {}
+ },
+ "py-linear": {
+  "expected": "2",
+  "runs": {
+   "1023": "IndentationError: unexpected indent",
+   "1032": "IndentationError: unexpected indent",
+   "1203": "IndentationError: unexpected indent",
+   "1230": "IndentationError: unexpected indent",
+   "1302": "IndentationError: unexpected indent",
+   "1320": "IndentationError: unexpected indent",
+   "2013": "IndentationError: unexpected indent",
+   "2031": "IndentationError: unexpected indent",
+   "2103": "IndentationError: unexpected indent",
+   "2130": "IndentationError: unexpected indent",
+   "2301": "IndentationError: unexpected indent",
+   "2310": "IndentationError: unexpected indent",
+   "3012": "NameError: name 'find' is not defined",
+   "3021": "IndentationError: unindent does not match any outer indentation level",
+   "3102": "IndentationError: unexpected indent",
+   "3120": "IndentationError: unexpected indent",
+   "3201": "IndentationError: unexpected indent",
+   "3210": "IndentationError: unexpected indent",
+   "0123": "2",
+   "0132": "IndentationError: expected an indented block after 'for' statement on line 2",
+   "0213": "IndentationError: unindent does not match any outer indentation level",
+   "0231": "IndentationError: unexpected indent",
+   "0312": "IndentationError: expected an indented block after function definition on line 1",
+   "0321": "IndentationError: expected an indented block after function definition on line 1"
+  }
+ },
  "js-map": {
   "expected": "[ 2, 4, 6 ]",
   "runs": {
@@ -229,6 +359,130 @@ export const results: Record<string, { expected: string; runs: Record<string, st
    "2": "Error: near \"BY\": syntax error"
   }
  },
+ "js-regex": {
+  "expected": "42",
+  "runs": {
+   "0": "Bug",
+   "1": "d",
+   "2": "42"
+  }
+ },
+ "py-scope": {
+  "expected": "1",
+  "runs": {}
+ },
+ "js-closure": {
+  "expected": "2",
+  "runs": {}
+ },
+ "js-finally": {
+  "expected": "bad data\ndone",
+  "runs": {}
+ },
+ "py-limit": {
+  "expected": "bug found",
+  "runs": {
+   "0": "looks fine",
+   "1": "looks fine",
+   "2": "bug found"
+  }
+ },
+ "js-empty": {
+  "expected": "0",
+  "runs": {
+   "broken": "NaN"
+  }
+ },
+ "py-self": {
+  "expected": "1",
+  "runs": {
+   "broken": "TypeError: Counter.add() takes 0 positional arguments but 1 was given"
+  }
+ },
+ "py-inherit": {
+  "expected": "an animal",
+  "runs": {}
+ },
+ "js-super": {
+  "expected": "Rex",
+  "runs": {
+   "0": "TypeError: Class constructor Animal cannot be invoked without 'new'",
+   "1": "Rex",
+   "2": "ReferenceError: Must call super constructor in derived class before accessing 'this' or returning from derived constructor"
+  }
+ },
+ "py-shapes": {
+  "expected": "4\n3",
+  "runs": {}
+ },
+ "js-private": {
+  "expected": "100",
+  "runs": {
+   "0": "RangeError: Maximum call stack size exceeded",
+   "1": "SyntaxError: Unexpected identifier '#balance'",
+   "2": "100"
+  }
+ },
+ "py-override": {
+  "expected": "Test Report",
+  "runs": {
+   "0": "RecursionError: maximum recursion depth exceeded",
+   "1": "Test Report",
+   "2": "TypeError: Report.title() missing 1 required positional argument: 'self'"
+  }
+ },
+ "py-steps": {
+  "expected": "16",
+  "runs": {}
+ },
+ "js-two-sum": {
+  "expected": "1 2",
+  "runs": {
+   "0": "",
+   "1": "",
+   "2": "1 2"
+  }
+ },
+ "py-binary": {
+  "expected": "2",
+  "runs": {
+   "broken": "-1"
+  }
+ },
+ "py-factorial": {
+  "expected": "24",
+  "runs": {
+   "broken": "0"
+  }
+ },
+ "js-palindrome": {
+  "expected": "true",
+  "runs": {
+   "0": "false",
+   "1": "Error: Script execution timed out after 1000ms",
+   "2": "true"
+  }
+ },
+ "py-bubble": {
+  "expected": "[1, 2, 3]",
+  "runs": {
+   "0": "[1, 1, 2]",
+   "1": "[3, 3, 3]",
+   "2": "[1, 2, 3]"
+  }
+ },
+ "js-linked": {
+  "expected": "6",
+  "runs": {}
+ },
+ "js-equal": {
+  "expected": "false\ntrue",
+  "runs": {}
+ },
+ "py-cases": {
+  "expected": "failed: 35",
+  "runs": {}
+ },
  "js-loop-order": {
   "expected": "A\nD\nC\nB",
   "runs": {}
@@ -355,6 +609,154 @@ export const results: Record<string, { expected: string; runs: Record<string, st
    "0": "1 | Login fails\n2 | Wrong total\n3 | Slow search",
    "1": "Error: no such function: ROW_COUNT",
    "2": "0.0 | Login fails\n0.0 | Wrong total\n0.0 | Slow search"
+  }
+ },
+ "js-all": {
+  "expected": "[ 10, 20, 30 ]",
+  "runs": {
+   "0": "10",
+   "1": "10",
+   "2": "[ 10, 20, 30 ]"
+  }
+ },
+ "js-fake": {
+  "expected": "[ 'Asha' ]",
+  "runs": {}
+ },
+ "sql-above": {
+  "expected": "Login fails",
+  "runs": {
+   "0": "Error: misuse of aggregate function AVG()",
+   "1": "Login fails",
+   "2": "(no rows)"
+  }
+ },
+ "py-abstract": {
+  "expected": "9",
+  "runs": {
+   "0": "TypeError: Can't instantiate abstract class Square with abstract method area",
+   "1": "TypeError: Can't instantiate abstract class Square with abstract method area",
+   "2": "9"
+  }
+ },
+ "js-static": {
+  "expected": "3 4",
+  "runs": {}
+ },
+ "py-shared": {
+  "expected": "['Asha']",
+  "runs": {}
+ },
+ "py-diamond": {
+  "expected": "B",
+  "runs": {}
+ },
+ "js-compose": {
+  "expected": "engine on",
+  "runs": {
+   "1023": "engine on",
+   "1032": "ReferenceError: Cannot access 'car' before initialization",
+   "1203": "ReferenceError: Cannot access 'engine' before initialization",
+   "1230": "ReferenceError: Cannot access 'engine' before initialization",
+   "1302": "ReferenceError: Cannot access 'car' before initialization",
+   "1320": "ReferenceError: Cannot access 'car' before initialization",
+   "2013": "ReferenceError: Cannot access 'Car' before initialization",
+   "2031": "ReferenceError: Cannot access 'Car' before initialization",
+   "2103": "ReferenceError: Cannot access 'Car' before initialization",
+   "2130": "ReferenceError: Cannot access 'Car' before initialization",
+   "2301": "ReferenceError: Cannot access 'Car' before initialization",
+   "2310": "ReferenceError: Cannot access 'Car' before initialization",
+   "3012": "ReferenceError: Cannot access 'car' before initialization",
+   "3021": "ReferenceError: Cannot access 'car' before initialization",
+   "3102": "ReferenceError: Cannot access 'car' before initialization",
+   "3120": "ReferenceError: Cannot access 'car' before initialization",
+   "3201": "ReferenceError: Cannot access 'car' before initialization",
+   "3210": "ReferenceError: Cannot access 'car' before initialization",
+   "0123": "engine on",
+   "0132": "ReferenceError: Cannot access 'car' before initialization",
+   "0213": "ReferenceError: Cannot access 'Car' before initialization",
+   "0231": "ReferenceError: Cannot access 'Car' before initialization",
+   "0312": "ReferenceError: Cannot access 'car' before initialization",
+   "0321": "ReferenceError: Cannot access 'car' before initialization"
+  }
+ },
+ "py-tree": {
+  "expected": "2",
+  "runs": {
+   "1023": "IndentationError: unexpected indent",
+   "1032": "IndentationError: unexpected indent",
+   "1203": "IndentationError: unexpected indent",
+   "1230": "IndentationError: unexpected indent",
+   "1302": "IndentationError: unexpected indent",
+   "1320": "IndentationError: unexpected indent",
+   "2013": "IndentationError: unexpected indent",
+   "2031": "IndentationError: unexpected indent",
+   "2103": "IndentationError: unexpected indent",
+   "2130": "IndentationError: unexpected indent",
+   "2301": "IndentationError: unexpected indent",
+   "2310": "IndentationError: unexpected indent",
+   "3012": "NameError: name 'height' is not defined",
+   "3021": "NameError: name 'height' is not defined",
+   "3102": "IndentationError: unexpected indent",
+   "3120": "IndentationError: unexpected indent",
+   "3201": "IndentationError: unexpected indent",
+   "3210": "IndentationError: unexpected indent",
+   "0123": "2",
+   "0132": "IndentationError: unexpected indent",
+   "0213": "UnboundLocalError: local variable 'left' referenced before assignment",
+   "0231": "IndentationError: unexpected indent",
+   "0312": "IndentationError: unexpected indent",
+   "0321": "IndentationError: unexpected indent"
+  }
+ },
+ "py-bfs": {
+  "expected": "A\nB\nC\nD",
+  "runs": {
+   "0": "A\nC\nB\nD",
+   "1": "TypeError: deque.pop() takes no arguments (1 given)",
+   "2": "A\nB\nC\nD"
+  }
+ },
+ "js-memo": {
+  "expected": "102334155",
+  "runs": {
+   "0": "1",
+   "1": "RangeError: Maximum call stack size exceeded",
+   "2": "102334155"
+  }
+ },
+ "py-coins": {
+  "expected": "2",
+  "runs": {
+   "broken": "0"
+  }
+ },
+ "js-merge": {
+  "expected": "[ 1, 2, 3, 4 ]",
+  "runs": {
+   "0": "[ 1, 4, 2, 3 ]",
+   "1": "RangeError: Maximum call stack size exceeded",
+   "2": "[ 1, 2, 3, 4 ]"
+  }
+ },
+ "js-window": {
+  "expected": "19",
+  "runs": {
+   "0": "21",
+   "1": "18",
+   "2": "19"
+  }
+ },
+ "py-heap": {
+  "expected": "0 1",
+  "runs": {}
+ },
+ "js-brackets": {
+  "expected": "true",
+  "runs": {
+   "0": "false",
+   "1": "false",
+   "2": "true"
   }
  }
 }

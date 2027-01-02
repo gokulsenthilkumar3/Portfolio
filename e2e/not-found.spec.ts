@@ -1,9 +1,11 @@
 import { rmSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
 import { portfolioConfig } from '../src/config/portfolio.config'
+import { LESSONS, TOPICS, explainError } from '../src/config/lessons'
+import { results } from '../src/config/puzzle-results'
 import { puzzles, type Puzzle } from '../src/config/puzzles'
 import { closestPage } from '../src/lib/closest-page'
-import { TRIES, check, expectedOutput, newRound, scoreRound, type Answer } from '../src/lib/commit-city'
+import { TRIES, check, expectedOutput, newRound, scoreRound, topicOf, type Answer } from '../src/lib/commit-city'
 import { getSitePages } from '../src/lib/site-pages'
 import { borrowLocalData } from './local-data'
 
@@ -41,10 +43,30 @@ test('the question bank covers every level and language, and a round goes from b
   for (const { puzzle, shown } of round) if (puzzle.kind === 'order') expect(check(puzzle, shown.join('')).right, puzzle.id).toBe(false)
 })
 
+test('every topic has questions and a lesson, and every error is explained in plain words', () => {
+  for (const topic of Object.keys(TOPICS) as (keyof typeof TOPICS)[]) {
+    const round = newRound({ topic })
+    expect(round.length, topic).toBeGreaterThanOrEqual(6)
+    expect(round.every(({ puzzle }) => topicOf(puzzle) === topic)).toBe(true)
+    expect(round.map(({ puzzle }) => puzzle.level), 'easy questions first').toEqual(round.map(({ puzzle }) => puzzle.level).sort())
+  }
+  expect(newRound({ topic: 'oop' }).length).toBeGreaterThanOrEqual(15)
+  expect(newRound({ topic: 'dsa' }).length).toBeGreaterThanOrEqual(19)
+  for (const idea of Object.keys(LESSONS)) expect(puzzles.some((puzzle) => puzzle.idea === idea), `${idea} is used`).toBe(true)
+  for (const puzzle of puzzles) {
+    expect(puzzle.hint, puzzle.id).toBeTruthy()
+    for (const output of Object.values(results[puzzle.id].runs)) if (/(^|\n)\w*Error(: |$)/.test(output)) expect(explainError(output), `${puzzle.id}: ${output}`).toBeTruthy()
+  }
+})
+
 test('only answers from a possible round get a score', () => {
   const [one, two] = puzzles
-  expect(scoreRound(solve(2))).toEqual({ score: 20, solved: 2, misses: 0 })
-  expect(scoreRound([{ id: one.id, picks: [wrongPick(one), rightPick(one)] }])).toEqual({ score: 5, solved: 1, misses: 1 })
+  expect(scoreRound(solve(2))).toEqual({ score: 20, solved: 2, misses: 0, tries: 3, streak: 2 })
+  expect(scoreRound([{ id: one.id, picks: [wrongPick(one), rightPick(one)] }])).toEqual({ score: 5, solved: 1, misses: 1, tries: 2, streak: 0 })
+  expect(scoreRound([{ id: one.id, picks: [rightPick(one)], hint: true }]), 'a hint halves the points').toMatchObject({ score: 5, tries: 3, streak: 0 })
+  const missed = { id: one.id, picks: [wrongPick(one), rightPick(one)] }
+  expect(scoreRound([missed, ...solve(4).slice(1)]), 'three in a row give one try back').toMatchObject({ misses: 1, tries: 3, streak: 3 })
+  expect(scoreRound(solve(6))!.tries, 'never more than three').toBe(3)
   const cheats: unknown[] = [
     null, 'x', [{ id: 'made-up', picks: ['0'] }], [{ id: one.id, picks: [] }], [{ id: one.id, picks: ['999'] }], [null],
     [...solve(1), ...solve(1)],
@@ -106,21 +128,24 @@ test('a right answer shows the output, and a wrong one shows the real error and 
   await expect(page.getByRole('button', { name: 'Next question' })).toBeFocused()
 })
 
-test('every kind of question can be played to the end, and the best score stays after a refresh', async ({ page }) => {
-  test.slow() // answers all the questions
+for (const [topic, name] of Object.entries(TOPICS)) test(`every question about ${name} can be played, and the best score stays after a refresh`, async ({ page }) => {
+  test.slow()
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
+  await page.route('**/api/scores/**', (route) => route.fulfill({ json: { available: false } }))
   await page.goto(MISSING)
-  await page.getByRole('button', { name: 'Start coding' }).click()
-  for (let index = 0; index < puzzles.length; index++) {
+  await page.getByRole('button', { name: new RegExp(`^${name}`) }).click()
+  const all = puzzles.filter((puzzle) => topicOf(puzzle) === topic)
+  for (let index = 0; index < all.length; index++) {
     const puzzle = await answer(page, rightPick)
     await expect(page.locator('.city__output').getByRole('status'), puzzle.id).toHaveText(expectedOutput(puzzle))
-    await page.getByRole('button', { name: 'Next question' }).click()
+    await page.getByRole('button', { name: index + 1 < all.length ? 'Next question' : 'See my result' }).click()
   }
-  const total = scoreRound(solve(puzzles.length))!.score
-  await expect(page.locator('.city__title')).toHaveText(`You solved all ${puzzles.length} questions: ${total} points.`)
+  const total = all.reduce((sum, { level }) => sum + level * 10, 0)
+  await expect(page.locator('.city__title')).toHaveText(`You solved all ${all.length} questions: ${total} points.`)
   await page.reload()
   await expect(page.getByTestId('city-best')).toHaveText(String(total))
+  await expect(page.getByRole('button', { name: new RegExp(`^${name}`) })).toContainText(`${all.length} of ${all.length} solved`)
   expect(errors).toEqual([])
 })
 
@@ -238,4 +263,36 @@ test('online storage gets the right commands, and only ever raises a score', asy
     delete process.env.KV_REST_API_URL
     delete process.env.KV_REST_API_TOKEN
   }
+})
+
+test('a mistake teaches: the hint, the lesson, and a round to practise it again', async ({ page }) => {
+  await page.goto(MISSING)
+  await page.getByRole('button', { name: /^DSA/ }).click()
+  const teach = page.locator('.city__teach')
+  await expect(teach).toHaveCount(0)
+  const puzzle = await answer(page, wrongPick)
+  expect(topicOf(puzzle)).toBe('dsa')
+  await expect(teach).toContainText(puzzle.hint)
+  await expect(teach).toContainText(LESSONS[puzzle.idea].text)
+  for (let miss = 1; miss < TRIES; miss++) {
+    await answer(page, rightPick)
+    await expect(teach).toHaveCount(0)
+    await page.getByRole('button', { name: 'Next question' }).click()
+    await answer(page, wrongPick)
+  }
+  await expect(page.locator('.city__review')).toContainText(LESSONS[puzzle.idea].text)
+  await page.getByRole('button', { name: 'Practise my mistakes (3)' }).click()
+  await expect(page.locator('.city__meta')).toContainText('Question 1 of 3')
+  await expect(page.getByTestId('city-tries')).toHaveText('3')
+})
+
+test('a hint can be asked for before answering and halves the points', async ({ page }) => {
+  await page.goto(MISSING)
+  await page.getByRole('button', { name: /^OOP/ }).click()
+  await page.getByRole('button', { name: 'Give me a hint' }).click()
+  const puzzle = await answer(page, rightPick)
+  await expect(page.getByTestId('city-score')).toHaveText(String(puzzle.level * 5))
+  await expect(page.getByTestId('city-tries')).toHaveText('3')
+  await page.reload()
+  await expect(page.getByRole('button', { name: /^OOP/ })).toContainText('1 of 15 solved')
 })

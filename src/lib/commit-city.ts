@@ -1,14 +1,21 @@
 import { results } from '@/config/puzzle-results'
+import { LESSONS, type Topic } from '@/config/lessons'
 import { puzzles, type Puzzle } from '@/config/puzzles'
 
 /** Rules of Commit City. The page and the server both use this file, so they always agree on a score. */
 export const TRIES = 3
+/** So many right answers in a row, at the first go and without a hint, give one try back. */
+export const STREAK = 3
 
 /** A question and every pick made for it: an option, a line, or an order such as "201". */
-export type Answer = { id: string; picks: string[] }
+export type Answer = { id: string; picks: string[]; hint?: true }
+/** Nothing for a mixed round, one topic, or the questions to practise again. */
+export type Choice = { topic?: Topic; ids?: string[] }
 export type Question = { puzzle: Puzzle; shown: number[] }
 
 const byId = new Map(puzzles.map((puzzle) => [puzzle.id, puzzle]))
+
+export const topicOf = (puzzle: Puzzle): Topic => LESSONS[puzzle.idea].topic
 
 /** What a correct program prints. */
 export const expectedOutput = (puzzle: Puzzle) => results[puzzle.id].expected
@@ -28,26 +35,36 @@ function isPick(puzzle: Puzzle, pick: unknown): pick is string {
   return /^\d$/.test(pick) && Number(pick) < (puzzle.kind === 'bug' ? puzzle.code : puzzle.options!).length
 }
 
-/** 10, 20 or 30 points by level, and half after a mistake. Gives null when the answers could not come from a real round. */
-export function scoreRound(answers: unknown): { score: number; solved: number; misses: number } | null {
+export type Score = { score: number; solved: number; misses: number; tries: number; streak: number }
+
+/** 10, 20 or 30 points by level, and half after a mistake or a hint. Gives null when the answers could not come from a real round. */
+export function scoreRound(answers: unknown): Score | null {
   if (!Array.isArray(answers) || answers.length > puzzles.length) return null
   const seen = new Set<string>()
-  let score = 0, solved = 0, misses = 0
+  const round: Score = { score: 0, solved: 0, misses: 0, tries: TRIES, streak: 0 }
   for (const [index, answer] of answers.entries()) {
     const puzzle = byId.get(answer?.id)
-    if (!puzzle || seen.has(puzzle.id) || !Array.isArray(answer.picks) || !answer.picks.length || answer.picks.length > TRIES + 1) return null
+    if (!puzzle || seen.has(puzzle.id) || !Array.isArray(answer.picks) || !answer.picks.length || round.tries <= 0) return null
     seen.add(puzzle.id)
-    if (misses >= TRIES) return null
     for (const [turn, pick] of answer.picks.entries()) {
-      if (!isPick(puzzle, pick) || misses >= TRIES) return null
+      if (!isPick(puzzle, pick) || round.tries <= 0) return null
       const last = turn === answer.picks.length - 1
-      if (!check(puzzle, pick).right) { misses += 1; if (last && index < answers.length - 1) return null; continue }
+      if (!check(puzzle, pick).right) {
+        round.misses += 1
+        round.tries -= 1
+        round.streak = 0
+        if (last && index < answers.length - 1) return null
+        continue
+      }
       if (!last) return null
-      solved += 1
-      score += puzzle.level * (turn ? 5 : 10)
+      const alone = turn === 0 && !answer.hint
+      round.solved += 1
+      round.score += puzzle.level * (alone ? 10 : 5)
+      round.streak = alone ? round.streak + 1 : 0
+      if (round.streak && round.streak % STREAK === 0) round.tries = Math.min(TRIES, round.tries + 1)
     }
   }
-  return { score, solved, misses }
+  return round
 }
 
 function shuffle<T>(items: T[], random: () => number): T[] {
@@ -59,11 +76,12 @@ function shuffle<T>(items: T[], random: () => number): T[] {
   return copy
 }
 
-/** Four beginner questions, five intermediate, six advanced, then everything that is left. */
-export function newRound(random: () => number = Math.random): Question[] {
-  const levels = ([1, 2, 3] as const).map((level) => shuffle(puzzles.filter((puzzle) => puzzle.level === level), random))
-  const first = [4, 5, 6].flatMap((count, index) => levels[index].splice(0, count))
-  return [...first, ...shuffle(levels.flat(), random)].map((puzzle) => {
+/** A mixed round starts with four beginner, five intermediate and six advanced questions. Other rounds go from easy to hard. */
+export function newRound({ topic, ids }: Choice = {}, random: () => number = Math.random): Question[] {
+  const levels = ([1, 2, 3] as const).map((level) => shuffle(puzzles.filter((puzzle) => puzzle.level === level && (!topic || topicOf(puzzle) === topic) && (!ids || ids.includes(puzzle.id))), random))
+  const mixed = !topic && !ids
+  const first = mixed ? [4, 5, 6].flatMap((count, index) => levels[index].splice(0, count)) : []
+  return [...first, ...(mixed ? shuffle(levels.flat(), random) : levels.flat())].map((puzzle) => {
     const items = (puzzle.kind === 'order' ? puzzle.code : puzzle.options ?? []).map((_, index) => index)
     let shown = shuffle(items, random)
     // Never show the lines already in a working order.
