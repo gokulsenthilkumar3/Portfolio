@@ -7,7 +7,7 @@ import { useAdmin } from '@/components/admin/AdminProvider'
 import { closestPage } from '@/lib/closest-page'
 import { getSitePages } from '@/lib/site-pages'
 
-// Loaded only when this page is open, so the questions do not slow down the rest of the site.
+// Loaded only when this page is open, so the game does not slow down the rest of the site.
 const CommitCity = dynamic(() => import('@/components/shared/CommitCity').then((module) => module.CommitCity), { ssr: false, loading: () => <div className="city city--loading" /> })
 
 const noChanges = () => () => {}
@@ -41,7 +41,7 @@ export function NotFoundPage() {
         <section id="game" className="ed-section" aria-labelledby="game-title">
           <header className="ed-section__head">
             <h2 id="game-title" className="ed-section__title">Commit City.</h2>
-            <p className="ed-section__intro">A small coding game while you are here. Fix, finish and order real programs, from beginner to advanced. Every right answer lights up more of the city.</p>
+            <p className="ed-section__intro">A small puzzle while you are here. The city has gone dark, and only a good route can light it again.</p>
           </header>
           <CommitCity />
         </section>
