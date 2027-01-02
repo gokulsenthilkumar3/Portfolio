@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, type Page } from '@playwright/test'
 import { portfolioConfig } from '../src/config/portfolio.config'
 import { countMonths, formatCertificationDates, formatDuration } from '../src/lib/portfolio-helpers'
 
@@ -28,41 +28,52 @@ test('primary navigation points to sections in reading order', async ({ page }) 
   await expect(page).toHaveURL(/#projects$/)
 })
 
-for (const { name, width } of [{ name: 'desktop', width: 1440 }, { name: 'phone', width: 390 }]) {
-  test(`every section link works on every click on ${name}`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 850 })
-    const phone = width < 960
-    const openMenu = async () => { if (phone) await page.getByRole('button', { name: 'Open navigation' }).click() }
-    const nav = page.getByRole('navigation', { name: phone ? 'Mobile sections' : 'Primary navigation' })
+/** Opens the menu the way a visitor does, and checks where each section lands. */
+async function sectionMenu(page: Page, width: number) {
+  await page.setViewportSize({ width, height: 850 })
+  const phone = width < 960
+  const nav = page.getByRole('navigation', { name: phone ? 'Mobile sections' : 'Primary navigation' })
+  return {
+    open: async (label: string) => {
+      if (phone) await page.getByRole('button', { name: 'Open navigation' }).click()
+      await nav.getByRole('link', { name: label, exact: true }).click()
+    },
+    toTop: () => page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' })),
     // The section must land right below the header, with nothing of the previous one showing.
-    const expectAt = async (id: string) => {
+    expectAt: async (id: string) => {
       await expect(page).toHaveURL(new RegExp(`/#${id}$`))
       await expect.poll(() => page.evaluate((target) => {
         const gap = Math.abs(document.getElementById(target)!.getBoundingClientRect().top - document.querySelector('.ed-header-wrap')!.getBoundingClientRect().bottom)
         const atPageEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1
         return gap <= 2 || (atPageEnd && gap < 60)
       }, id), { message: `${id} should be right below the header` }).toBe(true)
+    },
+  }
+}
+
+for (const { name, width } of [{ name: 'desktop', width: 1440 }, { name: 'phone', width: 390 }]) {
+  test(`every section link works on every click on ${name}`, async ({ page }) => {
+    const { open, toTop, expectAt } = await sectionMenu(page, width)
+    await page.goto('/')
+    for (const [label, id] of [['Work', 'projects'], ['Experience', 'about'], ['Skills', 'skills'], ['Research', 'research'], ['Contact', 'contact']]) {
+      for (let click = 0; click < 2; click++) { await toTop(); await open(label); await expectAt(id) }
     }
-    const toTop = () => page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+  })
+
+  test(`section links work from the hero, after a refresh and from another page on ${name}`, async ({ page }) => {
+    const { open, toTop, expectAt } = await sectionMenu(page, width)
     await page.goto('/')
     const work = page.getByRole('link', { name: 'See the work' })
     await work.click(); await expectAt('projects')
     await toTop()
     await work.click(); await expectAt('projects')
-    for (const [label, id] of [['Work', 'projects'], ['Experience', 'about'], ['Skills', 'skills'], ['Research', 'research'], ['Contact', 'contact']]) {
-      for (let click = 0; click < 2; click++) {
-        await toTop()
-        await openMenu()
-        await nav.getByRole('link', { name: label, exact: true }).click()
-        await expectAt(id)
-      }
-    }
     // After a refresh the address already has the section in it.
+    await toTop(); await open('Contact'); await expectAt('contact')
     await page.reload(); await toTop()
-    await openMenu(); await nav.getByRole('link', { name: 'Contact', exact: true }).click(); await expectAt('contact')
+    await open('Contact'); await expectAt('contact')
     // From another page.
     await page.goto('/resume/')
-    await openMenu(); await nav.getByRole('link', { name: 'Skills', exact: true }).click(); await expectAt('skills')
+    await open('Skills'); await expectAt('skills')
     await page.goBack(); await expect(page).toHaveURL(/\/resume\/?$/)
   })
 }

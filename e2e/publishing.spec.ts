@@ -4,7 +4,7 @@ import { borrowLocalData } from './local-data'
 
 test('a saved draft remains private until Publish, then updates the public page', async ({ page }) => {
   const targetUrl = process.env.PLAYWRIGHT_BASE_URL || 'http://localhost:3100'
-  test.skip(!/^http:\/\/(localhost|127\.0\.0\.1):(3000|3100)\/?$/.test(targetUrl), 'Publishing test only runs against the local portfolio')
+  test.skip(!/^http:\/\/(localhost|127\.0\.0\.1):\d+\/?$/.test(targetUrl), 'Publishing test only runs against the local portfolio')
   nextEnv.loadEnvConfig(process.cwd())
   test.skip(!process.env.JWT_SECRET, 'Admin signing secret is not configured for this environment')
 
