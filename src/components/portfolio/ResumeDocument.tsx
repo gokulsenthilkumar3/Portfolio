@@ -17,7 +17,7 @@ export function ResumeDocument({ data }: { data: PortfolioData }) {
   return <>
     <h1>{personal.name}</h1>
     <p className="resume-headline">{resume.headline}</p>
-    <p className="resume-contact">{personal.location} | {resume.phone} | <a href={'mailto:' + personal.email}>{personal.email}</a></p>
+    <p className="resume-contact">{personal.location} | <span className="resume-phone">{resume.phone}</span> | <a href={'mailto:' + personal.email}>{personal.email}</a></p>
     <p className="resume-contact">{links.map((url, index) => <span key={url}>{index > 0 && ' | '}<a href={url}>{shortUrl(url)}</a></span>)}</p>
     <section><h2>Summary</h2><p>{resume.summary}</p></section>
     <section><h2>Skills</h2>{resume.skills.map(({ group, items }) => <p key={group}><strong>{group}:</strong> {items.join(', ')}</p>)}</section>

@@ -104,7 +104,7 @@ function PageTransition() {
 
       const anchor = (event.target as Element | null)?.closest<HTMLAnchorElement>('a[href]')
       const orb = orbRef.current
-      if (!anchor || !orb || anchor.target || anchor.download || anchor.dataset.noTransition !== undefined) return
+      if (!anchor || !orb || anchor.target || anchor.hasAttribute('download') || anchor.dataset.noTransition !== undefined) return
 
       const url = new URL(anchor.href, window.location.href)
       const current = new URL(window.location.href)

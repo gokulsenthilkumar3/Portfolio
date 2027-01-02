@@ -1,6 +1,8 @@
 /* Screen: each theme keeps its own look. */
 .resume-page .resume-headline { font-size: 1.15rem; }
 .resume-page :is(.resume-contact, .resume-meta) { overflow-wrap: anywhere; }
+/* On a narrow screen a phone number or address moves to the next line whole. */
+@media screen { .resume-page .resume-contact :is(a, .resume-phone) { display: inline-block; } }
 .resume-page .resume-actions { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; align-items: center; margin: 1.5rem 0 0; }
 html[data-design="editorial"] .resume-page .resume-actions a[download] { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0.55rem 1.25rem; background: var(--c-solid); color: var(--c-on-solid); font-weight: 600; text-decoration: none; }
 html[data-design="editorial"] .resume-page .resume-actions a[download]:hover { background: var(--c-accent-solid); color: #f5f2eb; }

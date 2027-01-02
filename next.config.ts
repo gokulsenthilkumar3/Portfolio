@@ -8,7 +8,12 @@ const nextConfig: NextConfig = {
   // do not let `next dev` write an AGENTS.md into the project
   agentRules: false,
   async redirects() {
-    return [{ source: '/uses', destination: '/now/#tools', permanent: true }]
+    return [
+      { source: '/uses', destination: '/now/#tools', permanent: true },
+      // Addresses people guess for a resume.
+      { source: '/cv', destination: '/resume/', permanent: false },
+      { source: '/resume.pdf', destination: '/Gokul_S_Resume.pdf', permanent: false },
+    ]
   },
   async headers() {
     return [{ source: '/:path*', headers: [
@@ -18,7 +23,9 @@ const nextConfig: NextConfig = {
       { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
       { key: 'Content-Security-Policy', value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'" },
       ...(process.env.NODE_ENV === 'production' ? [{ key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' }] : []),
-    ] }]
+    ] },
+    // Without this, phones and in-app browsers open the PDF in place instead of saving it.
+    { source: '/:file([^/]+\\.pdf)', headers: [{ key: 'Content-Disposition', value: 'attachment' }] }]
   },
   experimental: {
     agentUpgrade: false,

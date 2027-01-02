@@ -34,3 +34,30 @@ test('printing gives the same one-page resume', async ({ page }) => {
   expect(printed.pages).toBe(1)
   expect(flat(printed.text)).toBe(flat(published.text))
 })
+
+for (const [name, width] of [['desktop', 1280], ['phone', 390]] as const) {
+  test(`Download PDF saves the real resume file on ${name}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 })
+    await page.goto('/')
+    await page.locator('.ed-hero').getByRole('link', { name: 'Resume' }).click()
+    const waiting = page.waitForEvent('download')
+    await page.getByRole('link', { name: 'Download PDF' }).click()
+    const download = await waiting
+    expect(download.suggestedFilename()).toBe('Gokul_S_Resume.pdf')
+    expect((await readFile(await download.path())).equals(await readFile('public/Gokul_S_Resume.pdf'))).toBe(true)
+    await expect(page).toHaveURL(/\/resume\/$/)
+    // The page change effect once covered the whole screen here and never went away.
+    await page.waitForTimeout(1000)
+    await expect(page.locator('.page-transition-orb')).toBeHidden()
+    await page.getByRole('link', { name: 'Download PDF' }).click({ trial: true })
+  })
+}
+
+test('the resume file is sent as a download, and guessed addresses lead to it', async ({ request }) => {
+  for (const path of ['/Gokul_S_Resume.pdf', '/resume.pdf']) {
+    const response = await request.get(path)
+    expect(response.ok(), path).toBe(true)
+    expect(response.headers()).toMatchObject({ 'content-type': 'application/pdf', 'content-disposition': 'attachment' })
+  }
+  expect((await request.get('/cv/')).url()).toMatch(/\/resume\/$/)
+})
